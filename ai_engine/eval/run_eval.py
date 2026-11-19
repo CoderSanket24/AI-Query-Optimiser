@@ -109,7 +109,19 @@ def valid_orders(aliases, edges):
 def _state(query):
     from vectorizer.schema_vectorizer import build_state_tensor
     tables = [next(real for real, alias in ALIASES.items() if alias == a) for a in query["tables"]]
-    return build_state_tensor(tables)
+    filtered_rows = []
+    conn = _ACTIVE_CONN[0]
+    for alias, real_name in zip(query["tables"], tables):
+        where = query.get("filter_sql", {}).get(alias, "")
+        params = query.get("filter_params", {}).get(alias, ())
+        if not where or conn is None:
+            filtered_rows.append(None)
+            continue
+        try:
+            filtered_rows.append(explain_single_table_rows(conn, real_name, where, params))
+        except Exception:
+            filtered_rows.append(None)
+    return build_state_tensor(tables, filtered_rows)
 
 
 def make_agents(paths):
@@ -118,7 +130,8 @@ def make_agents(paths):
     for label, path in paths.items():
         payload = __import__("torch").load(path, map_location="cpu", weights_only=True)
         torch = __import__("torch")
-        model = ExplainableJoinOptimizer(11, 32)
+        input_dim = int(payload["model_state_dict"]["feature_layer.weight"].shape[1])
+        model = ExplainableJoinOptimizer(input_dim, 32)
         model.load_state_dict(payload["model_state_dict"])
         model.eval()
         agents[label] = (model, PPOTrainer(model))
@@ -161,33 +174,30 @@ def plans_for(query, agents, rng, include_oracle, include_filtered):
             if label == "untrained":
                 continue
             suffix = "" if label == "agent" else ":" + label
-            state = _state(query)
+            state = _state_for_trainer(query, trainer)
             plans += [("agent_greedy" + suffix, order_for_agent(trainer, state, aliases, edges, True))]
             plans += [("agent_sampled" + suffix, order_for_agent(trainer, state, aliases, edges, False, rng)) for _ in range(3)]
         if "untrained" in agents:
-            plans += [("agent_untrained_greedy", order_for_agent(agents["untrained"][1], _state(query), aliases, edges, True))]
+            plans += [("agent_untrained_greedy", order_for_agent(agents["untrained"][1], _state_for_trainer(query, agents["untrained"][1]), aliases, edges, True))]
     else:
         plans += [("heur_small", order_for_size(query, edges, smallest=True))]
         plans += [("heur_large", order_for_size(query, edges, smallest=False))]
         for label, (_, trainer) in agents.items():
             if label != "untrained":
                 suffix = "" if label == "agent" else ":" + label
-                plans += [("agent_greedy" + suffix, order_for_agent(trainer, _state(query), aliases, edges, True))]
+                plans += [("agent_greedy" + suffix, order_for_agent(trainer, _state_for_trainer(query, trainer), aliases, edges, True))]
     return plans
 
 
 def order_for_size(query, edges, smallest=True, filtered=False):
-    # The required filtered estimate is gathered by single-table EXPLAIN.
     conn = _ACTIVE_CONN[0]
     sizes = {}
     for alias in query["tables"]:
         real = next(name for name, a in ALIASES.items() if a == alias)
         try:
-            with conn.cursor() as cur:
-                where = query["filter_sql"].get(alias, "") if filtered else ""
-                params = query["filter_params"].get(alias, ()) if filtered else ()
-                cur.execute("EXPLAIN (FORMAT JSON) SELECT * FROM " + real + where, params)
-                sizes[alias] = float(cur.fetchone()[0][0]["Plan"].get("Plan Rows", 1e30))
+            where = query["filter_sql"].get(alias, "") if filtered else ""
+            params = query["filter_params"].get(alias, ()) if filtered else ()
+            sizes[alias] = explain_single_table_rows(conn, real, where, params)
         except Exception:
             sizes[alias] = 1e30
     aliases = list(query["tables"])
@@ -200,6 +210,19 @@ def order_for_size(query, edges, smallest=True, filtered=False):
         remaining.remove(chosen)
         placed.add(chosen)
     return tuple(order)
+
+
+def explain_single_table_rows(conn, real_name, where="", params=()):
+    """Shared planner row estimate used by the filtered heuristic and state builder."""
+    with conn.cursor() as cur:
+        cur.execute("EXPLAIN (FORMAT JSON) SELECT * FROM " + real_name + where, params)
+        return float(cur.fetchone()[0][0]["Plan"].get("Plan Rows", 1e30))
+
+
+def _state_for_trainer(query, trainer):
+    state = _state(query)
+    input_dim = int(trainer.model.feature_layer.in_features)
+    return state[:, :input_dim]
 
 
 _ACTIVE_CONN = [None]
@@ -567,7 +590,7 @@ def main():
         paths = {"agent": str(ENGINE_DIR / "checkpoints" / "ppo_checkpoint.pt")}
     agents, checkpoint_meta = make_agents(paths)
     torch.manual_seed(SEED + 1)
-    untrained_model = ExplainableJoinOptimizer(11, 32); untrained_model.eval()
+    untrained_model = ExplainableJoinOptimizer(14, 32); untrained_model.eval()
     agents["untrained"] = (untrained_model, PPOTrainer(untrained_model))
     conn = psycopg2.connect(**dsn()); _ACTIVE_CONN[0] = conn
     try:

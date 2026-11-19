@@ -377,7 +377,18 @@ class PPOTrainer:
             print("[PPO] No checkpoint found. Starting with fresh weights.")
             return False
         checkpoint = torch.load(CHECKPOINT_PATH, weights_only=True)
-        self.model.load_state_dict(checkpoint["model_state_dict"])
+        saved_model_state = checkpoint["model_state_dict"]
+        saved_feature_weight = saved_model_state.get("feature_layer.weight")
+        current_feature_weight = self.model.state_dict().get("feature_layer.weight")
+        if (saved_feature_weight is not None and current_feature_weight is not None
+                and saved_feature_weight.shape != current_feature_weight.shape):
+            print(
+                "[PPO] Checkpoint feature width mismatch: saved feature_layer.weight "
+                f"shape={tuple(saved_feature_weight.shape)}, model shape="
+                f"{tuple(current_feature_weight.shape)}. Checkpoint and optimizer were not loaded."
+            )
+            return False
+        self.model.load_state_dict(saved_model_state)
         self.optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
         self.baseline    = checkpoint.get("baseline",    0.0)
         self.train_count = checkpoint.get("train_count", 0)

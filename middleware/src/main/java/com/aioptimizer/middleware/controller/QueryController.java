@@ -2,6 +2,7 @@ package com.aioptimizer.middleware.controller;
 
 import com.aioptimizer.middleware.security.AstFirewall;
 import com.aioptimizer.middleware.service.CarbonEstimator;
+import com.aioptimizer.middleware.service.FilterEstimator;
 import com.aioptimizer.middleware.service.QueryFeatureExtractor;
 import com.aioptimizer.middleware.service.QueryTelemetryService;
 import com.aioptimizer.middleware.model.CarbonResult;
@@ -35,17 +36,20 @@ public class QueryController {
     private AstFirewall           astFirewall;
     private QueryFeatureExtractor extractor;
     private CarbonEstimator       carbonEstimator;
+    private FilterEstimator       filterEstimator;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
     public QueryController(QueryTelemetryService queryTelemetryService,
                            AstFirewall astFirewall,
                            QueryFeatureExtractor extractor,
-                           CarbonEstimator carbonEstimator) {
+                           CarbonEstimator carbonEstimator,
+                           FilterEstimator filterEstimator) {
         this.queryTelemetryService = queryTelemetryService;
         this.astFirewall           = astFirewall;
         this.extractor             = extractor;
         this.carbonEstimator       = carbonEstimator;
+        this.filterEstimator      = filterEstimator;
     }
 
     @PostMapping("/execute")
@@ -98,6 +102,15 @@ public class QueryController {
             System.out.println("RealNames      : " + realNames);
             System.out.println("Join edges     : " + joinConditions);
 
+            // Estimate alias-local filtered rows before /optimize. The estimator
+            // holds one borrowed connection and omits unsafe or failed aliases.
+            long _fe0 = System.nanoTime();
+            Map<String, Double> filteredRows = filterEstimator.estimate(sql, extraction.tableRefs);
+            double filterEstimateMs = (System.nanoTime() - _fe0) / 1e6;
+            if (!filteredRows.isEmpty()) {
+                System.out.println("Filtered rows  : " + filteredRows);
+            }
+
             // Step 4b: Alias whitelist — every alias must match ^[A-Za-z_][A-Za-z0-9_]*$.
             // A quoted alias like `*/ ; DROP TABLE` could escape the pg_hint_plan comment
             // and inject SQL into the executed string.  Flag unsafe aliases and tell Python
@@ -122,6 +135,9 @@ public class QueryController {
             pythonPayload.put("join_conditions", joinConditions);
             pythonPayload.put("original_sql",    sql);
             pythonPayload.put("aliases_safe",    aliasesAreSafe);
+            if (!filteredRows.isEmpty()) {
+                pythonPayload.put("filtered_rows", filteredRows);
+            }
 
             String pythonAiUrl = "http://localhost:8000/optimize";
             long _oh0 = System.nanoTime();
@@ -208,6 +224,7 @@ public class QueryController {
             // ── Java-side stages ──────────────────────────────────────────────
             breakdown.put("firewall_ms",           firewallMs);
             breakdown.put("extract_ms",            extractMs);
+            breakdown.put("filter_estimate_ms",    filterEstimateMs);
             breakdown.put("optimize_http_ms",      optimizeHttpMs);
             breakdown.put("active_conn_query_ms",  metrics.activeConnQueryMs);
             breakdown.put("pool_wait_ms",          (double) metrics.waitTimeMs);
@@ -243,7 +260,7 @@ public class QueryController {
             // unaccounted_ms = total - sum of all named stage timers.
             // Captures: JSON parsing, Spring overhead, response building, etc.
             // NOTE: explain_call_ms is used, NOT exec_time_ms, to avoid double-counting.
-            double sumStages = firewallMs + extractMs + optimizeHttpMs
+            double sumStages = firewallMs + extractMs + filterEstimateMs + optimizeHttpMs
                 + metrics.activeConnQueryMs + (double) metrics.waitTimeMs
                 + metrics.blksBeforeQueryMs + metrics.setTimeoutMs + metrics.explainCallMs
                 + metrics.blksAfterQueryMs + metrics.resetMs + feedbackHttpMs;

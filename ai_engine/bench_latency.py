@@ -57,6 +57,7 @@ STAGES = [
     # Java pipeline stages
     "firewall_ms",
     "extract_ms",
+    "filter_estimate_ms",
     "optimize_http_ms",
     "active_conn_query_ms",
     "pool_wait_ms",

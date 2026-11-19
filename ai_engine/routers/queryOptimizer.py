@@ -79,13 +79,16 @@ async def optimize_query(state: QueryState):
     aliases         = state.tables
     stat_names      = state.real_names if state.real_names else state.tables
     join_conditions = state.join_conditions   # list of "leftAlias,rightAlias" strings
+    filtered_by_alias = state.filtered_rows or {}
+    aligned_filtered_rows = [filtered_by_alias.get(alias) for alias in aliases]
 
     print(f"[Optimize] Aliases={aliases}  StatNames={stat_names}  "
-          f"Edges={join_conditions}  AliasesSafe={state.aliases_safe}")
+          f"Edges={join_conditions}  FilteredRows={filtered_by_alias}  "
+          f"AliasesSafe={state.aliases_safe}")
 
     # 1. Build state tensor using REAL table names (accurate schema stats)
     _t0 = time.perf_counter()
-    state_tensor = build_state_tensor(stat_names)
+    state_tensor = build_state_tensor(stat_names, aligned_filtered_rows)
     vectorize_ms = (time.perf_counter() - _t0) * 1000.0
 
     # 2. Graph-aware stochastic sampling.

@@ -19,7 +19,7 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 XAI_DIR = Path(__file__).resolve().parent
-CHECKPOINT_PATH = ENGINE_DIR / "checkpoints" / "ppo_checkpoint.pt"
+CHECKPOINT_PATH = ENGINE_DIR / "checkpoints" / "ppo_checkpoint_v1.pt"
 SAMPLE_STATE_PATH = XAI_DIR / "sample_state.pt"
 REPORT_PATH = XAI_DIR / "shap_report.md"
 

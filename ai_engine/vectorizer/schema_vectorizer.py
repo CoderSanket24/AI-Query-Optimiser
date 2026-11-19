@@ -1,10 +1,10 @@
 """
 schema_vectorizer.py
 --------------------
-Converts a list of SQL table names into a real [N_tables x 11] PyTorch tensor
+Converts a list of SQL table names into a real [N_tables x 14] PyTorch tensor
 by querying live schema statistics from PostgreSQL.
 
-Feature vector per table (11 dimensions):
+Feature vector per table (14 dimensions):
   [0]  log_row_count        - Estimated row count (log-normalised)
   [1]  log_page_count       - Number of 8KB disk pages (log-normalised)
   [2]  log_col_count        - Number of columns (log-normalised)
@@ -23,6 +23,10 @@ Feature vector per table (11 dimensions):
                               Dynamic signal: PPO sees not just table size but
                               HOW FAST the table is growing right now.
                               Enables true dynamic production DB adaptation.
+  [11] log_filtered_rows    - Log-normalised EXPLAIN estimate for the table's
+                              local WHERE predicates; total rows if absent
+  [12] filter_selectivity   - Filtered rows / estimated total rows, capped at 1
+  [13] has_filter           - 1 when a valid filtered-row estimate is supplied
 
 Caching:
   Stats are cached per table with TTL = 60 seconds (reduced from 300s
@@ -77,6 +81,23 @@ _MAX_ROW_DENS    = 500         # rows per page
 # Growth rate: rows-per-second that maps to normalised value 1.0
 # ~100K rows/sec is extremely fast growth for a production OLTP table
 _MAX_GROWTH_RATE = 1e5         # rows per second
+
+FEATURE_NAMES = [
+    "log_row_count",
+    "log_page_count",
+    "log_col_count",
+    "log_index_count",
+    "has_primary_key",
+    "has_foreign_key",
+    "log_table_size_bytes",
+    "avg_row_width_norm",
+    "row_density",
+    "is_in_query",
+    "row_growth_rate",
+    "log_filtered_rows",
+    "filter_selectivity",
+    "has_filter",
+]
 
 # Neutral mid-range fallback so the model still gets valid input when the DB
 # is unreachable OR a specific relation does not exist (legacy raise path).
@@ -315,14 +336,36 @@ def _get_stats_batched(table_names):
     return result
 
 
-def build_state_tensor(tables):
+def build_state_tensor(tables, filtered_rows=None):
     """
     Public API called by queryOptimizer.py (and by the feedback worker's
-    REINFORCE path).  Returns a float32 tensor of shape [len(tables), 11].
+    REINFORCE path).  Returns a float32 tensor of shape [len(tables), 14].
+    filtered_rows is aligned with tables and is deliberately not cached.
     """
     names   = list(tables)
+    if filtered_rows is None:
+        aligned_filtered_rows = [None] * len(names)
+    else:
+        aligned_filtered_rows = list(filtered_rows)
+        if len(aligned_filtered_rows) != len(names):
+            raise ValueError("filtered_rows must have one entry per table")
+
     stats   = _get_stats_batched(names)
     vectors = [_build_feature_vector(stats[t]) for t in names]
+    for vector, table_stats, filtered_count in zip(vectors, (stats[t] for t in names), aligned_filtered_rows):
+        total_rows = float(table_stats["row_count"])
+        try:
+            filtered_count = float(filtered_count) if filtered_count is not None else None
+        except (TypeError, ValueError, OverflowError):
+            filtered_count = None
+        if filtered_count is None or not math.isfinite(filtered_count) or filtered_count <= 0:
+            vector.extend([_log_norm(total_rows, _MAX_ROWS), 1.0, 0.0])
+        else:
+            vector.extend([
+                _log_norm(filtered_count, _MAX_ROWS),
+                min(filtered_count / max(total_rows, 1.0), 1.0),
+                1.0,
+            ])
     tensor  = torch.tensor(vectors, dtype=torch.float32)
     print(f"[Vectorizer] Built state tensor: shape={list(tensor.shape)}")
     return tensor
