@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { executeQuery, fetchSummary, fetchHistory, fetchImprovement, fetchPpoStats, fetchAnomalyStatus } from './api/api'
 import './App.css'
+import QueryMonitoring from './QueryMonitoring'
 
 const PILL_CLASSES = ['pill-1', 'pill-2', 'pill-3', 'pill-4']
 
@@ -357,7 +358,7 @@ function AnomalyTab() {
 // ─────────────────────────────────────────────────────────────────────
 // Root App
 // ─────────────────────────────────────────────────────────────────────
-const TABS = ['Query Runner', 'Dashboard', 'History', 'Security (Forest)']
+const TABS = ['Query Runner', 'Dashboard', 'History', 'Security (Forest)', 'Query Monitoring']
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(0)
@@ -379,6 +380,7 @@ export default function App() {
       {activeTab === 1 && <Dashboard />}
       {activeTab === 2 && <HistoryTab />}
       {activeTab === 3 && <AnomalyTab />}
+      {activeTab === 4 && <QueryMonitoring />}
     </div>
   )
 }

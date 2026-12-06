@@ -23,7 +23,7 @@ POST /feedback
     If NORMAL:
       reward = -exec_time_ms / (1 + connections × 0.1)
                ← exec_time only (join order does NOT affect wait_time)
-               ← exec_time_ms == EXEC_MISSING (-1) → REINFORCE fallback,
+               ← exec_time_ms == EXEC_MISSING (-1) → training skipped,
                   reward not computed (fast-query timing gap)
       PPO batch accumulation     ← train when batch_size=8 reached
 
@@ -40,7 +40,7 @@ POST /feedback
     never runs).
 
   PPO path (Bug 3 fix):
-    log_prob_old is read from the server-side pending store (pop_pending),
+    log_prob_old is read from the server-side pending store (consume_receipt),
     NOT from the HTTP payload.  The client never sees or sends log_prob_old,
     so it cannot be tampered with.  The payload field `log_prob_old` has been
     removed; the condition now only checks query_id.
@@ -425,7 +425,7 @@ async def receive_feedback(payload: FeedbackPayload):
                     "batch_size": BATCH_SIZE,
                 }
         else:
-            # Pending entry expired or was never created → REINFORCE fallback
+            # Defensive guard for missing pending state.
             train_metrics = {"mode": "skipped_unmatched"}
     else:
         train_metrics = {"mode": "skipped_unmatched"}
