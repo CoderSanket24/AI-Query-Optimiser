@@ -18,4 +18,6 @@ class FeedbackPayload(BaseModel):
     # Analytics linkage — query_id only; log_prob_old is read from server-side
     # pending store (experience_buffer) and must NOT be accepted from the client.
     query_id:           Optional[int]   = None
+    hint_vetoed:        bool            = False
+    cost_ratio:         Optional[float] = None
     # log_prob_old intentionally removed from the schema to prevent client tampering.

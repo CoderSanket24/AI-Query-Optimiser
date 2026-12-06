@@ -34,7 +34,7 @@ function QueryRunner() {
           className="query-input"
           value={sql}
           onChange={e => setSql(e.target.value)}
-          placeholder="Enter a SELECT query with JOINs..."
+          placeholder="Enter a reviewed IMDb query or choose an example below..."
         />
         <button className="run-btn" onClick={run} disabled={loading}>
           {loading && <span className="spinner" />}

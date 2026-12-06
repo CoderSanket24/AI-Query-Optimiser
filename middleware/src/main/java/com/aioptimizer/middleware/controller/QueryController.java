@@ -1,8 +1,10 @@
 package com.aioptimizer.middleware.controller;
 
 import com.aioptimizer.middleware.security.AstFirewall;
+import com.aioptimizer.middleware.security.JoinHintPolicy;
 import com.aioptimizer.middleware.service.CarbonEstimator;
 import com.aioptimizer.middleware.service.FilterEstimator;
+import com.aioptimizer.middleware.service.PlanCostGuard;
 import com.aioptimizer.middleware.service.QueryFeatureExtractor;
 import com.aioptimizer.middleware.service.QueryTelemetryService;
 import com.aioptimizer.middleware.model.CarbonResult;
@@ -18,25 +20,18 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("api/query")
 public class QueryController {
 
-    /**
-     * Safe alias pattern: must start with a letter or underscore, followed by
-     * letters, digits, or underscores only.  Quoted aliases containing *&#47; or ;
-     * could otherwise escape the pg_hint_plan comment and inject SQL.
-     */
-    private static final Pattern SAFE_ALIAS = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
-
     private QueryTelemetryService queryTelemetryService;
     private AstFirewall           astFirewall;
     private QueryFeatureExtractor extractor;
     private CarbonEstimator       carbonEstimator;
     private FilterEstimator       filterEstimator;
+    private PlanCostGuard         planCostGuard;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -44,25 +39,24 @@ public class QueryController {
                            AstFirewall astFirewall,
                            QueryFeatureExtractor extractor,
                            CarbonEstimator carbonEstimator,
-                           FilterEstimator filterEstimator) {
+                           FilterEstimator filterEstimator,
+                           PlanCostGuard planCostGuard) {
         this.queryTelemetryService = queryTelemetryService;
         this.astFirewall           = astFirewall;
         this.extractor             = extractor;
         this.carbonEstimator       = carbonEstimator;
         this.filterEstimator      = filterEstimator;
+        this.planCostGuard        = planCostGuard;
     }
 
     @PostMapping("/execute")
     public ResponseEntity<?> executeQuery(@RequestBody Map<String, String> payload) {
         try {
-            System.out.println("1. Raw Payload: " + payload);
-
             if (payload == null || !payload.containsKey("query")) {
                 return ResponseEntity.badRequest().body("ERROR: JSON body must contain a 'query' key.");
             }
 
             String sql = payload.get("query");
-            System.out.println("2. Extracted SQL: " + sql);
 
             if (sql == null || sql.trim().isEmpty()) {
                 return ResponseEntity.badRequest().body("ERROR: SQL query cannot be empty.");
@@ -74,7 +68,7 @@ public class QueryController {
             // Step 3: Firewall check on the ORIGINAL SQL
             System.out.println("3. Sending to Firewall...");
             long _fw0 = System.nanoTime();
-            astFirewall.inspectQuery(sql);
+            sql = astFirewall.prepareQuery(sql);
             double firewallMs = (System.nanoTime() - _fw0) / 1e6;
 
             // Step 4: Extract alias→realName pairs AND join edges from AST.
@@ -115,10 +109,10 @@ public class QueryController {
             // A quoted alias like `*/ ; DROP TABLE` could escape the pg_hint_plan comment
             // and inject SQL into the executed string.  Flag unsafe aliases and tell Python
             // to run the query unhinted.
-            boolean aliasesAreSafe = aliases.stream().allMatch(a -> SAFE_ALIAS.matcher(a).matches());
+            boolean aliasesAreSafe = aliases.stream().allMatch(JoinHintPolicy::safeAlias);
             if (!aliasesAreSafe) {
                 List<String> unsafe = aliases.stream()
-                                             .filter(a -> !SAFE_ALIAS.matcher(a).matches())
+                                             .filter(a -> !JoinHintPolicy.safeAlias(a))
                                              .collect(Collectors.toList());
                 System.out.println("[SECURITY] Unsafe aliases detected: " + unsafe
                     + " — query will run unhinted.");
@@ -144,8 +138,23 @@ public class QueryController {
             ResponseEntity<Map> aiResponse = restTemplate.postForEntity(pythonAiUrl, pythonPayload, Map.class);
             double optimizeHttpMs = (System.nanoTime() - _oh0) / 1e6;
 
-            String       optimizedSql = (String)       aiResponse.getBody().get("optimized_query");
             List<String> chosenOrder  = (List<String>) aiResponse.getBody().get("chosen_order");
+            boolean proposedHintApplied = Boolean.TRUE.equals(aiResponse.getBody().get("hint_applied"));
+            String optimizedSql = JoinHintPolicy.build(sql, aliases, chosenOrder, proposedHintApplied);
+
+            long _guard0 = System.nanoTime();
+            PlanCostGuard.Decision guardDecision = proposedHintApplied
+                ? planCostGuard.evaluate(sql, optimizedSql)
+                : new PlanCostGuard.Decision(false, null, "no_hint");
+            double guardMs = (System.nanoTime() - _guard0) / 1e6;
+            boolean hintVetoed = proposedHintApplied && guardDecision.vetoed();
+            boolean hintApplied = proposedHintApplied && !hintVetoed;
+            Double costRatio = guardDecision.costRatio();
+            String executedSql = hintVetoed ? sql : optimizedSql;
+            if (hintVetoed) {
+                System.out.println("Planner cost guard vetoed hint; ratio=" + costRatio
+                    + " reason=" + guardDecision.reason());
+            }
 
             // Extract query_id only — log_prob_old is stored server-side.
             Object  queryIdObj = aiResponse.getBody().get("query_id");
@@ -159,7 +168,7 @@ public class QueryController {
             }
 
             // Step 6: Execute query under statement_timeout guard
-            QueryTelemetryService.TelemetryResult metrics = queryTelemetryService.executeAndTrack(optimizedSql);
+            QueryTelemetryService.TelemetryResult metrics = queryTelemetryService.executeAndTrack(executedSql);
 
             System.out.println("Wait Time:    " + metrics.waitTimeMs  + " ms");
             System.out.println("Exec Time:    " + (metrics.execTimeMs == QueryTelemetryService.EXEC_TIME_MISSING
@@ -187,6 +196,8 @@ public class QueryController {
                 feedbackPayload.put("exec_time_ms",       metrics.execTimeMs);
                 feedbackPayload.put("wait_time_ms",       metrics.waitTimeMs);
                 feedbackPayload.put("active_connections", metrics.activeConnections);
+                feedbackPayload.put("hint_vetoed",      hintVetoed);
+                if (costRatio != null) feedbackPayload.put("cost_ratio", costRatio);
                 if (queryId != null) feedbackPayload.put("query_id", queryId);
 
                 String feedbackUrl = "http://localhost:8000/feedback";
@@ -225,6 +236,9 @@ public class QueryController {
             breakdown.put("firewall_ms",           firewallMs);
             breakdown.put("extract_ms",            extractMs);
             breakdown.put("filter_estimate_ms",    filterEstimateMs);
+            breakdown.put("guard_ms",              guardMs);
+            breakdown.put("hint_vetoed",           hintVetoed);
+            breakdown.put("cost_ratio",            costRatio);
             breakdown.put("optimize_http_ms",      optimizeHttpMs);
             breakdown.put("active_conn_query_ms",  metrics.activeConnQueryMs);
             breakdown.put("pool_wait_ms",          (double) metrics.waitTimeMs);
@@ -260,7 +274,7 @@ public class QueryController {
             // unaccounted_ms = total - sum of all named stage timers.
             // Captures: JSON parsing, Spring overhead, response building, etc.
             // NOTE: explain_call_ms is used, NOT exec_time_ms, to avoid double-counting.
-            double sumStages = firewallMs + extractMs + filterEstimateMs + optimizeHttpMs
+            double sumStages = firewallMs + extractMs + filterEstimateMs + guardMs + optimizeHttpMs
                 + metrics.activeConnQueryMs + (double) metrics.waitTimeMs
                 + metrics.blksBeforeQueryMs + metrics.setTimeoutMs + metrics.explainCallMs
                 + metrics.blksAfterQueryMs + metrics.resetMs + feedbackHttpMs;
@@ -286,11 +300,18 @@ public class QueryController {
 
             // Step 9: Return enriched response (latency + carbon + breakdown fields)
             Map<String, Object> finalResponse = new HashMap<>(aiResponse.getBody());
+            finalResponse.put("optimized_query", optimizedSql);
             finalResponse.put("latency_ms",            metrics.latencyMs);
             finalResponse.put("exec_time_ms",          metrics.execTimeMs);
             finalResponse.put("wait_time_ms",          metrics.waitTimeMs);
             finalResponse.put("active_connections",    metrics.activeConnections);
             finalResponse.put("aliases_safe",          aliasesAreSafe);
+            finalResponse.put("hint_applied",          hintApplied);
+            finalResponse.put("hint_vetoed",           hintVetoed);
+            finalResponse.put("cost_ratio",            costRatio);
+            finalResponse.put("guard_ms",              guardMs);
+            finalResponse.put("filter_estimate_ms",    filterEstimateMs);
+            finalResponse.put("executed_sql",          executedSql);
             // Carbon pillar fields
             finalResponse.put("co2_grams",             carbon.co2Grams);
             finalResponse.put("energy_kwh",            carbon.energyKwh);
@@ -301,6 +322,8 @@ public class QueryController {
 
             return ResponseEntity.ok(finalResponse);
 
+        } catch (SecurityException denied) {
+            return ResponseEntity.status(403).body(denied.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.badRequest().body("ERROR: " + e.getMessage());

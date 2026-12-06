@@ -72,6 +72,7 @@ from collections import deque
 from fastapi import APIRouter
 from models.feedback_model import FeedbackPayload
 from agent.trainer_instance import trainer
+from agent.runtime_config import policy_mode, training_enabled
 from agent.experience_buffer import pop_pending
 from anomaly.detector_instance import detector
 from anomaly.isolation_forest import MIN_SAMPLES_TO_FIT, RETRAIN_EVERY_N
@@ -111,6 +112,7 @@ _worker_queue         = queue.Queue(maxsize=QUEUE_MAX)
 _stats_lock           = threading.Lock()
 _dropped_count        = 0
 _worker_error_count   = 0
+_vetoed_count         = 0
 _last_worker_error    = ""
 _last_worker_train_ms = 0.0
 
@@ -118,6 +120,8 @@ _last_worker_train_ms = 0.0
 def _process_item(kind: str, payload) -> float:
     """Run one queued work item. Returns elapsed ms. Raises on error."""
     _t0 = time.perf_counter()
+    if not training_enabled() and kind in {"ppo_train", "reinforce", "checkpoint", "forest_refit"}:
+        return 0.0
     if kind == "ppo_train":
         trainer.train_batch(payload)
         trainer.save_checkpoint()
@@ -168,6 +172,8 @@ _worker_thread.start()
 def _enqueue(item) -> bool:
     """Non-blocking enqueue. Returns True if queued, False if dropped (full)."""
     global _dropped_count
+    if not training_enabled() and item[0] in {"ppo_train", "reinforce", "checkpoint", "forest_refit"}:
+        return False
     try:
         _worker_queue.put_nowait(item)
         return True
@@ -191,6 +197,7 @@ async def receive_feedback(payload: FeedbackPayload):
     wait_ms = payload.wait_time_ms
 
     exec_is_missing = (exec_ms == EXEC_MISSING)
+    training_on = training_enabled()
 
     # ── Step 1: Isolation Forest anomaly check ──────────────────────
     _t0 = time.perf_counter()
@@ -199,6 +206,15 @@ async def receive_feedback(payload: FeedbackPayload):
         active_connections = payload.active_connections,
     )
     anomaly_predict_ms = (time.perf_counter() - _t0) * 1000.0
+
+    global _vetoed_count
+    if payload.hint_vetoed:
+        if payload.query_id is not None:
+            pop_pending(payload.query_id)
+        with _stats_lock:
+            _vetoed_count += 1
+    elif not training_on and payload.query_id is not None:
+        pop_pending(payload.query_id)
 
     # Timer accumulators. training / checkpoint_save / forest_refit stay 0.0:
     # those stages are offloaded to the worker (logged there as fb_worker_train_ms).
@@ -235,6 +251,8 @@ async def receive_feedback(payload: FeedbackPayload):
                 ppo_baseline       = trainer.baseline,
                 is_anomalous       = True,          # ← DoS detected
                 anomaly_score      = anomaly_score, # ← Forest score
+                hint_vetoed        = payload.hint_vetoed,
+                cost_ratio         = payload.cost_ratio,
             )
             analytics_ms = (time.perf_counter() - _t0) * 1000.0
 
@@ -251,6 +269,8 @@ async def receive_feedback(payload: FeedbackPayload):
             "training":         train_metrics,
             "ppo_batch_fired":  False,
             "forest_retrained": False,
+            "hint_vetoed":      payload.hint_vetoed,
+            "cost_ratio":       payload.cost_ratio,
             "server_timings_ms": {
                 "anomaly_predict":  round(anomaly_predict_ms,  3),
                 "training":         0.0,
@@ -258,6 +278,47 @@ async def receive_feedback(payload: FeedbackPayload):
                 "analytics":        round(analytics_ms,        3),
                 "forest_refit":     0.0,
                 "feedback_total":   round(feedback_total_ms,   3),
+            },
+        }
+
+    if payload.hint_vetoed:
+        if payload.query_id is not None:
+            _t0 = time.perf_counter()
+            complete_record(
+                query_id           = payload.query_id,
+                latency_ms         = payload.latency_ms,
+                active_connections = payload.active_connections,
+                reward             = 0.0,
+                ppo_step           = trainer.train_count,
+                ppo_loss           = 0.0,
+                ppo_baseline       = trainer.baseline,
+                is_anomalous       = False,
+                anomaly_score      = anomaly_score,
+                hint_vetoed        = True,
+                cost_ratio         = payload.cost_ratio,
+            )
+            analytics_ms = (time.perf_counter() - _t0) * 1000.0
+        with _buffer_lock:
+            buf_size = len(_replay_buffer)
+        feedback_total_ms = (time.perf_counter() - _fb_start) * 1000.0
+        return {
+            "status": "received",
+            "anomaly_detected": False,
+            "anomaly_score": anomaly_score,
+            "reward": 0.0,
+            "buffer_size": buf_size,
+            "training": {"mode": "skipped_guard_veto"},
+            "ppo_batch_fired": False,
+            "forest_retrained": False,
+            "hint_vetoed": True,
+            "cost_ratio": payload.cost_ratio,
+            "server_timings_ms": {
+                "anomaly_predict": round(anomaly_predict_ms, 3),
+                "training": 0.0,
+                "checkpoint_save": 0.0,
+                "analytics": round(analytics_ms, 3),
+                "forest_refit": 0.0,
+                "feedback_total": round(feedback_total_ms, 3),
             },
         }
 
@@ -287,7 +348,7 @@ async def receive_feedback(payload: FeedbackPayload):
         "reward":             round(reward, 4) if reward is not None else None,
     }
 
-    if reward is not None:
+    if reward is not None and training_on:
         with _buffer_lock:
             _replay_buffer.append(experience)
             buf_snapshot = list(_replay_buffer)
@@ -311,7 +372,9 @@ async def receive_feedback(payload: FeedbackPayload):
     train_metrics   = {}
     ppo_batch_fired = False
 
-    if reward is None:
+    if not training_on:
+        train_metrics = {"mode": "training_disabled"}
+    elif reward is None:
         # Missing exec_time → cannot compute a valid reward; skip training.
         train_metrics = {"mode": "skipped_missing_exec", "reason": "exec_time_ms sentinel (-1)"}
 
@@ -376,14 +439,19 @@ async def receive_feedback(payload: FeedbackPayload):
             ppo_baseline       = train_metrics.get("baseline", trainer.baseline),
             is_anomalous       = False,          # confirmed normal by forest
             anomaly_score      = anomaly_score,  # forest score (positive = normal)
+            hint_vetoed        = payload.hint_vetoed,
+            cost_ratio         = payload.cost_ratio,
         )
         analytics_ms = (time.perf_counter() - _t0) * 1000.0
 
     # ── Step 5: Forest refit (normal samples only) ───────────────────
     # The refit threshold is still checked here, but detector.fit() is
     # ENQUEUED to the worker; forest_refit_ms stays 0.0 at request time.
-    forest_retrained, forest_refit_ms = _accumulate_forest_sample(
-        wait_ms, payload.active_connections)
+    if training_on:
+        forest_retrained, forest_refit_ms = _accumulate_forest_sample(
+            wait_ms, payload.active_connections)
+    else:
+        forest_retrained, forest_refit_ms = False, 0.0
 
     feedback_total_ms = (time.perf_counter() - _fb_start) * 1000.0
 
@@ -398,6 +466,8 @@ async def receive_feedback(payload: FeedbackPayload):
         "training":         train_metrics,
         "ppo_batch_fired":  ppo_batch_fired,
         "forest_retrained": forest_retrained,
+        "hint_vetoed":      payload.hint_vetoed,
+        "cost_ratio":       payload.cost_ratio,
         "server_timings_ms": {
             "anomaly_predict":  round(anomaly_predict_ms,  3),
             "training":         round(training_ms,         3),
@@ -467,6 +537,7 @@ async def training_stats():
         forest_samples = len(_forest_samples)
     with _stats_lock:
         dropped       = _dropped_count
+        vetoed        = _vetoed_count
         err_count     = _worker_error_count
         last_err      = _last_worker_error
         last_train_ms = _last_worker_train_ms
@@ -483,6 +554,9 @@ async def training_stats():
         "forest_samples":     forest_samples,
         "forest_min_to_fit":  MIN_SAMPLES_TO_FIT,
         "checkpoint":         ckpt,
+        "training_enabled":   training_enabled(),
+        "policy_mode":        policy_mode(),
+        "vetoed_count":       vetoed,
         # Worker / offload status
         "worker_queue_depth":     _worker_queue.qsize(),
         "worker_queue_max":       QUEUE_MAX,

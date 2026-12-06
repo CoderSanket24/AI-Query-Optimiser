@@ -54,6 +54,8 @@ def complete_record(
     ppo_baseline:      float = 0.0,
     is_anomalous:      bool  = False,   # ← set True when DoS detected in /feedback
     anomaly_score:     float = 0.0,     # ← Isolation Forest score at feedback time
+    hint_vetoed:       bool  = False,
+    cost_ratio:        float | None = None,
 ) -> None:
     """Fill in the outcome fields for an existing record."""
     with _lock:
@@ -67,6 +69,8 @@ def complete_record(
                 rec.ppo_baseline        = ppo_baseline
                 rec.is_anomalous        = is_anomalous    # update from feedback
                 rec.anomaly_score       = anomaly_score   # update from feedback
+                rec.hint_vetoed         = hint_vetoed
+                rec.cost_ratio          = cost_ratio
                 return
 
 

@@ -27,8 +27,9 @@ Statistics printed:
     Then the same split by n_tables (proxy for query complexity).
 
 Stages collected from latency_breakdown_ms in the response:
-    Java-side  : firewall_ms, extract_ms, optimize_http_ms, active_conn_query_ms,
-                 pool_wait_ms, blks_before_query_ms, set_timeout_ms, explain_call_ms,
+    Java-side  : firewall_ms, extract_ms, filter_estimate_ms, guard_ms,
+                 optimize_http_ms, active_conn_query_ms, pool_wait_ms,
+                 blks_before_query_ms, set_timeout_ms, explain_call_ms,
                  exec_time_ms_gap, blks_after_query_ms, reset_ms, feedback_http_ms,
                  total_ms
     /optimize  : opt_vectorize, opt_sample, opt_attention, opt_hint_build,
@@ -58,6 +59,7 @@ STAGES = [
     "firewall_ms",
     "extract_ms",
     "filter_estimate_ms",
+    "guard_ms",
     "optimize_http_ms",
     "active_conn_query_ms",
     "pool_wait_ms",

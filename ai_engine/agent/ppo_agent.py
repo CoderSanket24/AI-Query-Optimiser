@@ -1,4 +1,5 @@
 import os
+import math
 import time
 import threading
 import torch
@@ -8,7 +9,10 @@ from torch.distributions import Categorical
 
 _BASE_DIR       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKPOINT_DIR  = os.path.join(_BASE_DIR, "checkpoints")
-CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, "ppo_checkpoint.pt")
+_CHECKPOINT_NAME = os.environ.get("JOINSENSE_CHECKPOINT", "ppo_checkpoint.pt")
+if os.path.basename(_CHECKPOINT_NAME) != _CHECKPOINT_NAME:
+    raise ValueError("JOINSENSE_CHECKPOINT must be a checkpoint file name")
+CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, _CHECKPOINT_NAME)
 
 
 class ExplainableJoinOptimizer(nn.Module):
@@ -181,6 +185,44 @@ class PPOTrainer:
             remaining.remove(chosen)
 
         return sampled_order, log_prob
+
+    def greedy_action(self, state_tensor: torch.Tensor,
+                      aliases: list[str],
+                      join_conditions: list[str] | None = None) -> tuple[list[str], float]:
+        """Greedily choose the highest-attention connected candidate at each step.
+
+        Ties follow alias input position, matching ``run_eval.order_for_agent``.
+        The second return value is the sequential connected-prefix log probability.
+        """
+        adj = _parse_join_graph(aliases, join_conditions or [])
+        _lock_t0 = time.perf_counter()
+        self.lock.acquire()
+        self.last_lock_wait_ms = (time.perf_counter() - _lock_t0) * 1000.0
+        try:
+            with torch.no_grad():
+                _, probs = self.model(state_tensor)
+                probs = probs.clone()
+        finally:
+            self.lock.release()
+
+        alias_to_global = {alias: index for index, alias in enumerate(aliases)}
+        remaining = list(aliases)
+        placed: set[str] = set()
+        order: list[str] = []
+        log_prob = 0.0
+        for _ in range(len(aliases)):
+            candidates = _connected_candidates(remaining, placed, adj)
+            cand_indices = [alias_to_global[alias] for alias in candidates]
+            sub_probs = torch.stack([probs[index] for index in cand_indices])
+            sub_probs = sub_probs / sub_probs.sum()
+            chosen = max(candidates, key=lambda alias: (
+                float(probs[alias_to_global[alias]]), -alias_to_global[alias]))
+            local_index = candidates.index(chosen)
+            log_prob += math.log(float(sub_probs[local_index]) + 1e-8)
+            order.append(chosen)
+            placed.add(chosen)
+            remaining.remove(chosen)
+        return order, log_prob
 
     def sequence_log_prob(self, state_tensor: torch.Tensor,
                           aliases: list[str],

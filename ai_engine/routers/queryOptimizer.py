@@ -36,6 +36,7 @@ import re
 from fastapi import APIRouter
 from models.model import QueryState
 from agent.trainer_instance import trainer
+from agent.runtime_config import policy_mode
 from agent.experience_buffer import store_pending
 from vectorizer.schema_vectorizer import build_state_tensor
 from analytics.analytics_store import new_record
@@ -70,6 +71,16 @@ def _nested_leading(order: list[str]) -> str:
     return result
 
 
+def _choose_action(action_trainer, state_tensor, aliases, join_conditions, mode=None):
+    """Choose a graph-constrained order using the configured policy mode."""
+    mode = policy_mode() if mode is None else mode
+    if mode == "greedy":
+        return action_trainer.greedy_action(state_tensor, aliases, join_conditions)
+    if mode == "sample":
+        return action_trainer.sample_action(state_tensor, aliases, join_conditions)
+    raise ValueError("policy mode must be 'greedy' or 'sample'")
+
+
 @router.post("/optimize")
 async def optimize_query(state: QueryState):
     _opt_start = time.perf_counter()
@@ -91,12 +102,10 @@ async def optimize_query(state: QueryState):
     state_tensor = build_state_tensor(stat_names, aligned_filtered_rows)
     vectorize_ms = (time.perf_counter() - _t0) * 1000.0
 
-    # 2. Graph-aware stochastic sampling.
-    #    sample_action() respects join_conditions so every step in the sampled
-    #    order is connected to the already-placed prefix — no cross-products.
+    # 2. Graph-aware sampling or greedy decode, selected by runtime config.
     _t0 = time.perf_counter()
-    optimized_order, log_prob_old = trainer.sample_action(
-        state_tensor, aliases, join_conditions)
+    optimized_order, log_prob_old = _choose_action(
+        trainer, state_tensor, aliases, join_conditions)
     sample_ms = (time.perf_counter() - _t0) * 1000.0
 
     # 3. XAI explanation (no gradient needed).
