@@ -36,7 +36,7 @@ import time
 import re
 from fastapi import APIRouter
 from models.model import QueryState
-from agent.trainer_instance import trainer
+from agent.trainer_instance import trainer, release_status
 from agent.runtime_config import policy_mode
 from agent.experience_buffer import store_pending
 from vectorizer.schema_vectorizer import build_state_tensor
@@ -88,6 +88,10 @@ async def optimize_query(state: QueryState):
 
     # aliases    → identifiers pg_hint_plan matches in the SQL
     # stat_names → physical table names for schema statistics
+    if not release_status["verified"]:
+        return {"status": "postgres_fallback", "chosen_order": state.tables,
+                "optimized_query": state.original_sql, "hint_applied": False,
+                "xai_explanation": {}, "model_release": release_status}
     aliases         = state.tables
     stat_names      = state.real_names if state.real_names else state.tables
     join_conditions = state.join_conditions   # list of "leftAlias,rightAlias" strings

@@ -156,11 +156,15 @@ class AnomalyDetector:
         }, FOREST_PATH)
         print(f"[Forest] Saved -> {FOREST_PATH}")
 
-    def load(self) -> bool:
-        if not os.path.exists(FOREST_PATH):
+    def load(self, verified_bytes=None) -> bool:
+        if verified_bytes is None and not os.path.exists(FOREST_PATH):
             print(f"[Forest] No saved model. Will fit after {MIN_SAMPLES_TO_FIT} samples.")
             return False
-        data                   = joblib.load(FOREST_PATH)
+        import io
+        source = io.BytesIO(verified_bytes) if verified_bytes is not None else FOREST_PATH
+        data = joblib.load(source)
+        if getattr(data["forest"], "n_features_in_", None) != 2:
+            raise ValueError("Forest must have two features")
         self._forest           = data["forest"]
         self.n_samples_trained = data["n_samples"]
         self.is_fitted         = True

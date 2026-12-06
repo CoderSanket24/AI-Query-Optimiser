@@ -28,6 +28,20 @@ def run_sync_endpoint(coroutine):
 
 
 class DeploymentModeTests(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(feedback.optimizer_release, {"verified": True}))
+        self.enterContext(patch.dict(feedback.forest_release, {"verified": True}))
+
+    def test_unverified_optimizer_falls_back_before_feature_extraction(self):
+        from models.model import QueryState
+        state = QueryState(tables=["t", "ci"], join_conditions=["t,ci"], original_sql="SELECT 1")
+        with patch.dict(queryOptimizer.release_status, {"verified": False}), \
+                patch.object(queryOptimizer, "build_state_tensor") as vectorize:
+            result = run_sync_endpoint(queryOptimizer.optimize_query(state))
+        self.assertFalse(result["hint_applied"])
+        self.assertEqual("postgres_fallback", result["status"])
+        vectorize.assert_not_called()
+
     def test_greedy_mode_matches_harness_on_synthetic_state(self):
         torch.manual_seed(101)
         aliases = ["t", "ci", "mk", "k"]
