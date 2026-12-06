@@ -2,6 +2,7 @@ package com.aioptimizer.middleware.controller;
 
 import com.aioptimizer.middleware.security.AstFirewall;
 import com.aioptimizer.middleware.security.ExecutionReceiptSigner;
+import com.aioptimizer.middleware.security.QueryMonitor;
 import tools.jackson.databind.json.JsonMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import com.aioptimizer.middleware.security.JoinHintPolicy;
@@ -38,6 +39,8 @@ public class QueryController {
 
     @Autowired
     private ExecutionReceiptSigner receiptSigner;
+    @Autowired
+    private QueryMonitor queryMonitor;
     private final JsonMapper receiptJson = JsonMapper.builder().build();
 
     private final RestTemplate restTemplate = new RestTemplate();
@@ -77,6 +80,15 @@ public class QueryController {
             long _fw0 = System.nanoTime();
             sql = astFirewall.prepareQuery(sql);
             double firewallMs = (System.nanoTime() - _fw0) / 1e6;
+            if (queryMonitor != null) {
+                var admission = queryMonitor.inspect(sql);
+                if (!admission.allowed()) {
+                    return ResponseEntity.status(429)
+                        .header("Retry-After", Long.toString(admission.retryAfterSeconds()))
+                        .body(Map.of("status", "throttled", "profile_id", admission.profileId(),
+                            "retry_after_seconds", admission.retryAfterSeconds()));
+                }
+            }
 
             // Step 4: Extract alias→realName pairs AND join edges from AST.
             //   alias    = identifier pg_hint_plan sees in the SQL  (used for hints)
