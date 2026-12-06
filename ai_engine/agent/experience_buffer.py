@@ -26,10 +26,12 @@ _lock = threading.Lock()
 
 def store_pending(query_id: int, state_tensor, log_prob_old: float,
                   aliases: list, stat_names: list,
-                  join_conditions: list | None = None) -> None:
+                  join_conditions: list | None = None, chosen_order=None, execution_id=None) -> None:
     with _lock:
         _pending[query_id] = {
             "state_tensor":    state_tensor,
+            "chosen_order": list(chosen_order or aliases),
+            "execution_id": execution_id,
             "log_prob_old":    log_prob_old,     # log π_old(full sequence | s)
             "aliases":         aliases,           # pg_hint_plan identifiers
             "stat_names":      stat_names,        # physical names for schema stats
@@ -59,3 +61,18 @@ def _evict_old() -> None:
 def pending_count() -> int:
     with _lock:
         return len(_pending)
+
+
+def consume_receipt(payload):
+    """Validate and consume once under the same lock, including rejected outcomes."""
+    with _lock:
+        _evict_old()
+        pending = _pending.get(payload.query_id)
+        if pending is None:
+            raise ValueError("Unknown, expired, or already consumed execution")
+        if (payload.execution_id != pending["execution_id"]
+                or payload.tables != pending["aliases"]
+                or payload.chosen_order != pending["chosen_order"]
+                or (payload.real_names is not None and payload.real_names != pending["stat_names"])):
+            raise ValueError("Receipt does not match the optimizer decision")
+        return _pending.pop(payload.query_id)

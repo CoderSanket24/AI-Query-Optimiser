@@ -1,6 +1,9 @@
 package com.aioptimizer.middleware.controller;
 
 import com.aioptimizer.middleware.security.AstFirewall;
+import com.aioptimizer.middleware.security.ExecutionReceiptSigner;
+import tools.jackson.databind.json.JsonMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.aioptimizer.middleware.security.JoinHintPolicy;
 import com.aioptimizer.middleware.service.CarbonEstimator;
 import com.aioptimizer.middleware.service.FilterEstimator;
@@ -32,6 +35,10 @@ public class QueryController {
     private CarbonEstimator       carbonEstimator;
     private FilterEstimator       filterEstimator;
     private PlanCostGuard         planCostGuard;
+
+    @Autowired
+    private ExecutionReceiptSigner receiptSigner;
+    private final JsonMapper receiptJson = JsonMapper.builder().build();
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -189,6 +196,7 @@ public class QueryController {
             Map<?, ?> feedbackTimings = null;
             try {
                 Map<String, Object> feedbackPayload = new HashMap<>();
+                feedbackPayload.put("execution_id", aiResponse.getBody().get("execution_id"));
                 feedbackPayload.put("tables",             aliases);
                 feedbackPayload.put("real_names",         realNames);
                 feedbackPayload.put("chosen_order",       chosenOrder);
@@ -202,7 +210,7 @@ public class QueryController {
 
                 String feedbackUrl = "http://localhost:8000/feedback";
                 long _fh0 = System.nanoTime();
-                ResponseEntity<Map> feedbackResponse = restTemplate.postForEntity(feedbackUrl, feedbackPayload, Map.class);
+                ResponseEntity<Map> feedbackResponse = restTemplate.postForEntity(feedbackUrl, receiptSigner.sign(receiptJson.writeValueAsBytes(feedbackPayload)), Map.class);
                 feedbackHttpMs = (System.nanoTime() - _fh0) / 1e6;
 
                 if (feedbackResponse.getBody() != null) {

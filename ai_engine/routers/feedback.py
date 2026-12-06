@@ -69,7 +69,9 @@ import queue
 import threading
 import traceback
 from collections import deque
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
+from security.receipts import verify_receipt
+from agent.experience_buffer import consume_receipt
 from models.feedback_model import FeedbackPayload
 from agent.trainer_instance import trainer
 from agent.runtime_config import policy_mode, training_enabled
@@ -184,9 +186,13 @@ def _enqueue(item) -> bool:
         return False
 
 
-@router.post("/feedback")
+@router.post("/feedback", dependencies=[Depends(verify_receipt)])
 async def receive_feedback(payload: FeedbackPayload):
     _fb_start = time.perf_counter()
+    try:
+        pending = consume_receipt(payload)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from error
 
     # ── exec_ms resolution ───────────────────────────────────────────
     # exec_time_ms == EXEC_MISSING (-1) means the Java side could not measure it
@@ -382,7 +388,7 @@ async def receive_feedback(payload: FeedbackPayload):
         # Read log_prob_old from SERVER-SIDE pending store (not from payload).
         # This prevents client tampering and fixes the PPO-never-runs bug:
         # the value was previously commented out of the /optimize response.
-        pending = pop_pending(payload.query_id)
+        # Receipt was atomically consumed before anomaly detection.
         if pending is not None:
             ppo_exp = {
                 "state_tensor":    pending["state_tensor"],
@@ -416,11 +422,9 @@ async def receive_feedback(payload: FeedbackPayload):
                 }
         else:
             # Pending entry expired or was never created → REINFORCE fallback
-            queued = _enqueue(("reinforce", experience))
-            train_metrics = {"mode": "queued_reinforce" if queued else "queued_full_dropped"}
+            train_metrics = {"mode": "skipped_unmatched"}
     else:
-        queued = _enqueue(("reinforce", experience))
-        train_metrics = {"mode": "queued_reinforce" if queued else "queued_full_dropped"}
+        train_metrics = {"mode": "skipped_unmatched"}
 
     # ── Step 4: Analytics ────────────────────────────────────────────
     # Completed at REQUEST time, so ppo_step/ppo_loss/ppo_baseline reflect

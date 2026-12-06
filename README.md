@@ -245,3 +245,11 @@ service and feedback API must be managed separately.
   comment-injection SQL injection.
 - Anomalous samples are **quarantined** — never fed back into the Isolation
   Forest — so the detector cannot learn attacks as "normal".
+
+## Verified execution feedback
+
+Java signs the exact UTF-8 feedback body with Ed25519. Python verifies it before processing telemetry and atomically consumes the matching execution ID. Repeated, expired, unmatched, and altered receipts cannot update the learner. The receipt also binds the proposed join order and veto outcome. Database load filtering runs after verification.
+
+Create a key pair outside the repository with `python -m security.create_keys <private-directory>` from `ai_engine`. Give Java the `private.pem` path through `JOINSENSE_FEEDBACK_PRIVATE_KEY` and Python the `public.pem` path through `JOINSENSE_FEEDBACK_PUBLIC_KEY`. Restrict the private directory to the Java service account. Restart both services after setting their variables. The engine requires the `cryptography` package from requirements.txt.
+
+Without configured keys, queries can still execute and feedback is rejected. A Python restart invalidates pending executions. Expired feedback requires a fresh execution. The pending store is process-local, so run one Uvicorn worker for this single-host deployment. The signature authenticates the configured Java service. Execution IDs expire after five minutes.

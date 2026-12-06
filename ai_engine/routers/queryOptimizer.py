@@ -31,6 +31,7 @@ server_timings_ms keys (all fractional ms via time.perf_counter()):
   optimize_total  -- entire endpoint wall-clock (superset of the above)
 """
 
+import secrets
 import time
 import re
 from fastapi import APIRouter
@@ -150,7 +151,10 @@ async def optimize_query(state: QueryState):
     )
 
     # 6. Store log_prob_old SERVER-SIDE — never sent to client.
+    execution_id = secrets.token_urlsafe(32)
     store_pending(
+        execution_id    = execution_id,
+        chosen_order    = optimized_order,
         query_id        = rec.query_id,
         state_tensor    = state_tensor,
         log_prob_old    = log_prob_old,
@@ -163,6 +167,7 @@ async def optimize_query(state: QueryState):
 
     return {
         "status":          "success",
+        "execution_id":    execution_id,
         "optimized_query": final_sql,
         "chosen_order":    optimized_order,
         "xai_explanation": xai_explanation,
