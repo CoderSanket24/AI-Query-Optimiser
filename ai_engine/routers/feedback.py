@@ -71,6 +71,8 @@ import traceback
 from collections import deque
 from fastapi import APIRouter, Depends, HTTPException
 from security.receipts import verify_receipt
+from agent.trainer_instance import release_status as optimizer_release
+from anomaly.detector_instance import release_status as forest_release
 from agent.experience_buffer import consume_receipt
 from models.feedback_model import FeedbackPayload
 from agent.trainer_instance import trainer
@@ -188,6 +190,8 @@ def _enqueue(item) -> bool:
 
 @router.post("/feedback", dependencies=[Depends(verify_receipt)])
 async def receive_feedback(payload: FeedbackPayload):
+    if not optimizer_release["verified"] or not forest_release["verified"]:
+        raise HTTPException(503, "Verified optimizer and forest releases are required for learning")
     _fb_start = time.perf_counter()
     try:
         pending = consume_receipt(payload)

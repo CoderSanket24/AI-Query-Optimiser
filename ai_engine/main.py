@@ -20,4 +20,6 @@ app.include_router(analytics_router.router)
 
 @app.get("/")
 async def health():
-    return {"message": "server is running successfully."}
+    from agent.trainer_instance import release_status as optimizer
+    from anomaly.detector_instance import release_status as forest
+    return {"message": "server is running successfully.", "releases": {"optimizer": optimizer, "forest": forest}}

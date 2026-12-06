@@ -414,11 +414,13 @@ class PPOTrainer:
         }, CHECKPOINT_PATH)
         print(f"[PPO] Checkpoint saved: step={self.train_count}")
 
-    def load_checkpoint(self) -> bool:
-        if not os.path.exists(CHECKPOINT_PATH):
+    def load_checkpoint(self, verified_bytes=None) -> bool:
+        if verified_bytes is None and not os.path.exists(CHECKPOINT_PATH):
             print("[PPO] No checkpoint found. Starting with fresh weights.")
             return False
-        checkpoint = torch.load(CHECKPOINT_PATH, weights_only=True)
+        import io
+        source = io.BytesIO(verified_bytes) if verified_bytes is not None else CHECKPOINT_PATH
+        checkpoint = torch.load(source, weights_only=True)
         saved_model_state = checkpoint["model_state_dict"]
         saved_feature_weight = saved_model_state.get("feature_layer.weight")
         current_feature_weight = self.model.state_dict().get("feature_layer.weight")

@@ -26,6 +26,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 DEPS_OK = True
 DEPS_ERR = None
@@ -85,6 +86,8 @@ class FeedbackOffloadTests(unittest.TestCase):
         cls._tmp.cleanup()
 
     def setUp(self):
+        self.enterContext(patch.dict(feedback_mod.optimizer_release, {"verified": True}))
+        self.enterContext(patch.dict(feedback_mod.forest_release, {"verified": True}))
         # Clear per-request accumulators between tests.
         with feedback_mod._ppo_batch_lock:
             feedback_mod._ppo_batch.clear()
