@@ -158,15 +158,16 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 ## How a query flows
 
 1. **Frontend** → `POST /api/query/execute` to Spring Boot.
-2. **AstFirewall** parses the SQL and rejects non-SELECT / tautologies.
+2. **AstFirewall** matches the submitted SQL to a reviewed template, rebuilds it
+   with validated integer values, and checks its SELECT syntax.
 3. **QueryFeatureExtractor** (JSQLParser AST walk) collects `(alias, realName)`
    pairs and join edges.
 4. **Spring Boot** → `POST /optimize` to FastAPI with tables, real names, join
-   edges, and an `aliases_safe` security flag.
-5. **FastAPI** builds an 11-dim feature tensor from live `pg_catalog` stats,
-   samples a join order via the attention policy, and returns an
-   `/*+ Leading(...) */`-hinted SQL plus XAI attention weights.
-6. **Spring Boot** executes the hinted SQL under a `statement_timeout` guard and
+   edges, per-alias filter estimates, and an `aliases_safe` security flag.
+5. **FastAPI** combines catalog statistics and filter estimates in a 14-feature
+   vector per relation and proposes a join order using the configured policy.
+6. **Spring Boot** validates the alias permutation and builds the hint locally.
+   A planner-cost veto restores the admitted SQL. The executor sets a statement timeout and
    measures `wait_time_ms` / `exec_time_ms` / `latency_ms` + active connections.
 7. **CarbonEstimator** computes CPU + I/O energy and CO₂.
 8. **Spring Boot** → `POST /feedback` with telemetry; FastAPI scores the anomaly
@@ -221,6 +222,21 @@ you at `GET http://localhost:8000/feedback/stats` to inspect learning progress.
 ---
 
 ## Security notes
+
+The Java query runner starts in reviewed-template mode. The deployed policy in
+`middleware/src/main/resources/reviewed-queries.sql` enrolls the evaluation,
+training-driver and interface examples. Each line fixes the SQL structure and
+any LIMIT. A question mark accepts a nonnegative 32-bit integer filter value.
+The runner rebuilds accepted SQL from that file before any estimate or database
+access. Review new shapes before adding them. For trusted interactive research
+with ad hoc SELECTs, set `OPTIMIZER_SECURITY_REVIEWEDTEMPLATESONLY=false` and
+restart the middleware. This disables template admission for that instance.
+
+In both modes the Java executor ignores SQL text in optimizer replies. It builds
+the nested Leading hint locally from a checked permutation of request aliases.
+An invalid proposed hint is rejected before the cost guard or execution. These
+controls apply to the Java query route. Database roles and access to the Python
+service and feedback API must be managed separately.
 
 - `log_prob_old` is stored **server-side** in the experience buffer and is never
   returned to (or accepted from) the client — it cannot be tampered with.

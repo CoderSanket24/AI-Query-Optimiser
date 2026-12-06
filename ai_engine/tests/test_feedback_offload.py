@@ -45,7 +45,7 @@ except Exception as exc:  # pragma: no cover
 
 
 def _make_state_tensor(n_tables: int = 2):
-    return torch.randn((n_tables, 11))
+    return torch.randn((n_tables, trainer.model.feature_layer.in_features))
 
 
 def _make_payload(query_id, aliases, chosen_order):

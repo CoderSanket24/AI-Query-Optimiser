@@ -1,0 +1,102 @@
+package com.aioptimizer.middleware.security;
+
+import com.aioptimizer.middleware.controller.QueryController;
+import com.aioptimizer.middleware.service.QueryFeatureExtractor;
+import com.aioptimizer.middleware.service.QueryTelemetryService;
+import com.aioptimizer.middleware.service.FilterEstimator;
+import com.aioptimizer.middleware.service.PlanCostGuard;
+import com.aioptimizer.middleware.service.CarbonEstimator;
+import com.aioptimizer.middleware.config.CarbonProperties;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.MediaType;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestTemplate;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+class QuerySecurityTest {
+    private final AstFirewall firewall = new AstFirewall();
+    private final String approved = "SELECT MIN(t.title) FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=1985";
+
+    @Test void reconstructsOnlyReviewedSql() {
+        assertEquals(approved, firewall.prepareQuery(approved.toLowerCase().replace("=1985", " = 01985") + ";\n"));
+        assertThrows(SecurityException.class, () -> firewall.prepareQuery(approved.replace("1985", "2147483648")));
+        assertThrows(SecurityException.class, () -> firewall.prepareQuery(approved.replace("1985", "?")));
+        assertThrows(SecurityException.class, () -> firewall.prepareQuery(approved.replace("MIN", "MAX")));
+        assertThrows(SecurityException.class, () -> firewall.prepareQuery(" ".repeat(8193) + approved));
+    }
+
+    @Test void enforcesTheReviewedLimit() {
+        String demo = "SELECT t.title FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=1980 LIMIT 10";
+        assertEquals(demo, firewall.prepareQuery(demo));
+        assertThrows(SecurityException.class, () -> firewall.prepareQuery(demo.replace("LIMIT 10", "LIMIT 20")));
+    }
+
+    @Test void hintIsAlwaysBoundToLocalSqlAndItsAliases() {
+        var aliases = List.of("t", "ci", "n");
+        assertEquals("/*+ Leading(((ci t) n)) */ " + approved,
+            JoinHintPolicy.build(approved, aliases, List.of("ci", "t", "n"), true));
+        assertEquals(approved, JoinHintPolicy.build(approved, aliases, null, false));
+        for (List<?> order : List.of(List.of("t", "ci"), List.of("t", "ci", "ci"),
+                List.of("t", "ci", "k"), List.of("t", "ci", 1))) {
+            assertThrows(SecurityException.class, () -> JoinHintPolicy.build(approved, aliases, order, true));
+        }
+    }
+
+    @Test void routeDeniesAnUnreviewedReadBeforeAnyServiceIsNeeded() {
+        var controller = new QueryController(null, firewall, new QueryFeatureExtractor(), null, null, null);
+        var response = controller.executeQuery(Map.of("query", approved.replace("MIN", "MAX")));
+        assertEquals(403, response.getStatusCode().value());
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void routeExecutesOnlyLocallyConstructedSql(boolean hinted) throws Exception {
+        String expected = hinted ? "/*+ Leading((ci t)) */ " + approved : approved;
+        var executions = new java.util.ArrayList<String>();
+        var executor = new QueryTelemetryService() {
+            @Override public TelemetryResult executeAndTrack(String sql) {
+                executions.add(sql);
+                return new TelemetryResult(4, 3, 1, 1, 0, 0);
+            }
+        };
+        var guard = new PlanCostGuard(null, null) {
+            @Override public Decision evaluate(String original, String candidate) {
+                assertTrue(hinted);
+                assertEquals(approved, original);
+                assertEquals(expected, candidate);
+                return new Decision(false, 1.0, "allowed");
+            }
+        };
+        var filter = new FilterEstimator(null) {
+            @Override public Map<String, Double> estimate(String sql, List<QueryFeatureExtractor.TableRef> refs) {
+                return Map.of();
+            }
+        };
+        var carbon = new CarbonEstimator(new CarbonProperties());
+        var controller = new QueryController(executor, firewall, new QueryFeatureExtractor(),
+                carbon, filter, guard);
+        var http = (RestTemplate) ReflectionTestUtils.getField(controller, "restTemplate");
+        var server = MockRestServiceServer.bindTo(http).build();
+        String reply = """
+                {"chosen_order":["ci","t"],"hint_applied":%s,"optimized_query":"SELECT 42"}
+                """.formatted(hinted);
+        server.expect(requestTo("http://localhost:8000/optimize"))
+                .andRespond(withSuccess(reply, MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://localhost:8000/feedback"))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        var response = controller.executeQuery(Map.of("query", approved));
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(expected, ((Map<?, ?>) response.getBody()).get("executed_sql"));
+        assertEquals(expected, ((Map<?, ?>) response.getBody()).get("optimized_query"));
+        assertEquals(List.of(expected), executions);
+        server.verify();
+    }
+}

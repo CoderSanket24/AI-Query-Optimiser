@@ -24,6 +24,8 @@ class QueryRecord:
     chosen_order:  List[str]
     is_anomalous:  bool
     anomaly_score: float
+    hint_vetoed:   bool  = False
+    cost_ratio:    float | None = None
 
     # Outcome (filled after feedback)
     latency_ms:         float = 0.0
@@ -43,6 +45,8 @@ class QueryRecord:
             "chosen_order":      self.chosen_order,
             "is_anomalous":      self.is_anomalous,
             "anomaly_score":     self.anomaly_score,
+            "hint_vetoed":       self.hint_vetoed,
+            "cost_ratio":        self.cost_ratio,
             "latency_ms":        self.latency_ms,
             "active_connections":self.active_connections,
             "reward":            self.reward,
