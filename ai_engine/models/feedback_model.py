@@ -1,8 +1,10 @@
-from pydantic import BaseModel
+import math
+from pydantic import BaseModel, model_validator
 from typing import List, Optional
 
 
 class FeedbackPayload(BaseModel):
+    execution_id: Optional[str] = None
     tables:             List[str]
     real_names:         Optional[List[str]] = None  # physical names for schema stats
     chosen_order:       List[str]
@@ -21,3 +23,16 @@ class FeedbackPayload(BaseModel):
     hint_vetoed:        bool            = False
     cost_ratio:         Optional[float] = None
     # log_prob_old intentionally removed from the schema to prevent client tampering.
+
+    @model_validator(mode="after")
+    def valid_measurements(self):
+        values = (self.latency_ms, self.exec_time_ms, self.wait_time_ms)
+        if not all(math.isfinite(value) for value in values):
+            raise ValueError("Timing values must be finite")
+        if self.latency_ms < 0 or self.wait_time_ms < 0 or self.active_connections < 0:
+            raise ValueError("Negative telemetry")
+        if self.exec_time_ms < 0 and self.exec_time_ms != -1:
+            raise ValueError("Invalid execution time")
+        if self.cost_ratio is not None and (not math.isfinite(self.cost_ratio) or self.cost_ratio < 0):
+            raise ValueError("Invalid cost ratio")
+        return self

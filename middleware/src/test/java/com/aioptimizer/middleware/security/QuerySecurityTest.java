@@ -22,6 +22,7 @@ import static org.springframework.test.web.client.match.MockRestRequestMatchers.
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class QuerySecurityTest {
+    @org.junit.jupiter.api.io.TempDir java.nio.file.Path keyDirectory;
     private final AstFirewall firewall = new AstFirewall();
     private final String approved = "SELECT MIN(t.title) FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=1985";
 
@@ -83,6 +84,14 @@ class QuerySecurityTest {
         var carbon = new CarbonEstimator(new CarbonProperties());
         var controller = new QueryController(executor, firewall, new QueryFeatureExtractor(),
                 carbon, filter, guard);
+        var pair = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        var keyFile = keyDirectory.resolve("private.pem");
+        java.nio.file.Files.writeString(keyFile, "-----BEGIN PRIVATE KEY-----\n"
+            + java.util.Base64.getEncoder().encodeToString(pair.getPrivate().getEncoded())
+            + "\n-----END PRIVATE KEY-----");
+        var signer = new ExecutionReceiptSigner();
+        ReflectionTestUtils.setField(signer, "keyPath", keyFile.toString());
+        ReflectionTestUtils.setField(controller, "receiptSigner", signer);
         var http = (RestTemplate) ReflectionTestUtils.getField(controller, "restTemplate");
         var server = MockRestServiceServer.bindTo(http).build();
         String reply = """
