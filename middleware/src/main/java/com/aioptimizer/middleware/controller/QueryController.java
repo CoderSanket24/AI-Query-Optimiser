@@ -41,6 +41,13 @@ public class QueryController {
     private ExecutionReceiptSigner receiptSigner;
     @Autowired
     private QueryMonitor queryMonitor;
+    @Autowired
+    private com.aioptimizer.middleware.security.MerkleAudit audit;
+
+    private void recordAudit(String type, Map<String, ?> data) {
+        if (audit != null) audit.append(type, data);
+    }
+
     private final JsonMapper receiptJson = JsonMapper.builder().build();
 
     private final RestTemplate restTemplate = new RestTemplate();
@@ -61,6 +68,7 @@ public class QueryController {
 
     @PostMapping("/execute")
     public ResponseEntity<?> executeQuery(@RequestBody Map<String, String> payload) {
+        String requestId = java.util.UUID.randomUUID().toString();
         try {
             if (payload == null || !payload.containsKey("query")) {
                 return ResponseEntity.badRequest().body("ERROR: JSON body must contain a 'query' key.");
@@ -72,6 +80,9 @@ public class QueryController {
                 return ResponseEntity.badRequest().body("ERROR: SQL query cannot be empty.");
             }
 
+            recordAudit("query_received", Map.of("request_id", requestId, "query_hash",
+                com.aioptimizer.middleware.security.MerkleAudit.fingerprint(sql)));
+
             // Total-latency timer — starts after input validation, covers all business logic.
             long _totalStart = System.nanoTime();
 
@@ -82,6 +93,8 @@ public class QueryController {
             double firewallMs = (System.nanoTime() - _fw0) / 1e6;
             if (queryMonitor != null) {
                 var admission = queryMonitor.inspect(sql);
+                recordAudit("monitor_decision", Map.of("request_id", requestId,
+                    "state", admission.state(), "allowed", admission.allowed()));
                 if (!admission.allowed()) {
                     return ResponseEntity.status(429)
                         .header("Retry-After", Long.toString(admission.retryAfterSeconds()))
@@ -186,8 +199,14 @@ public class QueryController {
                 optimizeTimings = (Map<?, ?>) otObj;
             }
 
+            recordAudit("execution_authorized", Map.of("request_id", requestId,
+                "hint_applied", hintApplied, "guard_reason", guardDecision.reason(),
+                "executed_query_hash", com.aioptimizer.middleware.security.MerkleAudit.fingerprint(executedSql)));
+
             // Step 6: Execute query under statement_timeout guard
             QueryTelemetryService.TelemetryResult metrics = queryTelemetryService.executeAndTrack(executedSql);
+
+            recordAudit("execution_completed", Map.of("request_id", requestId, "exec_time_ms", metrics.execTimeMs));
 
             System.out.println("Wait Time:    " + metrics.waitTimeMs  + " ms");
             System.out.println("Exec Time:    " + (metrics.execTimeMs == QueryTelemetryService.EXEC_TIME_MISSING
@@ -232,6 +251,8 @@ public class QueryController {
                     }
                 }
 
+                recordAudit("feedback_received", Map.of("request_id", requestId,
+                    "anomaly_detected", Boolean.TRUE.equals(feedbackResponse.getBody().get("anomaly_detected"))));
                 Object reward     = feedbackResponse.getBody().get("reward");
                 Object bufferSize = feedbackResponse.getBody().get("buffer_size");
                 Object batchFired = feedbackResponse.getBody().get("ppo_batch_fired");
@@ -241,7 +262,10 @@ public class QueryController {
                     + " | BatchFired: " + batchFired
                     + " | AnomalyDetected: " + anomalyDet);
 
+            } catch (com.aioptimizer.middleware.security.MerkleAudit.AuditFailure auditFailure) {
+                throw auditFailure;
             } catch (Exception feedbackEx) {
+                recordAudit("feedback_failed", Map.of("request_id", requestId, "error_type", feedbackEx.getClass().getSimpleName()));
                 System.out.println("Warning: Feedback failed: " + feedbackEx.getMessage());
             }
 
@@ -340,9 +364,13 @@ public class QueryController {
             // Latency breakdown (all stages + server timings + derived)
             finalResponse.put("latency_breakdown_ms",  breakdown);
 
+            finalResponse.put("audit_request_id", requestId);
             return ResponseEntity.ok(finalResponse);
 
+        } catch (com.aioptimizer.middleware.security.MerkleAudit.AuditFailure failure) {
+            return ResponseEntity.status(503).body("Audit persistence or verification failed");
         } catch (SecurityException denied) {
+            recordAudit("query_denied", Map.of("request_id", requestId));
             return ResponseEntity.status(403).body(denied.getMessage());
         } catch (Exception e) {
             e.printStackTrace();

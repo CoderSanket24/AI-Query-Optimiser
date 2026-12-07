@@ -14,6 +14,14 @@ import org.springframework.web.server.ResponseStatusException;
 public class QueryMonitorController {
     private final QueryMonitor monitor;
     private final String token;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.aioptimizer.middleware.security.MerkleAudit audit;
+
+    @GetMapping("/audit")
+    public Object audit(@RequestHeader(value="Authorization", required=false) String authorization) {
+        authenticate(authorization);
+        return audit.export();
+    }
 
     public QueryMonitorController(QueryMonitor monitor, @Value("${JOINSENSE_ADMIN_TOKEN:}") String token) {
         this.monitor = monitor;
@@ -39,7 +47,9 @@ public class QueryMonitorController {
             @PathVariable String id, @RequestBody QueryMonitor.Approval approval) {
         authenticate(authorization);
         try {
+            audit.append("approval_requested", Map.of("profile_id", id, "approval", approval));
             monitor.approve(id, approval);
+            audit.append("approval_completed", Map.of("profile_id", id, "approval", approval));
             return Map.of("status", "approved");
         } catch (IllegalArgumentException error) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, error.getMessage());
