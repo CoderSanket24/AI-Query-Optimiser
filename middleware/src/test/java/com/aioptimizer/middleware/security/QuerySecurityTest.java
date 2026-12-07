@@ -84,6 +84,8 @@ class QuerySecurityTest {
         var carbon = new CarbonEstimator(new CarbonProperties());
         var controller = new QueryController(executor, firewall, new QueryFeatureExtractor(),
                 carbon, filter, guard);
+        var audit = org.mockito.Mockito.mock(MerkleAudit.class);
+        ReflectionTestUtils.setField(controller, "audit", audit);
         var pair = java.security.KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
         var keyFile = keyDirectory.resolve("private.pem");
         java.nio.file.Files.writeString(keyFile, "-----BEGIN PRIVATE KEY-----\n"
@@ -106,6 +108,7 @@ class QuerySecurityTest {
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("executed_sql"));
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("optimized_query"));
         assertEquals(List.of(expected), executions);
+        org.mockito.Mockito.verify(audit).append(org.mockito.ArgumentMatchers.eq("execution_completed"), org.mockito.ArgumentMatchers.anyMap());
         server.verify();
     }
 }
