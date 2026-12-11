@@ -1,386 +1,240 @@
-import { useState, useEffect, useCallback } from 'react'
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
-import { executeQuery, fetchSummary, fetchHistory, fetchImprovement, fetchPpoStats, fetchAnomalyStatus } from './api/api'
+import { useCallback, useEffect, useState } from 'react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
+import {
+  executeQuery,
+  fetchAnomalyStatus,
+  fetchCarbonSummary,
+  fetchHistory,
+  fetchImprovement,
+  fetchPpoStats,
+  fetchSummary,
+} from './api/api'
+import BenchmarkTab from './BenchmarkTab'
+import SecurityConsole from './SecurityConsole'
 import './App.css'
-import QueryMonitoring from './QueryMonitoring'
 
+const NAV = ['Optimizer + XAI', 'Carbon & Analytics', 'Security & Audit', 'Benchmarks']
 const PILL_CLASSES = ['pill-1', 'pill-2', 'pill-3', 'pill-4']
+const SAMPLE_QUERIES = [
+  ['Three-table join', 'SELECT t.title, n.name FROM title t JOIN cast_info ci ON t.id=ci.movie_id JOIN name n ON ci.person_id=n.id WHERE t.production_year=2000 LIMIT 10'],
+  ['Keyword join', 'SELECT t.title, k.keyword FROM title t JOIN movie_keyword mk ON t.id=mk.movie_id JOIN keyword k ON mk.keyword_id=k.id WHERE t.production_year=2005 LIMIT 10'],
+  ['Company join', 'SELECT t.title, cn.name FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2010 LIMIT 10'],
+]
 
-// ─────────────────────────────────────────────────────────────────────
-// Tab: Query Runner  (two-column layout)
-// ─────────────────────────────────────────────────────────────────────
+const number = (value, digits = 2) => Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '—'
+
+function Metric({ label, value, detail, tone = '' }) {
+  return <article className={`metric-card ${tone}`}><span>{label}</span><strong>{value}</strong>{detail && <small>{detail}</small>}</article>
+}
+
 function QueryRunner() {
-  const [sql, setSql]         = useState("SELECT t.title, n.name FROM title t JOIN cast_info ci ON t.id=ci.movie_id JOIN name n ON ci.person_id=n.id WHERE t.production_year=2000 LIMIT 10")
-  const [result, setResult]   = useState(null)
+  const [sql, setSql] = useState(SAMPLE_QUERIES[0][1])
+  const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [error, setError]     = useState(null)
+  const [error, setError] = useState('')
 
   const run = async () => {
-    setLoading(true); setError(null); setResult(null)
-    try   { setResult(await executeQuery(sql)) }
-    catch (e) { setError(e.message) }
-    finally   { setLoading(false) }
+    setLoading(true); setError(''); setResult(null)
+    try { setResult(await executeQuery(sql)) }
+    catch (err) { setError(err.message) }
+    finally { setLoading(false) }
   }
 
-  const xai     = result?.xai_explanation || {}
-  const maxAttn = Math.max(...Object.values(xai), 1)
+  const xai = result?.xai_explanation || {}
+  const liveXai = result?.xai_details || {}
+  const decisionSteps = liveXai.decision_steps || []
+  const featureAttribution = liveXai.feature_attribution || {}
+  const attentionMaximum = Math.max(1, ...Object.values(xai).map(Number))
+  const chosenOrder = result?.chosen_order || []
 
   return (
-    <div className="runner-grid">
+    <div className="page-stack">
+      <section className="page-intro">
+        <div><p className="eyebrow">LIVE QUERY PIPELINE</p><h2>Optimize a join query</h2><p>Run a reviewed read-only query through the middleware, AI optimizer, plan guard, and PostgreSQL.</p></div>
+        <span className="data-badge">Local demo · one backend</span>
+      </section>
 
-      {/* ── LEFT: Query Input Panel ── */}
-      <div className="section runner-left">
-        <h2>Run a Query</h2>
-        <textarea
-          className="query-input"
-          value={sql}
-          onChange={e => setSql(e.target.value)}
-          placeholder="Enter a reviewed IMDb query or choose an example below..."
-        />
-        <button className="run-btn" onClick={run} disabled={loading}>
-          {loading && <span className="spinner" />}
-          {loading ? 'Optimizing...' : '▶  Run Query'}
-        </button>
-        {error && <div className="error-msg">Error: {error}</div>}
-
-        <div className="sample-label">Quick Sample Queries</div>
-        {[
-          ["3-Table Join",  "SELECT t.title, n.name FROM title t JOIN cast_info ci ON t.id=ci.movie_id JOIN name n ON ci.person_id=n.id WHERE t.production_year=2000 LIMIT 10"],
-          ["Keyword Join",  "SELECT t.title, k.keyword FROM title t JOIN movie_keyword mk ON t.id=mk.movie_id JOIN keyword k ON mk.keyword_id=k.id WHERE t.production_year=2005 LIMIT 10"],
-          ["Company Join",  "SELECT t.title, cn.name FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2010 LIMIT 10"],
-        ].map(([label, q]) => (
-          <button key={label} className="sample-btn" onClick={() => setSql(q)}>{label}</button>
-        ))}
-      </div>
-
-      {/* ── RIGHT: Result Panel ── */}
-      <div className="section runner-right">
-        <h2>AI Optimization Result</h2>
-
-        {!result && !loading && !error && (
-          <div className="empty-result">
-            <div className="empty-icon">⚡</div>
-            <p>Run a query on the left to see the AI optimization result here.</p>
+      <div className="runner-grid">
+        <section className="section runner-left">
+          <div><p className="eyebrow">INPUT</p><h2>SQL query</h2></div>
+          <textarea className="query-input" value={sql} onChange={event => setSql(event.target.value)} placeholder="Enter a reviewed IMDb query…" />
+          <button className="primary-btn" onClick={run} disabled={loading || !sql.trim()}>{loading ? 'Running query…' : 'Run optimization'}</button>
+          {error && <div className="notice-card notice-error" role="alert">{error}</div>}
+          <div className="sample-query-list">
+            <span className="eyebrow">PREPARED EXAMPLES</span>
+            {SAMPLE_QUERIES.map(([label, query]) => <button className="sample-query" key={label} onClick={() => setSql(query)}>{label}<span>↗</span></button>)}
           </div>
-        )}
+          <div className="pipeline-strip"><span>Middleware</span><i>→</i><span>PPO</span><i>→</i><span>Plan guard</span><i>→</i><span>PostgreSQL</span></div>
+        </section>
 
-        {loading && (
-          <div className="empty-result">
-            <span className="spinner" style={{ width: 32, height: 32, borderWidth: 3 }} />
-            <p style={{ marginTop: 16, color: '#6aaa7e' }}>AI is optimizing your query...</p>
-          </div>
-        )}
-
-        {error && <div className="error-msg">Error: {error}</div>}
-
-        {result && (
-          <div className="result-box">
-            <h3>Execution Metrics</h3>
-            <div className="result-row"><span className="label">Exec Time</span><span className="value">{result.exec_time_ms} ms</span></div>
-            <div className="result-row"><span className="label">Wait Time</span><span className="value">{result.wait_time_ms} ms</span></div>
-            <div className="result-row"><span className="label">Total Latency</span><span className="value">{result.latency_ms} ms</span></div>
-            <div className="result-row"><span className="label">Connections</span><span className="value">{result.active_connections}</span></div>
-            <div className="result-row">
-              <span className="label">Anomaly</span>
-              <span className={`anomaly-badge ${result.anomaly_detected ? 'anomaly-true' : 'anomaly-false'}`}>
-                {result.anomaly_detected ? '🚨 DoS Detected' : '✅ Normal'}
-              </span>
+        <section className="section result-panel">
+          <div className="section-heading"><div><p className="eyebrow">OUTPUT</p><h2>Optimization result</h2></div>{result && <span className={result.hint_applied ? 'status-pill pill-positive' : 'status-pill'}>{result.hint_applied ? 'Hint applied' : 'Default plan used'}</span>}</div>
+          {!result && !loading && <div className="empty-state">Run one prepared query to see its chosen join order, explanation, timing, and carbon estimate.</div>}
+          {loading && <div className="empty-state">The query is being checked and executed…</div>}
+          {result && <>
+            <div className="metric-grid compact-metrics">
+              <Metric label="Execution" value={`${number(result.exec_time_ms)} ms`} />
+              <Metric label="Middleware latency" value={`${number(result.latency_ms)} ms`} />
+              <Metric label="DB wait" value={`${number(result.wait_time_ms)} ms`} />
+              <Metric label="Active connections" value={number(result.active_connections, 0)} />
             </div>
-
-            <h3 style={{ marginTop: 20, marginBottom: 10 }}>XAI — Attention Weights</h3>
-            <div className="result-row" style={{ marginBottom: 12 }}>
-              <span className="label">Join Order</span>
-              <div className="order-pills">
-                {(result.chosen_order || []).map((t, i) => (
-                  <span key={t} className={`pill ${PILL_CLASSES[i % 4]}`}>{i + 1}. {t}</span>
+            <div className="result-section">
+              <div className="section-heading"><div><p className="eyebrow">JOIN ORDER</p><h3>Model proposal and guard</h3></div></div>
+              <div className="order-pills">{chosenOrder.length ? chosenOrder.map((table, index) => <span className={`order-pill ${PILL_CLASSES[index % PILL_CLASSES.length]}`} key={`${table}-${index}`}>{index + 1}. {table}</span>) : <span className="muted-copy">No join order returned for this query.</span>}</div>
+              <div className="decision-grid">
+                <span>Hint applied <b>{result.hint_applied ? 'Yes' : 'No'}</b></span>
+                <span>Guard veto <b>{result.hint_vetoed ? 'Yes' : 'No'}</b></span>
+                <span>Estimated cost ratio <b>{result.cost_ratio == null ? '—' : number(result.cost_ratio, 3)}</b></span>
+              </div>
+              {result.hint_vetoed && <p className="source-note">The model proposed this order, but the plan cost guard rejected its hint. PostgreSQL ran the unhinted plan.</p>}
+            </div>
+            <div className="result-section live-explanation">
+              <div className="section-heading"><div><p className="eyebrow">EXPLAINABLE AI · THIS QUERY</p><h3>Why the policy returned this order</h3></div><span className="data-badge">Live decision</span></div>
+              {decisionSteps.length ? <div className="decision-steps">
+                {decisionSteps.map(step => (
+                  <article className="decision-step" key={step.position}>
+                    <div className="decision-step-title"><b>{step.position}. {step.selected_table}</b><span>{number(step.selected_probability_pct, 1)}% policy weight</span></div>
+                    <p>{step.eligibility_reason}</p>
+                    {step.joins_to_prefix?.length > 0 && <p>Join connection to current prefix: <b>{step.joins_to_prefix.join(', ')}</b></p>}
+                    <small>Eligible choices: {(step.eligible_tables || []).map(choice => `${choice.table} (${number(choice.probability_pct, 1)}%)`).join(' · ')}</small>
+                  </article>
                 ))}
-              </div>
+              </div> : <p className="muted-copy">This response did not include the per-step policy explanation.</p>}
+              {featureAttribution.effects?.length > 0 && <div className="live-feature-effects">
+                <div className="section-heading"><div><p className="eyebrow">INPUT FEATURE EFFECTS</p><h4>Signals affecting the full order</h4></div><span className="data-badge">{featureAttribution.method}</span></div>
+                <p className="source-note">Signed Integrated Gradients contributions to the order’s log probability, relative to equal per-feature values across this query’s tables. Positive supports this order; negative opposes it.</p>
+                <div className="effect-list">{featureAttribution.effects.map((effect, index) => (
+                  <div className="effect-row" key={`${effect.table}-${effect.feature}-${index}`}>
+                    <span><b>{effect.table}</b> · {effect.feature.replaceAll('_', ' ')}</span>
+                    <strong className={effect.direction === 'supports' ? 'effect-positive' : 'effect-negative'}>{effect.effect_log_probability > 0 ? '+' : ''}{number(effect.effect_log_probability, 5)}</strong>
+                  </div>
+                ))}</div>
+                <small className="source-note">Full-order policy probability: {number(featureAttribution.order_probability_pct, 4)}% · equal-feature baseline: {number(featureAttribution.baseline_order_probability_pct, 4)}%</small>
+              </div>}
+              <p className="source-note">This explains the PPO policy’s proposed order. Policy probability is not a direct prediction of PostgreSQL runtime or proof that the order is fastest.</p>
             </div>
-            {Object.entries(xai).sort(([, a], [, b]) => b - a).map(([table, pct]) => (
-              <div className="attention-bar-row" key={table}>
-                <div className="attention-label"><span>{table}</span><span>{pct}%</span></div>
-                <div className="attention-bar-bg">
-                  <div className="attention-bar-fill" style={{ width: `${(pct / maxAttn) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-
-            <h3 style={{ marginTop: 20, marginBottom: 8 }}>Optimized SQL</h3>
-            <pre className="sql-pre">{result.optimized_query}</pre>
-          </div>
-        )}
-      </div>
-
-    </div>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────
-// Tab: Dashboard
-// ─────────────────────────────────────────────────────────────────────
-function Dashboard() {
-  const [summary, setSummary] = useState(null)
-  const [points,  setPoints]  = useState([])
-  const [ppo,     setPpo]     = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error,   setError]   = useState(null)
-
-  const load = useCallback(async () => {
-    setLoading(true); setError(null)
-    try {
-      const [s, imp, p] = await Promise.all([
-        fetchSummary(),
-        fetchImprovement(50),
-        fetchPpoStats(),
-      ])
-      setSummary(s)
-      setPoints(imp.points || [])
-      setPpo(p)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-
-  const chartData = points.map(r => ({ id: r.query_id, reward: r.reward }))
-
-  return (
-    <div>
-      <button className="refresh-btn" onClick={load}>↻ Refresh</button>
-      {loading && <p style={{ color: '#6aaa7e' }}><span className="spinner" />Loading...</p>}
-      {error   && <p style={{ color: '#dc2626', marginBottom: 16 }}>Failed to load: {error}</p>}
-
-      {ppo && (
-        <div className="cards-grid">
-          <div className="card teal">
-            <div className="card-label">PPO Train Steps</div>
-            <div className="card-value">{ppo.train_steps?.toLocaleString()}</div>
-            <div className="card-sub">Neural network updates</div>
-          </div>
-          <div className="card green">
-            <div className="card-label">Baseline Reward</div>
-            <div className="card-value">{ppo.baseline?.toFixed(1)}</div>
-            <div className="card-sub">Higher = faster queries</div>
-          </div>
-          <div className="card yellow">
-            <div className="card-label">Buffer Size</div>
-            <div className="card-value">{ppo.buffer_size}</div>
-            <div className="card-sub">Replay experiences</div>
-          </div>
-          <div className="card">
-            <div className="card-label">Forest Samples</div>
-            <div className="card-value">{ppo.forest_samples}</div>
-            <div className="card-sub">Isolation Forest</div>
-          </div>
-        </div>
-      )}
-
-      {summary && summary.total_queries > 0 && (
-        <div className="cards-grid">
-          <div className="card">
-            <div className="card-label">Total Queries</div>
-            <div className="card-value">{summary.total_queries}</div>
-          </div>
-          <div className="card green">
-            <div className="card-label">Avg Latency</div>
-            <div className="card-value">{summary.latency?.avg_ms ?? '-'} ms</div>
-          </div>
-          <div className="card red">
-            <div className="card-label">Anomalies Caught</div>
-            <div className="card-value">{summary.anomalous_queries ?? 0}</div>
-          </div>
-          <div className="card teal">
-            <div className="card-label">Avg Reward</div>
-            <div className="card-value">{summary.reward?.avg?.toFixed(1) ?? '-'}</div>
-          </div>
-        </div>
-      )}
-
-      {summary && summary.total_queries === 0 && !loading && (
-        <div className="section" style={{ color: '#6aaa7e', textAlign: 'center', padding: 40 }}>
-          No queries recorded yet — go to Query Runner and run some queries!
-        </div>
-      )}
-
-      {chartData.length > 0 && (
-        <div className="section">
-          <h2>PPO Reward Learning Curve</h2>
-          <div className="chart-wrap">
-            <ResponsiveContainer width="100%" height={280}>
-              <LineChart data={chartData} margin={{ top: 5, right: 20, left: 0, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#dcfce7" />
-                <XAxis dataKey="id" stroke="#6aaa7e" tick={{ fontSize: 11 }} label={{ value: 'Query ID', position: 'insideBottom', offset: -10, fill: '#6aaa7e', fontSize: 11 }} />
-                <YAxis stroke="#6aaa7e" tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #bbf7d0', borderRadius: 8, boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }} labelStyle={{ color: '#6aaa7e' }} itemStyle={{ color: '#16a34a' }} />
-                <Line type="monotone" dataKey="reward" stroke="#16a34a" strokeWidth={2.5} dot={false} name="Reward" />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-// ─────────────────────────────────────────────────────────────────────
-// Tab: History
-// ─────────────────────────────────────────────────────────────────────
-function HistoryTab() {
-  const [records, setRecords] = useState([])
-  const [loading, setLoading] = useState(true)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const data = await fetchHistory()
-      setRecords(data.records || [])
-    } catch (e) { console.error(e) }
-    finally { setLoading(false) }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-
-  return (
-    <div className="section">
-      <h2>Query History</h2>
-      <button className="refresh-btn" onClick={load}>↻ Refresh</button>
-      {loading && <p style={{ color: '#6aaa7e' }}><span className="spinner" />Loading...</p>}
-      <div style={{ overflowX: 'auto' }}>
-        <table className="history-table">
-          <thead>
-            <tr>
-              <th>ID</th><th>Tables</th><th>Exec (ms)</th>
-              <th>Wait (ms)</th><th>Reward</th><th>PPO Step</th><th>Anomaly</th>
-            </tr>
-          </thead>
-          <tbody>
-            {[...records].reverse().map((r, i) => (
-              <tr key={i}>
-                <td>{r.query_id ?? '-'}</td>
-                <td style={{ maxWidth: 200, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {Array.isArray(r.tables) ? r.tables.join(', ') : '-'}
-                </td>
-                <td>{r.exec_time_ms ?? '-'}</td>
-                <td>{r.wait_time_ms ?? '-'}</td>
-                <td style={{ fontFamily: 'monospace', color: (r.reward ?? 0) < -500 ? '#dc2626' : '#16a34a', fontWeight: 600 }}>
-                  {r.reward?.toFixed(2) ?? '-'}
-                </td>
-                <td>{r.ppo_step ?? '-'}</td>
-                <td>
-                  <span className={`anomaly-dot ${r.is_anomalous ? 'red' : 'green'}`} />
-                  {' '}{r.is_anomalous ? 'Yes' : 'No'}
-                </td>
-              </tr>
-            ))}
-            {records.length === 0 && !loading && (
-              <tr><td colSpan={7} style={{ color: '#6aaa7e', textAlign: 'center', padding: 32 }}>No records yet — run some queries!</td></tr>
-            )}
-          </tbody>
-        </table>
+            <div className="result-section">
+              <div className="section-heading"><div><p className="eyebrow">MODEL CONTEXT</p><h3>Table attention weights</h3></div><span className="data-badge">Model signal</span></div>
+              {Object.keys(xai).length ? Object.entries(xai).sort((a, b) => Number(b[1]) - Number(a[1])).map(([table, score]) => (
+                <div className="attention-row" key={table}><div><span>{table}</span><b>{number(score, 1)}%</b></div><div className="attention-track"><span style={{ width: `${Math.min(100, Math.max(0, (Number(score) / attentionMaximum) * 100))}%` }} /></div></div>
+              )) : <p className="muted-copy">This query did not return attention weights.</p>}
+              <p className="source-note">Attention is the model’s normalized internal table signal. Additional saved feature attribution and counterfactual checks are in Benchmarks.</p>
+            </div>
+            <div className="result-section carbon-inline">
+              <div className="section-heading"><div><p className="eyebrow">CARBON ESTIMATE</p><h3>For this query</h3></div><span className="data-badge">Estimate</span></div>
+              <div className="carbon-inline-metrics"><div><span>CO₂</span><b>{number(result.co2_grams, 5)} g</b></div><div><span>Energy</span><b>{number(result.energy_kwh, 8)} kWh</b></div><div><span>CPU portion</span><b>{number(result.cpu_energy_kwh, 8)} kWh</b></div><div><span>I/O portion</span><b>{number(result.io_energy_kwh, 8)} kWh</b></div></div>
+              <p className="source-note">Estimated from execution time and database block reads using the configured server and grid factors.</p>
+            </div>
+            <details className="sql-details"><summary>View executed SQL and stage timings</summary><pre className="compact-pre">{result.executed_sql || result.optimized_query}</pre>{result.latency_breakdown_ms && <pre className="compact-pre">{JSON.stringify(result.latency_breakdown_ms, null, 2)}</pre>}</details>
+          </>}
+        </section>
       </div>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────
-// Tab: Anomaly / Isolation Forest
-// ─────────────────────────────────────────────────────────────────────
-function AnomalyTab() {
-  const [status,  setStatus]  = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    try { setStatus(await fetchAnomalyStatus()) }
-    catch (e) { console.error(e) }
-    finally { setLoading(false) }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-
+function HistoryTable({ records }) {
   return (
-    <div>
-      <button className="refresh-btn" onClick={load}>↻ Refresh</button>
-      {loading && <p style={{ color: '#6aaa7e' }}><span className="spinner" />Loading...</p>}
-      {status && (
-        <>
-          <div className="cards-grid" style={{ marginBottom: 24 }}>
-            <div className={`card ${status.is_fitted ? 'green' : 'red'}`}>
-              <div className="card-label">Forest Status</div>
-              <div className="card-value">{status.is_fitted ? 'FITTED' : 'NOT FITTED'}</div>
-              <div className="card-sub">Isolation Forest</div>
-            </div>
-            <div className="card teal">
-              <div className="card-label">Samples Trained On</div>
-              <div className="card-value">{status.n_samples_trained}</div>
-            </div>
-            <div className="card yellow">
-              <div className="card-label">Contamination Rate</div>
-              <div className="card-value">{(status.contamination * 100).toFixed(0)}%</div>
-              <div className="card-sub">Expected anomaly %</div>
-            </div>
-            <div className="card">
-              <div className="card-label">Estimators</div>
-              <div className="card-value">{status.n_estimators}</div>
-              <div className="card-sub">Decision trees</div>
-            </div>
-          </div>
-
-          <div className="section">
-            <h2>Isolation Forest Configuration</h2>
-            <div className="status-grid">
-              {[
-                ['Feature Vector',     JSON.stringify(status.feature_vector)],
-                ['exec_time Excluded', status.exec_time_excluded],
-                ['Detection Pattern',  status.detection_pattern],
-                ['Anomaly Action',     status.anomaly_action],
-                ['Min Samples to Fit', status.min_samples_to_fit],
-                ['Retrain Every N',    status.retrain_every_n],
-                ['Placement',          status.placement],
-                ['Normal Reward',      status.normal_reward],
-              ].map(([label, val]) => (
-                <div className="status-item" key={label}>
-                  <div className="s-label">{label}</div>
-                  <div className="s-value">{val}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </>
-      )}
+    <div className="table-scroll">
+      <table className="data-table history-table">
+        <thead><tr><th>ID</th><th>Tables</th><th>Execution</th><th>Wait</th><th>Reward</th><th>PPO step</th><th>Anomaly</th></tr></thead>
+        <tbody>
+          {[...records].reverse().slice(0, 12).map((record, index) => <tr key={`${record.query_id}-${index}`}>
+            <td>{record.query_id ?? '—'}</td><td>{Array.isArray(record.tables) ? record.tables.join(', ') : '—'}</td>
+            <td>{number(record.exec_time_ms)} ms</td><td>{number(record.wait_time_ms)} ms</td><td>{number(record.reward, 3)}</td><td>{record.ppo_step ?? '—'}</td>
+            <td><span className={record.is_anomalous ? 'status-pill pill-alert' : 'status-pill pill-positive'}>{record.is_anomalous ? 'Flagged' : 'Normal'}</span></td>
+          </tr>)}
+          {records.length === 0 && <tr><td colSpan="7" className="empty-table">No queries recorded this session yet.</td></tr>}
+        </tbody>
+      </table>
     </div>
   )
 }
 
-// ─────────────────────────────────────────────────────────────────────
-// Root App
-// ─────────────────────────────────────────────────────────────────────
-const TABS = ['Query Runner', 'Dashboard', 'History', 'Security (Forest)', 'Query Monitoring']
+function AnalyticsPage() {
+  const [data, setData] = useState({ summary: null, improvement: null, ppo: null, carbon: null, history: null, forest: null })
+  const [loading, setLoading] = useState(false)
+  const [errors, setErrors] = useState([])
+
+  const load = useCallback(async () => {
+    setLoading(true); setErrors([])
+    const requests = await Promise.allSettled([
+      fetchSummary(), fetchImprovement(50), fetchPpoStats(), fetchCarbonSummary(), fetchHistory(), fetchAnomalyStatus(),
+    ])
+    const keys = ['summary', 'improvement', 'ppo', 'carbon', 'history', 'forest']
+    const next = {}
+    const failures = []
+    requests.forEach((result, index) => {
+      if (result.status === 'fulfilled') next[keys[index]] = result.value
+      else { next[keys[index]] = null; failures.push(`${keys[index]}: ${result.reason.message}`) }
+    })
+    setData(next); setErrors(failures); setLoading(false)
+  }, [])
+
+  useEffect(() => { load() }, [load])
+  const points = data.improvement?.points || []
+  const records = data.history?.records || []
+  const latency = data.summary?.latency || {}
+  const latencyData = [['Minimum', latency.min_ms], ['Average', latency.avg_ms], ['Maximum', latency.max_ms]]
+    .filter(([, value]) => Number.isFinite(Number(value))).map(([name, ms]) => ({ name, ms: Number(ms) }))
+
+  return (
+    <div className="page-stack">
+      <section className="page-intro"><div><p className="eyebrow">LIVE SESSION DATA</p><h2>Carbon and analytics</h2><p>These values come from services running now and reset when the corresponding service restarts.</p></div><button className="secondary-btn" onClick={load} disabled={loading}>{loading ? 'Refreshing…' : 'Refresh all metrics'}</button></section>
+      {errors.length > 0 && <div className="notice-card notice-warning">Some metrics could not be loaded: {errors.join(' · ')}</div>}
+
+      <div className="metric-grid">
+        <Metric label="Queries this session" value={data.summary?.total_queries ?? '—'} detail="AI feedback history" />
+        <Metric label="Average latency" value={data.summary?.latency ? `${number(data.summary.latency.avg_ms, 1)} ms` : '—'} detail="Observed query latency" tone="metric-teal" />
+        <Metric label="Average reward" value={data.summary?.reward ? number(data.summary.reward.avg, 3) : '—'} detail="Per-query feedback reward" tone="metric-green" />
+        <Metric label="Anomalies flagged" value={data.summary?.anomalous_queries ?? '—'} detail={data.summary?.anomaly_rate_pct != null ? `${data.summary.anomaly_rate_pct}% of session queries` : 'Isolation Forest feedback'} tone="metric-amber" />
+        <Metric label="Session CO₂ estimate" value={data.carbon ? `${number(data.carbon.total_co2_grams, 5)} g` : '—'} detail={`${data.carbon?.total_queries ?? 0} completed queries`} tone="metric-green" />
+        <Metric label="Session energy estimate" value={data.carbon ? `${number(data.carbon.total_energy_kwh, 8)} kWh` : '—'} detail={`Average ${number(data.carbon?.avg_co2_per_query_g, 5)} g CO₂/query`} tone="metric-teal" />
+        <Metric label="Loaded PPO train steps" value={data.ppo?.train_steps?.toLocaleString() ?? '—'} detail={data.ppo ? (data.ppo.training_enabled ? 'Online updates enabled' : 'Online updates disabled for this run') : 'Model status'} />
+        <Metric label="Replay buffer" value={data.ppo?.buffer_size ?? '—'} detail={`Forest samples this session: ${data.ppo?.forest_samples ?? '—'}`} />
+      </div>
+
+      <div className="chart-grid">
+        <section className="section chart-card"><p className="eyebrow">REWARD</p><h2>Per-query reward trend</h2><p className="muted-copy">A reward history view; it does not by itself prove online model updates.</p>
+          {points.length > 0 ? <div className="chart-wrap"><ResponsiveContainer width="100%" height={250}><LineChart data={points} margin={{ top: 10, right: 18, left: 0, bottom: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="#dfece5" /><XAxis dataKey="query_id" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} /><Tooltip /><Line type="monotone" dataKey="reward" name="Reward" stroke="#16834b" strokeWidth={2.5} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></div> : <div className="empty-state small-empty">Run queries to populate this session chart.</div>}
+        </section>
+        <section className="section chart-card"><p className="eyebrow">LATENCY</p><h2>Observed session range</h2><p className="muted-copy">Min, average, and max from completed session history.</p>
+          {latencyData.length && data.summary?.total_queries > 0 ? <div className="chart-wrap"><ResponsiveContainer width="100%" height={250}><BarChart data={latencyData} margin={{ top: 10, right: 10, left: 0, bottom: 8 }}><CartesianGrid strokeDasharray="3 3" stroke="#dfece5" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis unit=" ms" tick={{ fontSize: 11 }} /><Tooltip formatter={value => [`${number(value, 1)} ms`, 'Latency']} /><Bar dataKey="ms" fill="#299c71" radius={[6, 6, 0, 0]} /></BarChart></ResponsiveContainer></div> : <div className="empty-state small-empty">Latency chart appears after the first completed query.</div>}
+        </section>
+      </div>
+
+      <section className="section"><div className="section-heading"><div><p className="eyebrow">QUERY HISTORY</p><h2>Recent execution and feedback</h2></div><span className="data-badge">{data.history?.total ?? 0} total</span></div><HistoryTable records={records} /></section>
+      {data.forest && <p className="source-note">Isolation Forest status: {data.forest.is_fitted ? 'fitted' : 'not fitted'} · {data.forest.n_samples_trained} model samples · trained features: {(data.forest.feature_vector || []).join(', ')}.</p>}
+    </div>
+  )
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(0)
   return (
-    <div className="app">
-      <div className="header">
-        <div>
-          <h1>AI Query Optimizer</h1>
-          <p>PPO Reinforcement Learning + Isolation Forest DoS Protection</p>
-        </div>
-        <span className="badge">● Live</span>
-      </div>
-      <div className="tabs">
-        {TABS.map((t, i) => (
-          <button key={t} className={`tab-btn ${activeTab === i ? 'active' : ''}`} onClick={() => setActiveTab(i)}>{t}</button>
-        ))}
-      </div>
+    <main className="app">
+      <header className="app-header">
+        <div><p className="eyebrow">RESEARCH DEMONSTRATION CONSOLE</p><h1>AI Query Optimizer</h1><p>Join-order optimization · carbon tracking · runtime security · audit integrity</p></div>
+        <span className="live-indicator"><i />Local system</span>
+      </header>
+      <nav className="tabs" aria-label="Project demonstrations">
+        {NAV.map((tab, index) => <button key={tab} className={`tab-btn ${activeTab === index ? 'active' : ''}`} onClick={() => setActiveTab(index)}>{tab}</button>)}
+      </nav>
       {activeTab === 0 && <QueryRunner />}
-      {activeTab === 1 && <Dashboard />}
-      {activeTab === 2 && <HistoryTab />}
-      {activeTab === 3 && <AnomalyTab />}
-      {activeTab === 4 && <QueryMonitoring />}
-    </div>
+      {activeTab === 1 && <AnalyticsPage />}
+      {activeTab === 2 && <SecurityConsole />}
+      {activeTab === 3 && <BenchmarkTab />}
+      <footer className="app-footer">Live measurements are session-specific. Benchmark and XAI validation panels are labeled as saved offline analyses.</footer>
+    </main>
   )
 }

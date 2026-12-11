@@ -48,3 +48,47 @@ export const fetchAnomalyStatus = async () => {
   if (!res.ok) throw new Error('Failed to fetch anomaly status');
   return res.json();
 };
+
+export const fetchCarbonSummary = async () => {
+  const res = await fetch(`${BASE}/carbon/summary`);
+  if (!res.ok) throw new Error('Failed to fetch carbon summary');
+  return res.json();
+};
+
+export const fetchEngineHealth = async () => {
+  const res = await fetch(`${BASE}/analytics/engine-health`);
+  if (!res.ok) throw new Error('AI engine health is unavailable');
+  return res.json();
+};
+
+export const fetchQueryMonitor = async (token) => {
+  const res = await fetch(`${BASE}/security/query-monitor`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`Query monitor request failed (${res.status})`);
+  return res.json();
+};
+
+export const fetchAuditSnapshot = async (token) => {
+  const res = await fetch(`${BASE}/security/query-monitor/audit`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error(`Audit export failed (${res.status})`);
+  return res.json();
+};
+
+export const verifyAuditSnapshot = async (candidate, trusted, token) => {
+  const res = await fetch(`${BASE}/security/query-monitor/audit/verify`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ candidate, trusted }),
+  });
+  const body = await res.json();
+  if (!res.ok && res.status !== 422) {
+    throw new Error(body.error || `Audit verification request failed (${res.status})`);
+  }
+  return { ...body, httpStatus: res.status };
+};

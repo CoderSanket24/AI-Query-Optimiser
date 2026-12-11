@@ -93,4 +93,14 @@ public class AnalyticsController {
             return ResponseEntity.status(503).body("FastAPI unavailable: " + e.getMessage());
         }
     }
+
+    @GetMapping("/engine-health")
+    public ResponseEntity<?> getEngineHealth() {
+        try {
+            ResponseEntity<Map> res = restTemplate.getForEntity(FASTAPI_BASE + "/", Map.class);
+            return ResponseEntity.ok(res.getBody());
+        } catch (Exception e) {
+            return ResponseEntity.status(503).body("FastAPI unavailable: " + e.getMessage());
+        }
+    }
 }

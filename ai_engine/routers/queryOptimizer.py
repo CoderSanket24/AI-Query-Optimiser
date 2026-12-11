@@ -34,12 +34,13 @@ server_timings_ms keys (all fractional ms via time.perf_counter()):
 import secrets
 import time
 import re
+import math
 from fastapi import APIRouter
 from models.model import QueryState
 from agent.trainer_instance import trainer, release_status
 from agent.runtime_config import policy_mode
 from agent.experience_buffer import store_pending
-from vectorizer.schema_vectorizer import build_state_tensor
+from vectorizer.schema_vectorizer import build_state_tensor, FEATURE_NAMES
 from analytics.analytics_store import new_record
 
 router   = APIRouter()
@@ -82,6 +83,110 @@ def _choose_action(action_trainer, state_tensor, aliases, join_conditions, mode=
     raise ValueError("policy mode must be 'greedy' or 'sample'")
 
 
+def _decision_steps(aliases, join_conditions, order, attention_weights):
+    """Explain each returned choice using its eligible set and policy weight."""
+    adjacency = {alias: set() for alias in aliases}
+    for edge in join_conditions or []:
+        parts = edge.split(",", 1)
+        if len(parts) != 2:
+            continue
+        left, right = (part.strip() for part in parts)
+        if left in adjacency and right in adjacency:
+            adjacency[left].add(right)
+            adjacency[right].add(left)
+
+    alias_index = {alias: index for index, alias in enumerate(aliases)}
+    remaining = list(aliases)
+    placed = set()
+    steps = []
+    for position, selected in enumerate(order, start=1):
+        if not placed:
+            candidates = list(remaining)
+            eligibility = "Any referenced table can start the join order."
+        else:
+            connected = [alias for alias in remaining if adjacency[alias] & placed]
+            candidates = connected if connected else list(remaining)
+            if connected:
+                eligibility = "Eligible because it joins to the existing prefix."
+            else:
+                eligibility = "No remaining join edge extended the prefix; all remaining tables were eligible."
+
+        raw_weights = [float(attention_weights[alias_index[alias]].item()) for alias in candidates]
+        total_weight = sum(raw_weights)
+        if total_weight <= 0:
+            conditional = [1.0 / len(candidates)] * len(candidates)
+        else:
+            conditional = [weight / total_weight for weight in raw_weights]
+        choices = [
+            {"table": alias, "probability_pct": round(probability * 100.0, 2)}
+            for alias, probability in zip(candidates, conditional)
+        ]
+        selected_probability = next(
+            (choice["probability_pct"] for choice in choices if choice["table"] == selected),
+            0.0,
+        )
+        steps.append({
+            "position": position,
+            "selected_table": selected,
+            "selected_probability_pct": selected_probability,
+            "eligible_tables": choices,
+            "joins_to_prefix": sorted(adjacency.get(selected, set()) & placed),
+            "eligibility_reason": eligibility,
+        })
+        placed.add(selected)
+        if selected in remaining:
+            remaining.remove(selected)
+    return steps
+
+
+def _live_feature_attributions(state_tensor, aliases, order, join_conditions, action_trainer, steps=16):
+    """Approximate Integrated Gradients for this order vs. a query-mean baseline."""
+    import torch
+
+    baseline = state_tensor.detach().mean(dim=0, keepdim=True).expand_as(state_tensor).clone()
+    delta = state_tensor.detach() - baseline
+    gradient_total = torch.zeros_like(state_tensor)
+    with torch.enable_grad():
+        for step in range(steps + 1):
+            alpha = step / steps
+            point = (baseline + alpha * delta).detach().requires_grad_(True)
+            log_probability = action_trainer.sequence_log_prob(
+                point, aliases, order, join_conditions
+            )
+            gradient = torch.autograd.grad(log_probability, point)[0]
+            gradient_total += gradient.detach() * (0.5 if step in (0, steps) else 1.0)
+    attributions = delta * (gradient_total / steps)
+    effects = []
+    for table_index, alias in enumerate(aliases):
+        for feature_index, feature_name in enumerate(FEATURE_NAMES):
+            value = float(attributions[table_index, feature_index].item())
+            effects.append({
+                "table": alias,
+                "feature": feature_name,
+                "effect_log_probability": round(value, 6),
+                "direction": "supports" if value >= 0 else "opposes",
+            })
+    effects = [item for item in effects if abs(item["effect_log_probability"]) > 1e-8]
+    effects.sort(key=lambda item: abs(item["effect_log_probability"]), reverse=True)
+    with torch.no_grad():
+        input_log_probability = float(action_trainer.sequence_log_prob(
+            state_tensor, aliases, order, join_conditions
+        ).item())
+        baseline_log_probability = float(action_trainer.sequence_log_prob(
+            baseline, aliases, order, join_conditions
+        ).item())
+    return {
+        "method": "16-step trapezoidal Integrated Gradients",
+        "baseline": "Each table uses the per-feature mean of the tables in this query.",
+        "target": "Log probability of the returned join order under the graph-constrained PPO policy.",
+        "order_probability_pct": round(100.0 * math.exp(input_log_probability), 4),
+        "baseline_order_probability_pct": round(100.0 * math.exp(baseline_log_probability), 4),
+        "attribution_sum": round(sum(item["effect_log_probability"] for item in effects), 6),
+        "input_delta_log_probability": round(input_log_probability - baseline_log_probability, 6),
+        "effects": effects[:6],
+    }
+
+
 @router.post("/optimize")
 async def optimize_query(state: QueryState):
     _opt_start = time.perf_counter()
@@ -113,19 +218,46 @@ async def optimize_query(state: QueryState):
         trainer, state_tensor, aliases, join_conditions)
     sample_ms = (time.perf_counter() - _t0) * 1000.0
 
-    # 3. XAI explanation (no gradient needed).
-    #    Serialise against the training worker so this forward pass never
-    #    reads model weights mid-update (same RLock that sample_action /
-    #    train_step / train_batch hold).
+    # 3. Live, query-specific explanation. The first part shows each actual
+    #    choice and its conditional policy probability. The second attributes
+    #    the complete returned order's log probability to the current table
+    #    features relative to an equal-feature baseline for this query.
+    #    Keep the model lock for the full explanation so training cannot change
+    #    weights between the attention, decision path, and gradient calculation.
     import torch
     _t0 = time.perf_counter()
     with trainer.lock:
+        _attention_t0 = time.perf_counter()
         with torch.no_grad():
             _, attention_weights = ai_model(state_tensor)
-    attention_ms = (time.perf_counter() - _t0) * 1000.0
+        attention_ms = (time.perf_counter() - _attention_t0) * 1000.0
+        decision_steps = _decision_steps(
+            aliases, join_conditions, optimized_order, attention_weights
+        )
+        try:
+            feature_attribution = _live_feature_attributions(
+                state_tensor, aliases, optimized_order, join_conditions, trainer
+            )
+        except Exception as exc:
+            print(f"[XAI] Live feature attribution unavailable: {type(exc).__name__}: {exc}")
+            feature_attribution = {
+                "method": "unavailable",
+                "baseline": "",
+                "target": "",
+                "order_probability_pct": None,
+                "baseline_order_probability_pct": None,
+                "attribution_sum": None,
+                "input_delta_log_probability": None,
+                "effects": [],
+            }
+    explanation_ms = (time.perf_counter() - _t0) * 1000.0
     xai_explanation = {
         alias: round(attention_weights[i].item() * 100, 2)
         for i, alias in enumerate(aliases)
+    }
+    xai_details = {
+        "decision_steps": decision_steps,
+        "feature_attribution": feature_attribution,
     }
 
     # 4. Build hint SQL — or fall back to the original SQL when aliases are
@@ -175,6 +307,7 @@ async def optimize_query(state: QueryState):
         "optimized_query": final_sql,
         "chosen_order":    optimized_order,
         "xai_explanation": xai_explanation,
+        "xai_details":     xai_details,
         "query_id":        rec.query_id,
         "hint_applied":    hint_allowed and len(optimized_order) > 1,
         # log_prob_old intentionally NOT returned — stored server-side only
@@ -183,6 +316,7 @@ async def optimize_query(state: QueryState):
             "sample":         round(sample_ms,         3),
             "sample_lock_wait": round(trainer.last_lock_wait_ms, 3),
             "attention":      round(attention_ms,      3),
+            "decision_explanation": round(explanation_ms, 3),
             "hint_build":     round(hint_build_ms,     3),
             "optimize_total": round(optimize_total_ms, 3),
         },

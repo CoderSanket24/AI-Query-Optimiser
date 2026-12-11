@@ -102,6 +102,14 @@ public class MerkleAudit implements AutoCloseable {
         catch (Exception error) { throw new AuditFailure("Audit verification failed", error); }
     }
 
+    /** Verify an exported snapshot without changing the committed audit log. */
+    public synchronized Checkpoint verifySnapshot(Snapshot snapshot) throws Exception {
+        if (publicKey == null) throw new IllegalStateException("Configure audit keys before verification");
+        if (snapshot == null) throw new IllegalArgumentException("A snapshot is required");
+        verify(snapshot);
+        return json.readValue(snapshot.checkpoint(), Checkpoint.class);
+    }
+
     private Snapshot read() throws Exception {
         var snapshot = json.readValue(Files.readString(file), Snapshot.class);
         verify(snapshot);
