@@ -31,6 +31,8 @@ public class QueryMonitor {
         public double meanWidth;
         public double score;
         public boolean alert;
+        public long alertLow = Long.MAX_VALUE;
+        public long alertHigh = Long.MIN_VALUE;
         public long lastUnusual;
         public long nextAllowed;
         public long observedLow = Long.MAX_VALUE;
@@ -101,6 +103,8 @@ public class QueryMonitor {
         if (now - p.lastUnusual >= COOLDOWN_MS) {
             p.alert = false;
             p.score = 0;
+            p.alertLow = Long.MAX_VALUE;
+            p.alertHigh = Long.MIN_VALUE;
         }
         p.recent.removeIf(r -> now - r.time() >= WINDOW_MS);
         boolean unusual = range.low() < p.low || range.high() > p.high;
@@ -111,7 +115,11 @@ public class QueryMonitor {
             p.observedLow = Math.min(p.observedLow, range.low());
             p.observedHigh = Math.max(p.observedHigh, range.high());
         }
-        p.alert |= p.score >= threshold;
+        if (!p.alert && p.score >= threshold) {
+            p.alert = true;
+            p.alertLow = range.low();
+            p.alertHigh = range.high();
+        }
         boolean throttled = mode.equals("enforce") && p.alert && unusual;
         long retry = throttled ? Math.max(0, (p.nextAllowed - now + 999) / 1000) : 0;
         if (retry == 0) {

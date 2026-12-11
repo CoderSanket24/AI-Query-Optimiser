@@ -254,6 +254,8 @@ async def receive_feedback(payload: FeedbackPayload):
             complete_record(
                 query_id           = payload.query_id,
                 latency_ms         = payload.latency_ms,
+                exec_time_ms       = exec_ms,
+                wait_time_ms       = wait_ms,
                 active_connections = payload.active_connections,
                 reward             = reward,
                 ppo_step           = trainer.train_count,
@@ -297,6 +299,8 @@ async def receive_feedback(payload: FeedbackPayload):
             complete_record(
                 query_id           = payload.query_id,
                 latency_ms         = payload.latency_ms,
+                exec_time_ms       = exec_ms,
+                wait_time_ms       = wait_ms,
                 active_connections = payload.active_connections,
                 reward             = 0.0,
                 ppo_step           = trainer.train_count,
@@ -440,6 +444,8 @@ async def receive_feedback(payload: FeedbackPayload):
         complete_record(
             query_id           = payload.query_id,
             latency_ms         = payload.latency_ms,
+            exec_time_ms       = exec_ms,
+            wait_time_ms       = wait_ms,
             active_connections = payload.active_connections,
             reward             = round(reward, 4) if reward is not None else 0.0,
             ppo_step           = train_metrics.get("train_step", trainer.train_count),

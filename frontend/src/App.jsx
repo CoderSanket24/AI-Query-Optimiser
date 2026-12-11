@@ -26,19 +26,29 @@ import './App.css'
 const NAV = ['Optimizer + XAI', 'Carbon & Analytics', 'Security & Audit', 'Benchmarks']
 const PILL_CLASSES = ['pill-1', 'pill-2', 'pill-3', 'pill-4']
 const SAMPLE_QUERIES = [
-  ['Three-table join', 'SELECT t.title, n.name FROM title t JOIN cast_info ci ON t.id=ci.movie_id JOIN name n ON ci.person_id=n.id WHERE t.production_year=2000 LIMIT 10'],
-  ['Keyword join', 'SELECT t.title, k.keyword FROM title t JOIN movie_keyword mk ON t.id=mk.movie_id JOIN keyword k ON mk.keyword_id=k.id WHERE t.production_year=2005 LIMIT 10'],
-  ['Company join', 'SELECT t.title, cn.name FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2010 LIMIT 10'],
+  {
+    label: 'T13-2 · 3 tables',
+    detail: 'B2 A/B median · PostgreSQL 1,844.2 → PPO 601.3 ms · 3.07×',
+    query: 'SELECT MIN(cn.name) FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2005 AND mc.company_type_id=2',
+  },
+  {
+    label: 'T14-2 · 4 tables',
+    detail: 'B2 A/B median · PostgreSQL 3,434.7 → PPO 1,023.6 ms · 3.36×',
+    query: 'SELECT MIN(cn.name) FROM title t JOIN movie_keyword mk ON t.id=mk.movie_id JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2005 AND mc.company_type_id=2',
+  },
 ]
 
 const number = (value, digits = 2) => Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : '—'
+const timing = (value) => value == null || !Number.isFinite(Number(value)) || Number(value) < 0
+  ? '—'
+  : `${Number(value).toFixed(2)} ms`
 
 function Metric({ label, value, detail, tone = '' }) {
   return <article className={`metric-card ${tone}`}><span>{label}</span><strong>{value}</strong>{detail && <small>{detail}</small>}</article>
 }
 
 function QueryRunner() {
-  const [sql, setSql] = useState(SAMPLE_QUERIES[0][1])
+  const [sql, setSql] = useState(SAMPLE_QUERIES[0].query)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -72,7 +82,8 @@ function QueryRunner() {
           {error && <div className="notice-card notice-error" role="alert">{error}</div>}
           <div className="sample-query-list">
             <span className="eyebrow">PREPARED EXAMPLES</span>
-            {SAMPLE_QUERIES.map(([label, query]) => <button className="sample-query" key={label} onClick={() => setSql(query)}>{label}<span>↗</span></button>)}
+            <small className="source-note">Each is a measured case where the optimizer changed PostgreSQL’s plan and lowered median execution time. Live timings vary.</small>
+            {SAMPLE_QUERIES.map(({ label, detail, query }) => <button className="sample-query" key={label} onClick={() => setSql(query)}><span className="sample-query-copy"><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">↗</span></button>)}
           </div>
           <div className="pipeline-strip"><span>Middleware</span><i>→</i><span>PPO</span><i>→</i><span>Plan guard</span><i>→</i><span>PostgreSQL</span></div>
         </section>
@@ -151,7 +162,7 @@ function HistoryTable({ records }) {
         <tbody>
           {[...records].reverse().slice(0, 12).map((record, index) => <tr key={`${record.query_id}-${index}`}>
             <td>{record.query_id ?? '—'}</td><td>{Array.isArray(record.tables) ? record.tables.join(', ') : '—'}</td>
-            <td>{number(record.exec_time_ms)} ms</td><td>{number(record.wait_time_ms)} ms</td><td>{number(record.reward, 3)}</td><td>{record.ppo_step ?? '—'}</td>
+            <td>{timing(record.exec_time_ms)}</td><td>{timing(record.wait_time_ms)}</td><td>{number(record.reward, 3)}</td><td>{record.ppo_step ?? '—'}</td>
             <td><span className={record.is_anomalous ? 'status-pill pill-alert' : 'status-pill pill-positive'}>{record.is_anomalous ? 'Flagged' : 'Normal'}</span></td>
           </tr>)}
           {records.length === 0 && <tr><td colSpan="7" className="empty-table">No queries recorded this session yet.</td></tr>}

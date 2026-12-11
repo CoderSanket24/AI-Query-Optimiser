@@ -29,6 +29,8 @@ class QueryRecord:
 
     # Outcome (filled after feedback)
     latency_ms:         float = 0.0
+    exec_time_ms:       float = -1.0
+    wait_time_ms:       float = -1.0
     active_connections: int   = 0
     reward:             float = 0.0
 
@@ -48,6 +50,8 @@ class QueryRecord:
             "hint_vetoed":       self.hint_vetoed,
             "cost_ratio":        self.cost_ratio,
             "latency_ms":        self.latency_ms,
+            "exec_time_ms":      self.exec_time_ms,
+            "wait_time_ms":      self.wait_time_ms,
             "active_connections":self.active_connections,
             "reward":            self.reward,
             "ppo_step":          self.ppo_step,

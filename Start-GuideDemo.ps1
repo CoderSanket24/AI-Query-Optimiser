@@ -122,7 +122,7 @@ try {
         JOINSENSE_ADMIN_TOKEN=$token; JOINSENSE_MONITOR_MODE='observe'; JOINSENSE_MONITOR_THRESHOLD='1'; JOINSENSE_MONITOR_WARMUP='2'; JOINSENSE_MONITOR_STATE="$dir\monitor.json"
         JOINSENSE_AUDIT_DIR="$dir\audit"; JOINSENSE_AUDIT_PRIVATE_KEY="$dir\audit-keys\audit-private.pem"; JOINSENSE_AUDIT_PUBLIC_KEY="$dir\audit-keys\audit-public.pem"
         JOINSENSE_FEEDBACK_PRIVATE_KEY="$dir\feedback\private.pem"; JOINSENSE_FEEDBACK_PUBLIC_KEY="$dir\feedback\public.pem"
-        JOINSENSE_RELEASE_DIR="$dir\release"; JOINSENSE_RELEASE_STATE="$dir\versions.sqlite"; JOINSENSE_RELEASE_PUBLIC_KEY="$dir\release-key\public.pem"; JOINSENSE_TRAINING='off'; PYTHONUTF8='1'
+        JOINSENSE_RELEASE_DIR="$dir\release"; JOINSENSE_RELEASE_STATE="$dir\versions.sqlite"; JOINSENSE_RELEASE_PUBLIC_KEY="$dir\release-key\public.pem"; JOINSENSE_POLICY_MODE='greedy'; JOINSENSE_TRAINING='off'; PYTHONUTF8='1'
     }
     foreach ($s in $settings.GetEnumerator()) { Set-DemoEnv $s.Key $s.Value }
     Start-ServiceProcess 'engine' $python '-m uvicorn main:app --host 127.0.0.1 --port 8000' $engine

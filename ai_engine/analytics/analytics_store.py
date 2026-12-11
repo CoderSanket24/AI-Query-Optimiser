@@ -49,6 +49,8 @@ def complete_record(
     latency_ms:        float,
     active_connections:int,
     reward:            float,
+    exec_time_ms:      float = -1.0,
+    wait_time_ms:      float = -1.0,
     ppo_step:          int   = 0,
     ppo_loss:          float = 0.0,
     ppo_baseline:      float = 0.0,
@@ -62,6 +64,8 @@ def complete_record(
         for rec in reversed(_store):
             if rec.query_id == query_id:
                 rec.latency_ms          = latency_ms
+                rec.exec_time_ms        = exec_time_ms
+                rec.wait_time_ms        = wait_time_ms
                 rec.active_connections  = active_connections
                 rec.reward              = reward
                 rec.ppo_step            = ppo_step

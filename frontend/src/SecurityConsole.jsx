@@ -9,7 +9,16 @@ import {
 } from './api/api'
 
 const FIREWALL_PROBE = 'SELECT t.title FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=1980 LIMIT 20'
-const CUSUM_YEARS = [2025, 2025, 1980, 1981]
+const CUSUM_FAMILY = 'SELECT MIN(n.name) FROM cast_info ci JOIN name n ON ci.person_id=n.id WHERE ci.id ?'
+const CUSUM_SEQUENCE = [
+  { label: 'Baseline interval 1', bounds: '[2,000,000,000, 2,000,000,010)', lower: 2000000000, upper: 2000000010 },
+  { label: 'Baseline interval 2', bounds: '[2,000,000,000, 2,000,000,010)', lower: 2000000000, upper: 2000000010 },
+  { label: 'Unseen interval 1', bounds: '[2,000,000,100, 2,000,000,110)', lower: 2000000100, upper: 2000000110 },
+  { label: 'Unseen interval 2', bounds: '[2,000,000,200, 2,000,000,210)', lower: 2000000200, upper: 2000000210 },
+].map(step => ({
+  ...step,
+  sql: `SELECT MIN(n.name) FROM cast_info ci JOIN name n ON ci.person_id=n.id WHERE ci.id >= ${step.lower} AND ci.id < ${step.upper}`,
+}))
 
 function statusLabel(value) {
   return value ? 'Verified' : 'Not verified'
@@ -25,9 +34,49 @@ function readRecord(value) {
   catch { return { type: 'Unparsed event', data: value } }
 }
 
+function cusumDecision(profile, warmup) {
+  if (!profile) return 'Waiting for monitor update'
+  if (profile.alert) return 'Alert threshold crossed'
+  if (profile.samples < warmup) return 'Learning baseline'
+  return Number(profile.score || 0) > 0 ? 'Evidence accumulating' : 'No alert'
+}
+
+function hasPriorCusumEvidence(profile) {
+  if (!profile) return false
+  return Boolean(profile.alert)
+    || Number(profile.score || 0) > 0
+    || Number(profile.observedLow) < Number(profile.low)
+    || Number(profile.observedHigh) > Number(profile.high)
+}
+
+function formatMilliseconds(value) {
+  const milliseconds = Number(value)
+  if (milliseconds === 0) return '<1 ms'
+  if (milliseconds >= 60000) return `${Math.floor(milliseconds / 60000)} min ${(milliseconds % 60000 / 1000).toFixed(1)} s`
+  if (milliseconds >= 1000) return `${(milliseconds / 1000).toFixed(2)} s`
+  return `${milliseconds.toFixed(1)} ms`
+}
+
+function approvalBounds(profile) {
+  const valid = (low, high) => Number.isInteger(low) && Number.isInteger(high)
+    && low >= 0 && high >= low && high <= 2147483647
+  const alertLow = Number(profile.alertLow)
+  const alertHigh = Number(profile.alertHigh)
+  if (profile.alert && valid(alertLow, alertHigh)) return { low: alertLow, high: alertHigh }
+
+  const observedLow = Number(profile.observedLow)
+  const observedHigh = Number(profile.observedHigh)
+  if (valid(observedLow, observedHigh)
+      && (observedLow < Number(profile.low) || observedHigh > Number(profile.high))) {
+    return { low: observedLow, high: observedHigh }
+  }
+  return { low: Number(profile.low), high: Number(profile.high) }
+}
+
 function ApprovalForm({ profile, submit, busy }) {
-  const [low, setLow] = useState(profile.observedLow < 2147483648 ? profile.observedLow : profile.low)
-  const [high, setHigh] = useState(profile.observedHigh >= 0 ? profile.observedHigh : profile.high)
+  const bounds = approvalBounds(profile)
+  const [low, setLow] = useState(bounds.low)
+  const [high, setHigh] = useState(bounds.high)
   const [expiry, setExpiry] = useState(1)
   return (
     <form className="monitor-profile" onSubmit={event => {
@@ -46,7 +95,8 @@ function ApprovalForm({ profile, submit, busy }) {
         <span>Score {Number(profile.score || 0).toFixed(2)}</span>
       </div>
       <p className="profile-family">{profile.family}</p>
-      <p className="muted-copy">Baseline {profile.low}–{profile.high} · {profile.samples} observations</p>
+      <p className="muted-copy">Learned baseline {profile.low}–{profile.high} · {profile.samples} observations</p>
+      <p className="approval-note">The approval range is taken from the query that crossed the CUSUM threshold.</p>
       <div className="approval-controls">
         <label>Approve from<input required type="number" min="0" max="2147483647" value={low} onChange={e => setLow(e.target.value)} /></label>
         <label>Approve through<input required type="number" min={low} max="2147483647" value={high} onChange={e => setHigh(e.target.value)} /></label>
@@ -143,22 +193,83 @@ export default function SecurityConsole() {
   }
 
   const runCusumSequence = async () => {
-    setScenario({ state: 'running', completed: 0, years: [] })
+    setScenario({ state: 'checking', completed: 0, activeIndex: 0, steps: [] })
+    let initialStatus
     try {
-      const completed = []
-      for (const year of CUSUM_YEARS) {
-        const response = await executeQuery(`SELECT t.title FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=${year} LIMIT 10`)
-        completed.push({ year, response })
-        setScenario({ state: 'running', completed: completed.length, years: [...completed] })
-      }
+      initialStatus = await fetchQueryMonitor(token)
+      setMonitor(initialStatus)
+    } catch (error) {
+      setScenario({ state: 'error', completed: 0, activeIndex: 0, steps: [], error: error.message })
+      return
+    }
+    const existingProfile = (initialStatus.profiles || []).find(item => item.family === CUSUM_FAMILY)
+    if (hasPriorCusumEvidence(existingProfile)) {
+      setScenario({
+        state: 'blocked', completed: 0, activeIndex: 0, steps: [],
+        message: 'This query profile already recorded out-of-baseline evidence. Start a fresh guide-demo session to replay the score progression.',
+      })
+      return
+    }
+    setScenario({
+      state: 'running', completed: 0, activeIndex: 0,
+      steps: CUSUM_SEQUENCE.map(step => ({ ...step, state: 'queued', profile: null, latencyMs: null, middlewareMs: null, requestMs: null })),
+    })
+    let activeIndex = 0
+    const updateStep = (index, patch) => setScenario(current => {
+      if (!current) return current
+      const steps = [...current.steps]
+      steps[index] = { ...steps[index], ...patch }
+      return { ...current, steps }
+    })
+    const refreshDemoProgress = async index => {
       const status = await fetchQueryMonitor(token)
       setMonitor(status)
+      const profile = (status.profiles || []).find(item => item.family === CUSUM_FAMILY)
+      if (profile) updateStep(index, { profile, warmup: status.warmup, threshold: status.threshold })
+    }
+    try {
+      setMonitor(initialStatus)
+      for (let index = 0; index < CUSUM_SEQUENCE.length; index++) {
+        activeIndex = index
+        const step = CUSUM_SEQUENCE[index]
+        updateStep(index, { state: 'running' })
+        setScenario(current => ({ ...current, activeIndex: index, completed: index }))
+
+        // The monitor decision is recorded before query planning/execution. Poll its
+        // protected status while the read-only SQL request is still in progress.
+        let settled = false
+        const requestStarted = performance.now()
+        const pending = executeQuery(step.sql).then(
+          response => { settled = true; return { response, requestMs: performance.now() - requestStarted } },
+          error => { settled = true; return { error } },
+        )
+        while (!settled) {
+          try { await refreshDemoProgress(index) } catch { /* keep the SQL request running */ }
+          if (!settled) await new Promise(resolve => setTimeout(resolve, 700))
+        }
+        const outcome = await pending
+        if (outcome.error) throw outcome.error
+        const response = outcome.response
+        await refreshDemoProgress(index)
+        updateStep(index, {
+          state: 'done',
+          latencyMs: response.latency_ms ?? null,
+          middlewareMs: response.latency_breakdown_ms?.total_ms ?? null,
+          requestMs: outcome.requestMs,
+        })
+        setScenario(current => ({ ...current, completed: index + 1 }))
+      }
       const currentSnapshot = await fetchAuditSnapshot(token)
       setSnapshot(currentSnapshot)
       setTrusted(current => !current || ((current.records?.length || 0) < 3 && (currentSnapshot.records?.length || 0) >= 3) ? currentSnapshot : current)
-      setScenario({ state: 'done', completed: completed.length, years: completed })
+      setScenario(current => ({ ...current, state: 'done', completed: CUSUM_SEQUENCE.length }))
     } catch (error) {
-      setScenario(current => ({ ...current, state: 'error', error: error.message }))
+      setScenario(current => ({
+        ...current,
+        state: 'error',
+        error: error.message,
+        steps: (current.steps || []).map((step, index) => index === activeIndex ? { ...step, state: 'error' } : step),
+      }))
     }
   }
 
@@ -192,6 +303,9 @@ export default function SecurityConsole() {
 
   const checkpoint = checkpointOf(snapshot)
   const profiles = monitor?.profiles || []
+  const alertProfiles = profiles.filter(profile => profile.alert)
+  const demoProfile = profiles.find(profile => profile.family === CUSUM_FAMILY)
+  const demoHasPriorEvidence = hasPriorCusumEvidence(demoProfile)
 
   return (
     <div className="page-stack">
@@ -216,24 +330,44 @@ export default function SecurityConsole() {
       </section>
 
       <section className="section">
-        <div className="section-heading"><div><p className="eyebrow">SQL VALIDATION</p><h2>Firewall demonstration</h2></div><span className="data-badge">Read-only probe</span></div>
-        <p className="muted-copy">This probe changes only the requested LIMIT on a known SELECT template. It should be rejected by the reviewed-query policy before database execution.</p>
-        <div className="probe-row"><code>{FIREWALL_PROBE}</code><button className="secondary-btn" onClick={runFirewallProbe}>Run policy probe</button></div>
+        <div className="section-heading"><div><p className="eyebrow">SQL VALIDATION</p><h2>Reviewed-query policy check</h2></div><span className="data-badge">Read-only probe</span></div>
+        <p className="muted-copy">This probe changes only the requested LIMIT on a known SELECT template. The middleware should reject this unreviewed variation before database execution.</p>
+        <div className="probe-row"><code>{FIREWALL_PROBE}</code><button className="secondary-btn" onClick={runFirewallProbe}>Run policy check</button></div>
         {firewallResult && <div className={`notice-card ${firewallResult.blocked ? 'notice-good' : firewallResult.error ? 'notice-error' : 'notice-warning'}`}>
-          {firewallResult.state === 'running' ? 'Submitting safe policy probe…' : firewallResult.blocked ? `Blocked before execution · HTTP ${firewallResult.status}` : firewallResult.error ? `Request error · ${firewallResult.error}` : `Probe returned HTTP ${firewallResult.status}; inspect the server response`}
+          {firewallResult.state === 'running' ? 'Submitting policy check…' : firewallResult.blocked ? `Rejected before execution · HTTP ${firewallResult.status}` : firewallResult.error ? `Request error · ${firewallResult.error}` : `Policy check returned HTTP ${firewallResult.status}; inspect the server response`}
           {firewallResult.detail && <pre className="compact-pre">{firewallResult.detail}</pre>}
         </div>}
       </section>
 
       <section className="section">
         <div className="section-heading"><div><p className="eyebrow">CUSUM BEHAVIOR MONITOR</p><h2>Query-range alerts and approvals</h2></div>{monitor && <span className="data-badge">{monitor.mode} · warm-up {monitor.warmup} · threshold {monitor.threshold}</span>}</div>
-        <p className="muted-copy">Run the prepared range sequence on a clean demo session to produce the profile and alert. In observe mode, the alert is recorded while the query is allowed to continue.</p>
-        <div className="action-row"><button className="primary-btn" disabled={!token || loading || scenario?.state === 'running'} onClick={runCusumSequence}>{scenario?.state === 'running' ? `Running ${scenario.completed}/4…` : 'Run CUSUM demo sequence'}</button>{token && <button className="secondary-btn" disabled={loading} onClick={loadProtectedStatus}>Refresh monitor and audit</button>}</div>
-        {scenario?.state === 'done' && <div className="notice-card notice-good">Completed the four read-only requests: {scenario.years.map(item => item.year).join(' → ')}. The monitor and audit snapshot have been refreshed.</div>}
+        <p className="muted-copy">Run the reviewed cast ID-range query sequence. The first two requests repeat one baseline interval; the next two use separated ranges outside it. The live score and decision update while each read-only query executes. Observe mode records alerts and allows requests to continue. Timing separates the full UI request from middleware and PostgreSQL measurements.</p>
+        <div className="action-row"><button className="primary-btn" disabled={!token || loading || ['checking', 'running', 'done', 'blocked'].includes(scenario?.state) || demoHasPriorEvidence} onClick={runCusumSequence}>{scenario?.state === 'checking' ? 'Checking CUSUM profile…' : scenario?.state === 'running' ? `Running query ${(scenario.activeIndex ?? 0) + 1}/4…` : scenario?.state === 'done' ? 'CUSUM sequence complete' : scenario?.state === 'blocked' || demoHasPriorEvidence ? 'Alert recorded — start a fresh demo' : 'Run CUSUM demo sequence'}</button>{token && <button className="secondary-btn" disabled={loading} onClick={loadProtectedStatus}>Refresh monitor and audit</button>}</div>
+        {scenario?.state === 'done' && <div className="notice-card notice-good">Completed all four read-only range checks. Review each query’s live monitor score and decision below; the monitor and signed audit snapshot are refreshed.</div>}
+        {(scenario?.state === 'blocked' || (demoHasPriorEvidence && scenario?.state !== 'running' && scenario?.state !== 'done')) && <div className="notice-card notice-warning">{scenario?.message || 'This query profile already recorded out-of-baseline evidence. Start a fresh guide-demo session to replay the score progression.'}</div>}
         {scenario?.state === 'error' && <div className="notice-card notice-error">CUSUM sequence stopped: {scenario.error}</div>}
         {monitor && <div className="monitor-summary"><span>Mode <b>{monitor.mode}</b></span><span>Warm-up <b>{monitor.warmup} requests</b></span><span>Threshold <b>{monitor.threshold}</b></span><span>Profiles <b>{profiles.length}</b></span></div>}
         {profiles.length === 0 && monitor && <div className="empty-state">No query-family profiles yet. Run the sequence above to populate the monitor.</div>}
-        <div className="profile-list">{profiles.map(profile => <ApprovalForm key={profile.id} profile={profile} submit={approve} busy={loading} />)}</div>
+        {scenario?.steps?.length > 0 && <div className="cusum-run" aria-live="polite">
+          <div className="cusum-run-heading"><b>Live query-by-query results</b><span>{scenario.completed}/4 complete</span></div>
+          <div className="cusum-progress"><span style={{ width: `${(scenario.completed / CUSUM_SEQUENCE.length) * 100}%` }} /></div>
+          <div className="cusum-step-list">{scenario.steps.map((step, index) => {
+            const decision = cusumDecision(step.profile, step.warmup ?? monitor?.warmup ?? 2)
+            const alerted = Boolean(step.profile?.alert)
+            return <article className={`cusum-step ${alerted ? 'cusum-step-alert' : ''} ${step.state === 'running' ? 'cusum-step-running' : ''}`} key={step.label}>
+              <div className="cusum-step-title"><div><span className="cusum-step-number">{index + 1}</span><b>{step.label}</b><span className={`cusum-state cusum-state-${step.state}`}>{step.state === 'done' ? 'Query complete' : step.state === 'running' ? 'Query running' : step.state === 'error' ? 'Query failed' : 'Waiting'}</span></div>
+                {step.profile && <strong className={alerted ? 'cusum-score score-alert' : 'cusum-score'}>CUSUM {Number(step.profile.score || 0).toFixed(2)} / {Number(step.threshold ?? monitor?.threshold ?? 1).toFixed(2)}</strong>}
+              </div>
+              <p className="cusum-range">Cast ID interval <code>{step.bounds}</code> · {decision}</p>
+              {step.profile && <div className="cusum-step-metrics"><span>Baseline <b>{step.profile.low}–{step.profile.high}</b></span><span>Samples <b>{step.profile.samples}</b></span><span>Alert <b>{alerted ? 'Yes' : 'No'}</b></span>{step.requestMs != null && <span>Full UI request <b>{formatMilliseconds(step.requestMs)}</b></span>}{step.middlewareMs != null && <span>Middleware total <b>{formatMilliseconds(step.middlewareMs)}</b></span>}{step.latencyMs != null && <span>DB wait + EXPLAIN ANALYZE <b>{formatMilliseconds(step.latencyMs)}</b></span>}</div>}
+              {step.state === 'running' && !step.profile && <p className="cusum-wait">Waiting for the middleware’s CUSUM decision…</p>}
+              <details className="cusum-sql"><summary>Show SQL for this step</summary><code>{step.sql}</code></details>
+            </article>
+          })}</div>
+        </div>}
+        {profiles.length > 0 && (alertProfiles.length > 0
+          ? <div className="profile-list">{alertProfiles.map(profile => <ApprovalForm key={`${profile.id}-${profile.alertLow}-${profile.alertHigh}`} profile={profile} submit={approve} busy={loading} />)}</div>
+          : <div className="empty-state">No CUSUM alert is active. A range approval will appear here only after a query crosses the threshold.</div>)}
       </section>
 
       <section className="section">
