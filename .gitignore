@@ -1,0 +1,25 @@
+# Python runtime and generated caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Java / Maven build output
+**/target/
+
+# Frontend dependencies and builds
+**/node_modules/
+**/dist/
+
+# Local editor configuration
+.idea/
+.vscode/
+
+# Local secrets and machine-specific security state
+.env
+.env.*
+!.env.example
+**/security-state/

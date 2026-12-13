@@ -113,6 +113,16 @@ cd "ai query optimizer/middleware"
 .\mvnw.cmd spring-boot:run
 ```
 
+For a supervised local demo that must run SQL outside the reviewed templates,
+start the middleware with the demo profile:
+
+```bash
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=demo
+```
+
+The demo profile disables reviewed-template matching while retaining the
+SELECT-only AST validation. Use the standard profile for normal operation.
+
 (If Maven is installed globally, `mvn spring-boot:run` also works.)
 
 ### 4. Frontend — Vite (:5173)

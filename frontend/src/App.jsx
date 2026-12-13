@@ -95,7 +95,6 @@ function QueryRunner() {
           {result && <>
             <div className="metric-grid compact-metrics">
               <Metric label="Execution" value={`${number(result.exec_time_ms)} ms`} />
-              <Metric label="Middleware latency" value={`${number(result.latency_ms)} ms`} />
               <Metric label="DB wait" value={`${number(result.wait_time_ms)} ms`} />
               <Metric label="Active connections" value={number(result.active_connections, 0)} />
             </div>

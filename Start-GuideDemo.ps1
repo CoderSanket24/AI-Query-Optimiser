@@ -126,7 +126,7 @@ try {
     }
     foreach ($s in $settings.GetEnumerator()) { Set-DemoEnv $s.Key $s.Value }
     Start-ServiceProcess 'engine' $python '-m uvicorn main:app --host 127.0.0.1 --port 8000' $engine
-    Start-ServiceProcess 'middleware' 'java.exe' "-jar `"$jar`" --server.port=$MiddlewarePort --server.address=127.0.0.1" $middle
+    Start-ServiceProcess 'middleware' 'java.exe' "-jar `"$jar`" --server.port=$MiddlewarePort --server.address=127.0.0.1 --spring.profiles.active=demo --optimizer.security.reviewed-templates-only=false" $middle
     $vite = "--input-type=module -e `"import {createServer} from 'vite';const s=await createServer({server:{host:'127.0.0.1',strictPort:true,port:5173,proxy:{'/api':{target:'http://127.0.0.1:$MiddlewarePort'}}}});await s.listen();`""
     Start-ServiceProcess 'frontend' 'node.exe' $vite $front
     $ready=$false
