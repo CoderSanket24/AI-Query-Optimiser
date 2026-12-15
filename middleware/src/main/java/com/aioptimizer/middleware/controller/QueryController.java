@@ -184,7 +184,7 @@ public class QueryController {
             Double costRatio = guardDecision.costRatio();
             String executedSql = hintVetoed ? sql : optimizedSql;
             if (hintVetoed) {
-                System.out.println("Planner cost guard vetoed hint; ratio=" + costRatio
+                System.out.println("Plan guard vetoed hint; ratio=" + costRatio
                     + " reason=" + guardDecision.reason());
             }
 
@@ -205,8 +205,10 @@ public class QueryController {
 
             // Step 6: Execute query under statement_timeout guard
             QueryTelemetryService.TelemetryResult metrics = queryTelemetryService.executeAndTrack(executedSql);
+            boolean profileSuspended = planCostGuard.observe(guardDecision, metrics.execTimeMs);
 
-            recordAudit("execution_completed", Map.of("request_id", requestId, "exec_time_ms", metrics.execTimeMs));
+            recordAudit("execution_completed", Map.of("request_id", requestId, "exec_time_ms", metrics.execTimeMs,
+                "profile_suspended", profileSuspended));
 
             System.out.println("Wait Time:    " + metrics.waitTimeMs  + " ms");
             System.out.println("Exec Time:    " + (metrics.execTimeMs == QueryTelemetryService.EXEC_TIME_MISSING
@@ -352,6 +354,9 @@ public class QueryController {
             finalResponse.put("aliases_safe",          aliasesAreSafe);
             finalResponse.put("hint_applied",          hintApplied);
             finalResponse.put("hint_vetoed",           hintVetoed);
+            finalResponse.put("guard_reason",          guardDecision.reason());
+            finalResponse.put("profile_pairs",         guardDecision.measuredPairs());
+            finalResponse.put("profile_suspended",     profileSuspended);
             finalResponse.put("cost_ratio",            costRatio);
             finalResponse.put("guard_ms",              guardMs);
             finalResponse.put("filter_estimate_ms",    filterEstimateMs);

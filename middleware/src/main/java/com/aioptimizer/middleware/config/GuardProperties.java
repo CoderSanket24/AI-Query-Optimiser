@@ -7,8 +7,17 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "optimizer.guard")
 public class GuardProperties {
 
+    public enum Mode { COST, MEASURED }
+
     private boolean enabled = true;
     private double costRatio = 1.2;
+    private Mode mode = Mode.MEASURED;
+    private String profileDirectory = "plan-profiles";
+
+    public Mode getMode() { return mode; }
+    public void setMode(Mode mode) { this.mode = mode; }
+    public String getProfileDirectory() { return profileDirectory; }
+    public void setProfileDirectory(String profileDirectory) { this.profileDirectory = profileDirectory; }
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }

@@ -177,7 +177,8 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 5. **FastAPI** combines catalog statistics and filter estimates in a 14-feature
    vector per relation and proposes a join order using the configured policy.
 6. **Spring Boot** validates the alias permutation and builds the hint locally.
-   A planner-cost veto restores the admitted SQL. The executor sets a statement timeout and
+   The measured plan guard keeps the admitted SQL unless the exact proposal has a current
+   performance profile. The executor sets a statement timeout and
    measures `wait_time_ms` / `exec_time_ms` / `latency_ms` + active connections.
 7. **CarbonEstimator** computes CPU + I/O energy and CO₂.
 8. **Spring Boot** → `POST /feedback` with telemetry; FastAPI scores the anomaly
@@ -185,6 +186,82 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 9. Response (optimized SQL, timing, carbon, anomaly status) returns to the UI.
 
 ---
+
+## Calibrate recurring queries
+
+The default `measured` mode runs PostgreSQL's original plan on a cold start.
+The API still returns the PPO proposal and explanation. Check `executed_sql`,
+`hint_applied`, `guard_reason`, `profile_pairs` and `profile_suspended` for the outcome.
+For reproduction of the older cost guard, set `JOINSENSE_PLAN_MODE=cost` before startup.
+Its 1.24 cost ratio applies only in that mode. Measured mode can accept an order with a
+higher estimated cost if it consistently executes faster.
+
+### Collect evidence offline
+
+Save a JSON array of trusted read-only proposals in `proposals.json` outside source control.
+Use the exact SQL admitted by the middleware, including all filter values, and the
+`chosen_order` returned by the optimizer. On a first run with no profile,
+`executed_sql` contains the admitted query. For example, the following proposal
+comes from the three-table demo. Its eligibility depends on the local database.
+
+```json
+[
+  {
+    "query": "SELECT MIN(cn.name) FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id WHERE t.production_year=2005 AND mc.company_type_id=2",
+    "chosen_order": ["t", "mc", "cn"]
+  }
+]
+```
+
+Run the following in PowerShell from `middleware`, using the same `DB_URL`,
+`DB_USERNAME` and `DB_PASSWORD` as the service. The profiler runs the proposed
+SELECTs under read-only settings. Use an isolated benchmark database for expensive
+queries. Each statement has a 50-second deadline.
+
+```powershell
+.\mvnw.cmd -DskipTests package
+$env:JOINSENSE_PLAN_PROFILES = Join-Path (Get-Location) 'plan-profiles'
+$profiler = @(
+  '-Dloader.main=com.aioptimizer.middleware.service.PlanProfiler'
+  '-cp'
+  'target/middleware-0.0.1-SNAPSHOT.jar'
+  'org.springframework.boot.loader.launch.PropertiesLauncher'
+  '.\proposals.json'
+  $env:JOINSENSE_PLAN_PROFILES
+)
+java @profiler
+java @profiler --check
+```
+
+Append `--docker` to either Java command to use the local `ai_optimizer_db`
+container's PostgreSQL socket. The application still uses JDBC. If the container
+is published on a different port, supply that host port to `Start-GuideDemo.ps1`
+with `-DatabasePort`. The default is 5432. The `--check` option reads existing
+profiles and uses plain EXPLAIN when needed. It never executes the supplied queries.
+
+The profiler alternates which arm runs first. Each of three calibration pairs and
+one confirmation pair must reduce server execution time by at least 10%. If
+PostgreSQL times out, the candidate must complete within 40 seconds. A timeout
+is recorded separately and has no measured duration. An unchanged plan, a
+candidate timeout, an incomplete run or a failed comparison leaves PostgreSQL in
+control. Recalibration replaces the previous evidence for that exact proposal.
+
+### Reuse and invalidation
+
+The middleware reads the local directory on demand. Set `JOINSENSE_PLAN_PROFILES`
+to the same absolute path in both processes, or use the default `plan-profiles`
+relative to the working directory. Keep it writable by the service and trusted
+operators only. Files contain hashes, costs and paired timings. Raw queries stay
+in the operator's input file. No query is run twice in a live request.
+
+The lookup binds the SQL and proposed hint, including literals. For a qualifying
+profile the guard checks both current JSON plans, the database, role, planner
+settings and the database's user-table statistics. Changes including a fresh
+ANALYZE can make a profile stale. The original query runs until recalibration.
+If a hinted execution fails or its JDBC duration exceeds 125% of the slowest
+observed default time plus 5 ms, subsequent requests fall back to PostgreSQL.
+For this suspension threshold a timed-out default contributes the 50-second cap.
+Run calibration again to replace a stale or suspended profile.
 
 ## API reference
 
@@ -244,7 +321,7 @@ restart the middleware. This disables template admission for that instance.
 
 In both modes the Java executor ignores SQL text in optimizer replies. It builds
 the nested Leading hint locally from a checked permutation of request aliases.
-An invalid proposed hint is rejected before the cost guard or execution. These
+An invalid proposed hint is rejected before the plan guard or execution. These
 controls apply to the Java query route. Database roles and access to the Python
 service and feedback API must be managed separately.
 

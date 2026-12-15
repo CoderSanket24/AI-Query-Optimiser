@@ -25,6 +25,16 @@ import './App.css'
 
 const NAV = ['Optimizer + XAI', 'Carbon & Analytics', 'Security & Audit', 'Benchmarks']
 const PILL_CLASSES = ['pill-1', 'pill-2', 'pill-3', 'pill-4']
+const GUARD_REASONS = {
+  measured_faster: 'The proposed plan was faster in all four paired measurements. Both plans and the database statistics still match.',
+  unprofiled: 'This query and join order have no saved measurements. PostgreSQL chose the plan.',
+  unproven: 'The proposed plan did not qualify in calibration. PostgreSQL chose the plan.',
+  profile_stale: 'The database settings, statistics or plans have changed. PostgreSQL chose the plan until it can be measured again.',
+  profile_suspended: 'A previous execution failed or slowed down. PostgreSQL chose the plan.',
+  cost_ratio_exceeded: 'The estimated cost exceeded the configured limit. PostgreSQL chose the plan.',
+  error: 'The plan check failed. PostgreSQL chose the plan.',
+  no_hint: 'The optimizer did not propose a hint.',
+}
 const SAMPLE_QUERIES = [
   {
     label: 'T13-2 · 3 tables',
@@ -82,7 +92,7 @@ function QueryRunner() {
           {error && <div className="notice-card notice-error" role="alert">{error}</div>}
           <div className="sample-query-list">
             <span className="eyebrow">PREPARED EXAMPLES</span>
-            <small className="source-note">Each is a measured case where the optimizer changed PostgreSQL’s plan and lowered median execution time. Live timings vary.</small>
+            <small className="source-note">These timings come from an earlier benchmark. Live plan selection uses the current database and guard settings.</small>
             {SAMPLE_QUERIES.map(({ label, detail, query }) => <button className="sample-query" key={label} onClick={() => setSql(query)}><span className="sample-query-copy"><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">↗</span></button>)}
           </div>
           <div className="pipeline-strip"><span>Middleware</span><i>→</i><span>PPO</span><i>→</i><span>Plan guard</span><i>→</i><span>PostgreSQL</span></div>
@@ -94,7 +104,7 @@ function QueryRunner() {
           {loading && <div className="empty-state">The query is being checked and executed…</div>}
           {result && <>
             <div className="metric-grid compact-metrics">
-              <Metric label="Execution" value={`${number(result.exec_time_ms)} ms`} />
+              <Metric label="Execution" value={result.exec_time_ms < 0 ? 'Failed or cancelled' : timing(result.exec_time_ms)} />
               <Metric label="DB wait" value={`${number(result.wait_time_ms)} ms`} />
               <Metric label="Active connections" value={number(result.active_connections, 0)} />
             </div>
@@ -106,7 +116,8 @@ function QueryRunner() {
                 <span>Guard veto <b>{result.hint_vetoed ? 'Yes' : 'No'}</b></span>
                 <span>Estimated cost ratio <b>{result.cost_ratio == null ? '—' : number(result.cost_ratio, 3)}</b></span>
               </div>
-              {result.hint_vetoed && <p className="source-note">The model proposed this order, but the plan cost guard rejected its hint. PostgreSQL ran the unhinted plan.</p>}
+              {GUARD_REASONS[result.guard_reason] && <p className="source-note">{GUARD_REASONS[result.guard_reason]}</p>}
+              {result.profile_suspended && <p className="source-note">This execution triggered a fallback to PostgreSQL for future requests.</p>}
             </div>
             <div className="result-section live-explanation">
               <div className="section-heading"><div><p className="eyebrow">EXPLAINABLE AI · THIS QUERY</p><h3>Why the policy returned this order</h3></div><span className="data-badge">Live decision</span></div>
