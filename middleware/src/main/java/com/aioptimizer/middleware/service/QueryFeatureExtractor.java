@@ -22,7 +22,7 @@ import java.util.*;
  *   realName  = physical table name used for schema stat lookups
  *
  * JoinEdge  – (leftAlias, rightAlias) for one explicit equi-join predicate.
- *   Extracted from ON conditions of JOIN clauses.
+ *   Extracted from ON conditions and WHERE equalities.
  *   Used by the Python policy to build a join graph and avoid disconnected
  *   Leading hints that would force cross-product prefixes.
  *
@@ -47,7 +47,7 @@ public class QueryFeatureExtractor {
         }
     }
 
-    /** An explicit join predicate between two table aliases (from ON clause). */
+    /** An explicit join predicate between two aliases in ON or WHERE. */
     public static class JoinEdge {
         public final String leftAlias;
         public final String rightAlias;
@@ -138,12 +138,13 @@ public class QueryFeatureExtractor {
                 FromItem right = join.getRightItem();
                 collectFromItem(right, refs, aliasMap);
 
-                // Extract join edge from ON expression
-                if (join.getOnExpression() != null) {
-                    collectEdgesFromExpression(join.getOnExpression(), aliasMap, edges);
+                // Comma joins have no ON clause. The singular getter throws in JSQLParser 4.6.
+                for (Expression on : join.getOnExpressions()) {
+                    collectEdgesFromExpression(on, aliasMap, edges);
                 }
             }
         }
+        collectEdgesFromExpression(ps.getWhere(), aliasMap, edges);
     }
 
     private void collectFromItem(FromItem item, List<TableRef> refs, Map<String, String> aliasMap) {
@@ -174,7 +175,7 @@ public class QueryFeatureExtractor {
     }
 
     /**
-     * Walk an ON expression tree and emit a JoinEdge for every equi-join
+     * Walk a predicate tree and emit a JoinEdge for every equi-join
      * predicate of the form  tableA.col = tableB.col.
      */
     private void collectEdgesFromExpression(Expression expr,

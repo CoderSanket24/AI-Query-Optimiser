@@ -64,7 +64,9 @@ class PlanCostGuardTest {
     }
 
     private static GuardProperties properties() {
-        return new GuardProperties();
+        GuardProperties properties = new GuardProperties();
+        properties.setMode(GuardProperties.Mode.COST);
+        return properties;
     }
 
     private static DataSource dataSource(AtomicInteger borrows, double[] costs, boolean failSecond) {

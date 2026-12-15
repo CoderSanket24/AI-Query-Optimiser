@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Start','Status','Token','Merkle','Stop')][string]$Action = 'Start',
-    [ValidateSet('8080','18080')][int]$MiddlewarePort = 8080
+    [ValidateSet('8080','18080')][int]$MiddlewarePort = 8080,
+    [ValidateRange(1,65535)][int]$DatabasePort = 5432
 )
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $env:LOCALAPPDATA 'JoinSenseGuideDemo'
@@ -118,7 +119,7 @@ try {
     } finally { Pop-Location }
     Invoke-Python $verify keys --directory "$dir\audit-keys"
     $settings = @{
-        DB_PASSWORD=$password; DB_USERNAME='postgres'; DB_NAME='ai_optimizer'; DB_HOST='127.0.0.1'; DB_PORT='5432'; DB_URL='jdbc:postgresql://127.0.0.1:5432/ai_optimizer'
+        DB_PASSWORD=$password; DB_USERNAME='postgres'; DB_NAME='ai_optimizer'; DB_HOST='127.0.0.1'; DB_PORT="$DatabasePort"; DB_URL="jdbc:postgresql://127.0.0.1:$DatabasePort/ai_optimizer"
         JOINSENSE_ADMIN_TOKEN=$token; JOINSENSE_MONITOR_MODE='observe'; JOINSENSE_MONITOR_THRESHOLD='1'; JOINSENSE_MONITOR_WARMUP='2'; JOINSENSE_MONITOR_STATE="$dir\monitor.json"
         JOINSENSE_AUDIT_DIR="$dir\audit"; JOINSENSE_AUDIT_PRIVATE_KEY="$dir\audit-keys\audit-private.pem"; JOINSENSE_AUDIT_PUBLIC_KEY="$dir\audit-keys\audit-public.pem"
         JOINSENSE_FEEDBACK_PRIVATE_KEY="$dir\feedback\private.pem"; JOINSENSE_FEEDBACK_PUBLIC_KEY="$dir\feedback\public.pem"
