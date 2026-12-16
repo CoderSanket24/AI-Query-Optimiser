@@ -113,10 +113,13 @@ function QueryRunner() {
               <div className="order-pills">{chosenOrder.length ? chosenOrder.map((table, index) => <span className={`order-pill ${PILL_CLASSES[index % PILL_CLASSES.length]}`} key={`${table}-${index}`}>{index + 1}. {table}</span>) : <span className="muted-copy">No join order returned for this query.</span>}</div>
               <div className="decision-grid">
                 <span>Hint applied <b>{result.hint_applied ? 'Yes' : 'No'}</b></span>
-                <span>Guard veto <b>{result.hint_vetoed ? 'Yes' : 'No'}</b></span>
+                <span>Plan source <b>{result.plan_source === 'search' ? 'Measured alternative' : result.hint_applied ? 'PPO' : 'PostgreSQL'}</b></span>
                 <span>Estimated cost ratio <b>{result.cost_ratio == null ? '—' : number(result.cost_ratio, 3)}</b></span>
               </div>
-              {GUARD_REASONS[result.guard_reason] && <p className="source-note">{GUARD_REASONS[result.guard_reason]}</p>}
+              {result.plan_source === 'search' ? <>
+                <p><b>Executed join order</b> {result.executed_order.join(' → ')}</p>
+                <p className="source-note">This alternative beat PostgreSQL in four paired measurements. The policy explanation below describes the original PPO proposal.</p>
+              </> : GUARD_REASONS[result.guard_reason] && <p className="source-note">{GUARD_REASONS[result.guard_reason]}</p>}
               {result.profile_suspended && <p className="source-note">This execution triggered a fallback to PostgreSQL for future requests.</p>}
             </div>
             <div className="result-section live-explanation">

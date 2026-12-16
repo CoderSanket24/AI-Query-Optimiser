@@ -57,6 +57,22 @@ class QuerySecurityTest {
         assertEquals(403, response.getStatusCode().value());
     }
 
+    @Test void measuredHintsMatchPostgresUnquotedAliasesWithoutChangingSql() {
+        var sql = "SELECT AT.id FROM aka_title AT, title T WHERE AT.movie_id=T.id";
+        assertEquals("/*+ Leading((at t)) */ " + sql,
+                JoinHintPolicy.measured(sql, List.of("AT","T"), List.of("AT","T")));
+        assertThrows(SecurityException.class, () -> JoinHintPolicy.measured(sql,
+                List.of("AT","T"), List.of("AT","not_an_alias")));
+    }
+
+    @Test void limitsPlannerSettingToMeasuredJobSizedJoins() {
+        var wide = java.util.stream.IntStream.range(0, 12).mapToObj(i -> "t" + i).toList();
+        assertTrue(JoinHintPolicy.measured(approved, wide, wide).startsWith("/*+ Set(geqo off) Leading("));
+        assertFalse(JoinHintPolicy.build(approved, wide, wide, true).contains("Set("));
+        var beyondJob = java.util.stream.IntStream.range(0, 18).mapToObj(i -> "t" + i).toList();
+        assertFalse(JoinHintPolicy.measured(approved, beyondJob, beyondJob).contains("Set("));
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     void routeExecutesOnlyLocallyConstructedSql(boolean hinted) throws Exception {
@@ -68,7 +84,7 @@ class QuerySecurityTest {
                 return new TelemetryResult(4, 3, 1, 1, 0, 0);
             }
         };
-        var guard = new PlanCostGuard(null, null) {
+        var guard = new PlanCostGuard(null, new com.aioptimizer.middleware.config.GuardProperties()) {
             @Override public Decision evaluate(String original, String candidate) {
                 assertTrue(hinted);
                 assertEquals(approved, original);
@@ -106,6 +122,7 @@ class QuerySecurityTest {
         var response = controller.executeQuery(Map.of("query", approved));
         assertEquals(200, response.getStatusCode().value());
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("executed_sql"));
+        assertEquals(hinted ? List.of("ci","t") : List.of(), ((Map<?, ?>) response.getBody()).get("executed_order"));
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("optimized_query"));
         assertEquals(List.of(expected), executions);
         org.mockito.Mockito.verify(audit).append(org.mockito.ArgumentMatchers.eq("execution_completed"), org.mockito.ArgumentMatchers.anyMap());

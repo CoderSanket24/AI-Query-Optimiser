@@ -175,14 +175,14 @@ public class QueryController {
             String optimizedSql = JoinHintPolicy.build(sql, aliases, chosenOrder, proposedHintApplied);
 
             long _guard0 = System.nanoTime();
-            PlanCostGuard.Decision guardDecision = proposedHintApplied
-                ? planCostGuard.evaluate(sql, optimizedSql)
-                : new PlanCostGuard.Decision(false, null, "no_hint");
+            var selection = planCostGuard.select(sql, extraction, chosenOrder, proposedHintApplied);
+            PlanCostGuard.Decision guardDecision = selection.decision();
             double guardMs = (System.nanoTime() - _guard0) / 1e6;
             boolean hintVetoed = proposedHintApplied && guardDecision.vetoed();
-            boolean hintApplied = proposedHintApplied && !hintVetoed;
+            boolean hintApplied = selection.applied();
             Double costRatio = guardDecision.costRatio();
-            String executedSql = hintVetoed ? sql : optimizedSql;
+            String executedSql = selection.sql();
+            String planSource = selection.alternate() ? "search" : hintApplied ? "ppo" : "postgres";
             if (hintVetoed) {
                 System.out.println("Plan guard vetoed hint; ratio=" + costRatio
                     + " reason=" + guardDecision.reason());
@@ -201,6 +201,7 @@ public class QueryController {
 
             recordAudit("execution_authorized", Map.of("request_id", requestId,
                 "hint_applied", hintApplied, "guard_reason", guardDecision.reason(),
+                "plan_source", planSource,
                 "executed_query_hash", com.aioptimizer.middleware.security.MerkleAudit.fingerprint(executedSql)));
 
             // Step 6: Execute query under statement_timeout guard
@@ -237,7 +238,9 @@ public class QueryController {
                 feedbackPayload.put("exec_time_ms",       metrics.execTimeMs);
                 feedbackPayload.put("wait_time_ms",       metrics.waitTimeMs);
                 feedbackPayload.put("active_connections", metrics.activeConnections);
-                feedbackPayload.put("hint_vetoed",      hintVetoed);
+                // The receipt must match PPO's original action. Exclude substitutions
+                // from training so PPO never receives credit for the search result.
+                feedbackPayload.put("hint_vetoed",      selection.skipPolicyFeedback());
                 if (costRatio != null) feedbackPayload.put("cost_ratio", costRatio);
                 if (queryId != null) feedbackPayload.put("query_id", queryId);
 
@@ -353,6 +356,8 @@ public class QueryController {
             finalResponse.put("active_connections",    metrics.activeConnections);
             finalResponse.put("aliases_safe",          aliasesAreSafe);
             finalResponse.put("hint_applied",          hintApplied);
+            finalResponse.put("plan_source",           planSource);
+            finalResponse.put("executed_order",        selection.order());
             finalResponse.put("hint_vetoed",           hintVetoed);
             finalResponse.put("guard_reason",          guardDecision.reason());
             finalResponse.put("profile_pairs",         guardDecision.measuredPairs());
