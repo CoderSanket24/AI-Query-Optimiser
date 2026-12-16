@@ -90,17 +90,22 @@ record PlanProfile(String key, String measuredAt, Plans plans, int timeoutMs, Li
             WHERE s.schemaname !~ '^pg_temp_'))::text
         """;
 
+    record Estimate(String hash, double cost) {}
+
+    static Estimate estimate(Probe db, String sql) throws Exception {
+        var plan = JSON.readTree(db.query("EXPLAIN (FORMAT JSON, VERBOSE) " + sql)).get(0).get("Plan");
+        double cost = plan.get("Total Cost").asDouble();
+        if (!(cost > 0 && Double.isFinite(cost))) throw new IllegalStateException("Invalid planner cost");
+        return new Estimate(digest(plan.toString()), cost);
+    }
+
     static Plans inspect(Probe db, String sql, String hint) throws Exception {
         String environment = digest(db.query(ENVIRONMENT).strip());
-        String prefix = "EXPLAIN (FORMAT JSON, VERBOSE) ";
-        var original = JSON.readTree(db.query(prefix + sql)).get(0).get("Plan");
-        var candidate = JSON.readTree(db.query(prefix + hint)).get(0).get("Plan");
-        double a = original.get("Total Cost").asDouble();
-        double b = candidate.get("Total Cost").asDouble();
-        if (!(a > 0 && b > 0 && Double.isFinite(b / a))) {
-            throw new IllegalStateException("Invalid planner costs");
-        }
-        return new Plans(environment, digest(original.toString()), digest(candidate.toString()), b / a);
+        var original = estimate(db, sql);
+        var candidate = estimate(db, hint);
+        double ratio = candidate.cost / original.cost;
+        if (!Double.isFinite(ratio)) throw new IllegalStateException("Invalid planner cost ratio");
+        return new Plans(environment, original.hash, candidate.hash, ratio);
     }
 
     static String key(String sql, String hint) {
@@ -126,11 +131,15 @@ record PlanProfile(String key, String measuredAt, Plans plans, int timeoutMs, Li
     }
 
     void save(Path directory) throws Exception {
+        writeAtomically(directory, key + ".json", JSON.writerWithDefaultPrettyPrinter().writeValueAsString(this));
+    }
+
+    static void writeAtomically(Path directory, String file, String value) throws Exception {
         Files.createDirectories(directory);
         Path tmp = Files.createTempFile(directory, "profile-", ".tmp");
         try {
-            Files.writeString(tmp, JSON.writerWithDefaultPrettyPrinter().writeValueAsString(this));
-            Files.move(tmp, directory.resolve(key + ".json"),
+            Files.writeString(tmp, value);
+            Files.move(tmp, directory.resolve(file),
                     StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(tmp);

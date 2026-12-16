@@ -191,7 +191,9 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 
 The default `measured` mode runs PostgreSQL's original plan on a cold start.
 The API still returns the PPO proposal and explanation. Check `executed_sql`,
-`hint_applied`, `guard_reason`, `profile_pairs` and `profile_suspended` for the outcome.
+`plan_source`, `executed_order`, `guard_reason`, `profile_pairs` and `profile_suspended`
+for the outcome. The source is `ppo`, `search` or `postgres`. A PostgreSQL fallback
+returns an empty `executed_order` because the middleware supplies no order.
 For reproduction of the older cost guard, set `JOINSENSE_PLAN_MODE=cost` before startup.
 Its 1.24 cost ratio applies only in that mode. Measured mode can accept an order with a
 higher estimated cost if it consistently executes faster.
@@ -216,7 +218,7 @@ comes from the three-table demo. Its eligibility depends on the local database.
 Run the following in PowerShell from `middleware`, using the same `DB_URL`,
 `DB_USERNAME` and `DB_PASSWORD` as the service. The profiler runs the proposed
 SELECTs under read-only settings. Use an isolated benchmark database for expensive
-queries. Each statement has a 50-second deadline.
+queries. Confirmation uses the same 50-second deadline as live execution.
 
 ```powershell
 .\mvnw.cmd -DskipTests package
@@ -245,6 +247,52 @@ PostgreSQL times out, the candidate must complete within 40 seconds. A timeout
 is recorded separately and has no measured duration. An unchanged plan, a
 candidate timeout, an incomplete run or a failed comparison leaves PostgreSQL in
 control. Recalibration replaces the previous evidence for that exact proposal.
+
+### Search for a faster order
+
+Use the same PowerShell setup and input file as above. Include the original
+`chosen_order` from the API even when the guard rejected the proposal.
+
+```powershell
+java @profiler --rank
+java @profiler --search
+java @profiler --check
+```
+
+The three commands operate independently. The first prints one JSON array per
+input using plain EXPLAIN. It creates no timing profiles. The second searches
+and saves results. The third verifies the selected plan without timing trials.
+For a direct calibration of the PPO proposal alone, run `java @profiler` without
+a mode flag. That clears any prior search choice for the same proposal.
+
+1. The search explores up to 32 distinct left-deep orders per statement.
+   It varies the starting table and grows each order along join equalities,
+   using PPO priority, reverse priority, low-degree tables and SQL table order.
+   It skips disconnected graphs and orders that leave the graph.
+2. PostgreSQL estimates each candidate. Identical plans and the default plan
+   are dropped. For 12–17 relations the measured hint includes a statement-local
+   `Set(geqo off)` so the genetic optimizer can give way to the supplied order.
+   The default SQL and server configuration stay unchanged.
+3. The profiler times PostgreSQL and up to three distinct plans, including
+   the PPO plan when it differs from the default. It favors low estimated cost
+   and different starting tables. Each screening statement has a three-second
+   deadline. A candidate must save at least 10% or finish within 2.4 seconds
+   if the default times out. This budget can miss improvements on long queries.
+4. If PPO passes, an alternative gets priority only when the fastest challenger
+   beats PPO by at least 10% both in the screen and with the run order reversed.
+   Otherwise PPO is checked first. Remaining alternatives are tried in order of
+   screening time. The first candidate that passes all four fresh pairs
+   wins. The screen contributes no times to those pairs. A new search withdraws
+   the previous choice before starting. A failed or interrupted search leaves
+   PostgreSQL in control.
+
+The local `.choice` file contains the winning profile digest or a PostgreSQL
+fallback marker. The lookup depends on the exact admitted statement and original
+PPO proposal. Java rebuilds the hint from the query graph and checks the profile
+again. Live requests never run the search trials. A substituted order is recorded
+as `search` in the audit and API. The signed feedback receipt retains PPO's proposal
+and marks it vetoed so its training buffer excludes this execution. The UI shows
+the selected order separately from the PPO explanation.
 
 ### Reuse and invalidation
 

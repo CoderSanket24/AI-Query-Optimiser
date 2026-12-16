@@ -1,6 +1,7 @@
 package com.aioptimizer.middleware.service;
 
 import com.aioptimizer.middleware.config.GuardProperties;
+import com.aioptimizer.middleware.security.JoinHintPolicy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -12,6 +13,7 @@ import java.sql.Statement;
 import java.nio.file.Path;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -28,6 +30,35 @@ public class PlanCostGuard {
     public PlanCostGuard(DataSource dataSource, GuardProperties properties) {
         this.dataSource = dataSource;
         this.properties = properties;
+    }
+
+    public record Selection(String sql, List<String> order, Decision decision, boolean alternate) {
+        public boolean applied() { return !order.isEmpty(); }
+        public boolean skipPolicyFeedback() { return alternate || decision.vetoed(); }
+    }
+
+    public Selection select(String sql, QueryFeatureExtractor.ExtractionResult graph,
+                            List<String> policy, boolean proposed) {
+        if (!proposed) return new Selection(sql, List.of(), new Decision(false, null, "no_hint"), false);
+        var aliases = graph.tableRefs.stream().map(t -> t.alias).toList();
+        boolean measured = properties.isEnabled() && properties.getMode() == GuardProperties.Mode.MEASURED;
+        String seed = measured ? JoinHintPolicy.measured(sql, aliases, policy)
+                : JoinHintPolicy.build(sql, aliases, policy, true);
+        List<String> order = policy;
+        if (measured) {
+            try {
+                order = CandidateOrders.resolve(Path.of(properties.getProfileDirectory()), sql, graph,
+                        policy, PlanProfile.key(sql, seed));
+            } catch (Exception e) {
+                log.warn("Invalid plan choice, using PostgreSQL", e);
+                return new Selection(sql, List.of(), new Decision(true, null, "error"), false);
+            }
+        }
+        if (order.isEmpty()) return new Selection(sql, List.of(), new Decision(true, null, "unproven"), false);
+        String hint = order.equals(policy) ? seed : JoinHintPolicy.measured(sql, aliases, order);
+        var decision = evaluate(sql, hint);
+        if (decision.vetoed()) return new Selection(sql, List.of(), decision, false);
+        return new Selection(hint, order, decision, !order.equals(policy));
     }
 
     public Decision evaluate(String originalSql, String hintedSql) {
