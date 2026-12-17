@@ -294,6 +294,13 @@ as `search` in the audit and API. The signed feedback receipt retains PPO's prop
 and marks it vetoed so its training buffer excludes this execution. The UI shows
 the selected order separately from the PPO explanation.
 
+### Offline 12-feature JOB retraining
+
+The [JOB experiment](ai_engine/benchmarks/job/README.md) includes the 113 SQL
+variants, measurements and commands to replay the PPO training offline. Its
+12-input checkpoints are research artifacts. The live service continues to
+use its existing 14-input model and measured plan safeguards.
+
 ### Optional offline ranking experiment
 
 The [JOB ranking protocol](ai_engine/eval/README.md#rank-candidates-on-held-out-job-structures)

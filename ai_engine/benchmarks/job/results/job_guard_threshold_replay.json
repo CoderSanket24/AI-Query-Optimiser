@@ -1,0 +1,55 @@
+{
+  "description": "Post-hoc replay of the paired JOB timings and plan-cost ratios; this is not a fresh run or independent holdout.",
+  "source_measurements": "benchmarks\\job\\results\\job_candidate_eval_83x3.csv",
+  "evaluation_is_in_sample": true,
+  "statement_timeout_ms": 50000,
+  "repeated_evaluation_query_count": 83,
+  "baseline_timeout_queries_excluded_from_repeat_evaluation": 30,
+  "current_guard": {
+    "estimated_cost_ratio_cutoff": 1.24,
+    "queries": 83,
+    "query_level_geometric_mean_speedup": 0.9752000238296497,
+    "query_level_median_speedup": 1.0,
+    "query_level_wins_over_1pct": 8,
+    "query_level_losses_over_1pct": 14,
+    "query_level_ties_within_1pct": 61,
+    "candidate_attempts": 72,
+    "default_fallbacks": 177,
+    "candidate_timeouts": 2,
+    "accepted_candidate_speedup_range": [
+      0.05534528738961631,
+      9.917583520215931
+    ]
+  },
+  "counterfactual_strict_guard": {
+    "estimated_cost_ratio_cutoff": 1.0,
+    "queries": 83,
+    "query_level_geometric_mean_speedup": 1.0265997586009885,
+    "query_level_median_speedup": 1.0,
+    "query_level_wins_over_1pct": 1,
+    "query_level_losses_over_1pct": 0,
+    "query_level_ties_within_1pct": 82,
+    "candidate_attempts": 3,
+    "default_fallbacks": 246,
+    "candidate_timeouts": 0,
+    "accepted_candidate_speedup_range": [
+      8.669761177367668,
+      9.917583520215931
+    ]
+  },
+  "interpretation": "The strict 1.0 cutoff keeps the measured gain on JOB 8b and falls back on JOB 8a, but changes only a small fraction of this workload. Validate on held-out query structures before treating this as a general improvement.",
+  "status": "Initial 50-second-cap replay; later 120-second measurements show that a strict global 1.0 cost cutoff would reject confirmed beneficial orders, so do not use this replay to set a global guard.",
+  "later_evidence": {
+    "source": "job_execution_followup_summary.json",
+    "beneficial_candidate_cost_ratios": {
+      "9a": 1.0734098410973103,
+      "19a": 1.194460198291823,
+      "19b": 1.0871662725050124,
+      "25a": 1.2407435687166597
+    },
+    "known_regression_cost_ratio": {
+      "8a": 1.0172825613447956
+    },
+    "conclusion": "Plan-cost ratio alone does not predict runtime reliably; a global cutoff cannot retain all wins and block the measured regression."
+  }
+}

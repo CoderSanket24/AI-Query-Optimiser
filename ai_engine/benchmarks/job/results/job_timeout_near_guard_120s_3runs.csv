@@ -1,0 +1,7 @@
+query_id,structure_id,repeat,table_count,timeout_cap_ms,estimated_cost_ratio,would_pass_current_guard,candidate_order,measurement_order,arm,execution_ms,wall_ms,timeout,error
+25a,25,1,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,postgres_default,,120004.50290000299,True,ERROR:  canceling statement due to statement timeout
+25a,25,1,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,policy_greedy,9743.69,9757.890600012615,False,
+25a,25,2,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,postgres_default,,120003.5901999945,True,ERROR:  canceling statement due to statement timeout
+25a,25,2,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,policy_greedy,7112.588,7124.320999995689,False,
+25a,25,3,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,postgres_default,,120003.4455999994,True,ERROR:  canceling statement due to statement timeout
+25a,25,3,9,120000,1.2407435687166597,False,ci mi mk k mi_idx n it1 it2 t,postgres_default -> policy_greedy,policy_greedy,6800.574,6818.8015000050655,False,

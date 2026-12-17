@@ -1,0 +1,4 @@
+# Preserve the original measurement bytes used for checkpoint digests.
+results/*.csv text eol=crlf
+results/*.json text eol=crlf
+queries/*.sql text eol=lf
