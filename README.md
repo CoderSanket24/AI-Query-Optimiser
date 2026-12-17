@@ -294,6 +294,14 @@ as `search` in the audit and API. The signed feedback receipt retains PPO's prop
 and marks it vetoed so its training buffer excludes this execution. The UI shows
 the selected order separately from the PPO explanation.
 
+### Optional offline ranking experiment
+
+The [JOB ranking protocol](ai_engine/eval/README.md#rank-candidates-on-held-out-job-structures)
+compares two ways of choosing a first candidate on held-out query structures.
+Its shortlist can nominate a fourth order through `preferred_order` on a proposal.
+Only `--search` considers this field, and only for an order the current search
+already generated. It runs the same confirmation checks before saving any choice.
+
 ### Reuse and invalidation
 
 The middleware reads the local directory on demand. Set `JOINSENSE_PLAN_PROFILES`

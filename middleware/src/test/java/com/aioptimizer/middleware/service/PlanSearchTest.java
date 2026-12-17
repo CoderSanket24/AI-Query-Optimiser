@@ -147,4 +147,64 @@ class PlanSearchTest {
         assertThrows(IllegalArgumentException.class, () -> PlanProfiler.run(db, db, dir,
                 new PlanProfiler.Proposal(SQL + "; SELECT 1", PPO), List.of("--search")));
     }
+
+    @Test
+    void addsOneEligibleNominationWithoutReplacingTheExistingShortlist() {
+        var first = new CandidateOrders.Ranked(BEST, 0.7);
+        var second = new CandidateOrders.Ranked(List.of("b", "c", "a"), 0.8);
+        var policy = new CandidateOrders.Ranked(PPO, 1.5);
+        var extra = new CandidateOrders.Ranked(List.of("b", "a", "c"), 2);
+        var ranked = List.of(first, second, policy, extra);
+        var original = List.of(policy, first, second);
+        assertEquals(original, CandidateOrders.shortlist(ranked, PPO, null));
+        assertEquals(original, CandidateOrders.shortlist(ranked, PPO, first.order()));
+        assertEquals(original, CandidateOrders.shortlist(ranked, PPO, List.of("c", "a", "b")));
+        assertEquals(List.of(policy, first, second, extra),
+                CandidateOrders.shortlist(ranked, PPO, extra.order()));
+    }
+
+    @Test
+    void nominationIsAdvisoryAndDoesNotBypassFailedConfirmation() throws Exception {
+        var db = new Database();
+        db.regress = true;
+        var nominated = new PlanProfiler.Proposal(SQL, PPO, BEST);
+        PlanProfiler.run(db, db, dir, nominated, List.of("--search"));
+        assertEquals(3, db.bestRuns);
+        assertEquals(SQL, choose(db, SQL, PPO, true).sql());
+    }
+
+    @Test
+    void acceptsExistingAndEnrichedProposalFiles() throws Exception {
+        var old = PlanProfile.JSON.readValue("""
+                {"query":"SELECT 1","chosen_order":["a","b"]}
+                """, PlanProfiler.Proposal.class);
+        assertNull(old.preferred_order());
+        var enriched = PlanProfile.JSON.readValue("""
+                {"query":"SELECT 1","chosen_order":["a","b"],"preferred_order":["b","a"]}
+                """, PlanProfiler.Proposal.class);
+        assertEquals(List.of("b", "a"), enriched.preferred_order());
+    }
+
+    @Test
+    void onlyTheAdditionalOrderCanWinOnFreshEvidence() throws Exception {
+        var extra = List.of("b", "a", "c");
+        var db = new Database() {
+            @Override public String query(String sql) {
+                boolean nominated = sql.contains("Leading(((b a) c))");
+                if (sql.startsWith("EXPLAIN (ANALYZE")) {
+                    return nominated ? "[{\"Execution Time\":35}]" : "[{\"Execution Time\":100}]";
+                }
+                if (!sql.startsWith("EXPLAIN") || !sql.contains("Leading(")) return super.query(sql);
+                int cost = nominated ? 180 : sql.contains("((b c) a)") ? 105 : sql.contains("((a b) c)") ? 90 : 80;
+                return "[{\"Plan\":{\"Total Cost\":" + cost + "}}]";
+            }
+        };
+        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        assertFalse(choose(db, SQL, PPO, true).applied());
+        PlanProfiler.run(db, db, dir, new PlanProfiler.Proposal(SQL, PPO, extra), List.of("--search"));
+        var selected = choose(db, SQL, PPO, true);
+        assertEquals(extra, selected.order());
+        assertTrue(selected.skipPolicyFeedback());
+        assertEquals(4, selected.decision().measuredPairs());
+    }
 }

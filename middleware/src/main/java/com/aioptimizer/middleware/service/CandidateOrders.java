@@ -31,7 +31,7 @@ final class CandidateOrders {
     }
 
     // Keep the policy and add low-cost alternatives with distinct starting tables.
-    static List<Ranked> shortlist(List<Ranked> ranked, List<String> policy) {
+    static List<Ranked> shortlist(List<Ranked> ranked, List<String> policy, List<String> preferred) {
         var result = new LinkedHashSet<Ranked>();
         ranked.stream().filter(p -> p.order.equals(policy)).findFirst().ifPresent(result::add);
         var starts = new HashSet<String>();
@@ -42,6 +42,11 @@ final class CandidateOrders {
         for (var item : ranked) {
             if (result.size() == 3) break;
             result.add(item);
+        }
+        // Preserve all three original opportunities. A prediction may add one
+        // plan already generated and deduplicated for this exact statement.
+        if (preferred != null) {
+            ranked.stream().filter(p -> p.order.equals(preferred)).findFirst().ifPresent(result::add);
         }
         return List.copyOf(result);
     }
