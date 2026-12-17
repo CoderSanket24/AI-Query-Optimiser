@@ -46,8 +46,8 @@ class DeploymentModeTests(unittest.TestCase):
         torch.manual_seed(101)
         aliases = ["t", "ci", "mk", "k"]
         edges = ["t,ci", "t,mk", "mk,k"]
-        state = torch.randn(4, 14)
-        model = ExplainableJoinOptimizer(14, 32)
+        state = torch.randn(4, 12)
+        model = ExplainableJoinOptimizer(12, 32)
         trainer = PPOTrainer(model)
         expected = run_eval.order_for_agent(
             trainer, state, aliases,
@@ -58,7 +58,7 @@ class DeploymentModeTests(unittest.TestCase):
 
     def test_training_off_does_not_enqueue_or_write_checkpoint(self):
         query_id = 980001
-        store_pending(query_id, torch.zeros(1, 14), 0.0, ["t"], ["title"], [])
+        store_pending(query_id, torch.zeros(1, 12), 0.0, ["t"], ["title"], [])
         payload = FeedbackPayload(
             tables=["t"], chosen_order=["t"], latency_ms=3.0,
             exec_time_ms=2.0, wait_time_ms=0.0, active_connections=0,
@@ -87,7 +87,7 @@ class DeploymentModeTests(unittest.TestCase):
 
     def test_vetoed_feedback_is_excluded_from_training_and_analytics_is_flagged(self):
         query_id = 980002
-        store_pending(query_id, torch.zeros(1, 14), 0.0, ["t"], ["title"], [])
+        store_pending(query_id, torch.zeros(1, 12), 0.0, ["t"], ["title"], [])
         payload = FeedbackPayload(
             tables=["t"], chosen_order=["t"], latency_ms=3.0,
             exec_time_ms=2.0, wait_time_ms=0.0, active_connections=0,

@@ -1,0 +1,189 @@
+{
+  "evaluation_note": "JOB candidate-v1 targeted extension. Execution times are EXPLAIN ANALYZE server times. The same workload was used for training; PostgreSQL timeout comparisons are lower bounds, not exact speedups.",
+  "statement_caps_ms": {
+    "standard": 50000,
+    "extended": 120000
+  },
+  "queries": {
+    "8a": {
+      "baseline_median_ms": 2133.173,
+      "candidate_successful_execution_ms": [
+        37561.03
+      ],
+      "candidate_timeouts_at_50s": 2,
+      "additional_candidate_timeout_at_120s": 1,
+      "candidate_cost_ratio": 1.0172825613447956,
+      "decision": "known regression; a measured-profile gate should fall back to PostgreSQL for this exact query/action"
+    },
+    "8b": {
+      "repeats": 3,
+      "baseline_median_ms_or_lower_bound": 35301.106,
+      "candidate_median_ms": 3994.774,
+      "speedup_values_or_lower_bounds": [
+        8.836821807691749,
+        8.669761177367668,
+        9.917583520215931
+      ],
+      "median_speedup_or_lower_bound": 8.836821807691749,
+      "baseline_timeouts": 0,
+      "candidate_timeouts": 0,
+      "cost_ratio": 0.9840326324393959
+    },
+    "9a": {
+      "repeats": 3,
+      "baseline_median_ms_or_lower_bound": 87682.426,
+      "candidate_median_ms": 39906.916,
+      "speedup_values_or_lower_bounds": [
+        1.653740312693875,
+        2.3045042615012234,
+        2.2297462424808776
+      ],
+      "median_speedup_or_lower_bound": 2.2297462424808776,
+      "baseline_timeouts": 0,
+      "candidate_timeouts": 0,
+      "cost_ratio": 1.0734098410973103
+    },
+    "19a": {
+      "repeats": 3,
+      "baseline_median_ms_or_lower_bound": 120000.0,
+      "candidate_median_ms": 21179.918,
+      "speedup_values_or_lower_bounds": [
+        5.614349753965158,
+        5.997713971319832,
+        5.6657443149685465
+      ],
+      "median_speedup_or_lower_bound": 5.6657443149685465,
+      "baseline_timeouts": 3,
+      "candidate_timeouts": 0,
+      "cost_ratio": 1.194460198291823
+    },
+    "19b": {
+      "repeats": 3,
+      "baseline_median_ms_or_lower_bound": 120000.0,
+      "candidate_median_ms": 5106.109,
+      "speedup_values_or_lower_bounds": [
+        23.50126094057138,
+        23.691676521746,
+        22.61882232839665
+      ],
+      "median_speedup_or_lower_bound": 23.50126094057138,
+      "baseline_timeouts": 3,
+      "candidate_timeouts": 0,
+      "cost_ratio": 1.0871662725050124
+    },
+    "25a_greedy": {
+      "repeats": 3,
+      "baseline_median_ms_or_lower_bound": 120000.0,
+      "candidate_median_ms": 7112.588,
+      "speedup_values_or_lower_bounds": [
+        12.31566275199642,
+        16.871496001174258,
+        17.64556932988304
+      ],
+      "median_speedup_or_lower_bound": 16.871496001174258,
+      "baseline_timeouts": 3,
+      "candidate_timeouts": 0,
+      "cost_ratio": 1.2407435687166597,
+      "current_guard_accepts": false
+    },
+    "25a_sample_order": {
+      "execution_ms": 29640.984,
+      "timeout": false,
+      "cost_ratio": 1.1402657962805387,
+      "baseline_timeouts_at_120s": 3,
+      "decision": "faster than the default lower bound, slower than the greedy order"
+    }
+  },
+  "alternate_order_trials": [
+    {
+      "query_id": "19a",
+      "order": [
+        "it",
+        "mi",
+        "mc",
+        "cn",
+        "t",
+        "ci",
+        "rt",
+        "n",
+        "an",
+        "chn"
+      ],
+      "cost_ratio": 1.000207309214956,
+      "timeout_cap_ms": 120000,
+      "arm": "filtered_small",
+      "execution_ms": 79406.247,
+      "wall_ms": 79423.77409999608,
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "query_id": "19b",
+      "order": [
+        "it",
+        "mi",
+        "t",
+        "mc",
+        "cn",
+        "ci",
+        "rt",
+        "n",
+        "an",
+        "chn"
+      ],
+      "cost_ratio": 0.9939654233150981,
+      "timeout_cap_ms": 120000,
+      "arm": "filtered_small",
+      "execution_ms": null,
+      "wall_ms": 120003.16750000638,
+      "timeout": true,
+      "error": "ERROR:  canceling statement due to statement timeout"
+    },
+    {
+      "query_id": "25a",
+      "order": [
+        "mi",
+        "ci",
+        "mk",
+        "k",
+        "mi_idx",
+        "n",
+        "it2",
+        "it1",
+        "t"
+      ],
+      "cost_ratio": 1.1402657962805387,
+      "timeout_cap_ms": 120000,
+      "arm": "policy_sample",
+      "execution_ms": 29640.984,
+      "wall_ms": 29652.35770000436,
+      "timeout": false,
+      "error": ""
+    }
+  ],
+  "feedback_refinement": {
+    "orders_changed": 16,
+    "changed_order_ids": [
+      "4b",
+      "7a",
+      "7b",
+      "12b",
+      "13b",
+      "13c",
+      "15a",
+      "15b",
+      "16a",
+      "21c",
+      "25b",
+      "27c",
+      "29a",
+      "29b",
+      "30b",
+      "31b"
+    ],
+    "measured_changed_variants": 7,
+    "guard_fallbacks": 7,
+    "candidate_attempts": 0,
+    "conclusion": "The current guard vetoed every changed order in the seven measurable variants; no speedup was observed."
+  }
+}

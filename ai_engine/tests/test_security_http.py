@@ -45,7 +45,7 @@ class SecurityHttpTests(unittest.TestCase):
             with patch.dict(os.environ, {"JOINSENSE_FEEDBACK_PUBLIC_KEY": str(public), "JOINSENSE_TRAINING": "off"}), \
                     patch.dict(feedback.optimizer_release, {"verified": True}), \
                     patch.dict(feedback.forest_release, {"verified": True}), \
-                    patch.object(queryOptimizer, "build_state_tensor", return_value=torch.zeros(2, 14)), \
+                    patch.object(queryOptimizer, "build_state_tensor", return_value=torch.zeros(2, 12)), \
                     patch.object(feedback.detector, "predict", return_value=(False, 1)):
                 decision = self.post("/optimize", data={"tables": ["t", "ci"],
                     "join_conditions": ["t,ci"], "original_sql": "SELECT 1"})

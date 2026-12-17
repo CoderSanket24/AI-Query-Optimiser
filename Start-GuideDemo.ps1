@@ -113,7 +113,7 @@ try {
     try {
         Invoke-Python -m security.create_keys "$dir\feedback"
         Invoke-Python -m security.create_keys "$dir\release-key"
-        Invoke-Python -m security.sign_release optimizer checkpoints/ppo_checkpoint_retrained_B2_median.pt "$dir\release" --version 1 --key "$dir\release-key\private.pem"
+        Invoke-Python -m security.sign_release optimizer checkpoints/ppo_checkpoint_B2_12f_bootstrap.pt "$dir\release" --version 1 --key "$dir\release-key\private.pem"
         Invoke-Python -m security.sign_release forest checkpoints/isolation_forest.pkl "$dir\release" --version 1 --key "$dir\release-key\private.pem"
     } finally { Pop-Location }
     Invoke-Python $verify keys --directory "$dir\audit-keys"

@@ -20,7 +20,7 @@ exposed to the frontend; Spring Boot proxies the analytics endpoints to it.
 
 | Pillar | Component | What it does |
 |---|---|---|
-| **Join-order optimization** | `ai_engine/agent/ppo_agent.py`, `ai_engine/vectorizer/schema_vectorizer.py` | A 3-layer attention network samples a join permutation, which is emitted as a `pg_hint_plan` `Leading(...)` hint. Trained with clipped-PPO2 batches from verified execution feedback. |
+| **Join-order optimization** | `ai_engine/agent/ppo_agent.py`, `ai_engine/vectorizer/schema_vectorizer.py` | A 3-layer attention network samples a join permutation from a 12-feature per-table state, which is emitted as a `pg_hint_plan` `Leading(...)` hint. |
 | **DoS detection** | `ai_engine/anomaly/isolation_forest.py`, `middleware/.../security/AstFirewall.java` | An sklearn Isolation Forest learns the normal `(wait_time_ms, active_connections)` relationship and flags the "high wait + low connections" victim pattern. An AST firewall blocks non-SELECT SQL and obvious tautologies. |
 | **Carbon tracking** | `middleware/.../service/CarbonEstimator.java` | Converts exec time + disk-block reads into energy (kWh) and CO₂ (grams) per query, with session totals. |
 
@@ -42,11 +42,11 @@ ai query optimizer/
 │   ├── main.py                 # app entrypoint; mounts all routers
 │   ├── routers/                # queryOptimizer, feedback, analytics_router, anomaly_router
 │   ├── agent/                  # PPO model + trainer, experience buffer, singleton
-│   ├── vectorizer/             # table stats → 11-dim feature tensor
+│   ├── vectorizer/             # catalog + predicate stats → 12-dim feature tensor
 │   ├── anomaly/                # Isolation Forest wrapper + singleton
 │   ├── analytics/              # in-memory query history store
 │   ├── models/                 # Pydantic request/response models
-│   ├── run_queries.py          # fires ~60 benchmark queries
+│   ├── run_queries.py          # prepared project demo workload
 │   └── requirements.txt
 ├── frontend/                   # React 18 + Vite + Recharts
 │   ├── src/App.jsx             # 4 tabs: Query Runner, Dashboard, History, Security
@@ -174,7 +174,7 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
    pairs and join edges.
 4. **Spring Boot** → `POST /optimize` to FastAPI with tables, real names, join
    edges, per-alias filter estimates, and an `aliases_safe` security flag.
-5. **FastAPI** combines catalog statistics and filter estimates in a 14-feature
+5. **FastAPI** combines catalog statistics and filter estimates in a 12-feature
    vector per relation and proposes a join order using the configured policy.
 6. **Spring Boot** validates the alias permutation and builds the hint locally.
    A planner-cost veto restores the admitted SQL. The executor sets a statement timeout and
@@ -228,6 +228,32 @@ python run_queries.py
 
 It sends ~60 IMDb multi-table join queries through the full pipeline, then points
 you at `GET http://localhost:8000/feedback/stats` to inspect learning progress.
+
+## JOB retraining and execution-time evaluation
+
+`ai_engine/benchmarks/job/queries/` contains the 113 canonical Join Order
+Benchmark variants across 33 query structures. The JOB pipeline builds the
+current 12-feature state, extracts comma-style join predicates, applies the
+same 1.24 planner-cost guard as the middleware, and measures PostgreSQL
+`EXPLAIN ANALYZE` execution time. It does not time result fetching.
+
+From PowerShell, after Docker and the `ai_optimizer` database are running:
+
+```powershell
+$python = "$env:USERPROFILE\anaconda3\envs\venv\python.exe"
+Set-Location ai_engine
+& $python -m benchmarks.job.job_pipeline validate
+& $python -m benchmarks.job.job_pipeline collect --output benchmarks/job/results/job_initial.csv --resume
+& $python -m benchmarks.job.job_pipeline train --measurements benchmarks/job/results/job_initial.csv
+& $python -m benchmarks.job.job_pipeline evaluate `
+  --checkpoint checkpoints/ppo_checkpoint_JOB_12f_candidate.pt `
+  --output benchmarks/job/results/job_candidate_eval.csv --repeats 3
+```
+
+The final evaluation summary labels its result as an in-sample diagnostic
+because the same 113 variants supply the training experiences. Keep the
+candidate separate from the serving checkpoint until paired measurements show
+a repeatable execution-time improvement.
 
 ---
 

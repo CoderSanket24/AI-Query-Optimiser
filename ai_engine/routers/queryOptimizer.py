@@ -14,9 +14,9 @@ Bug fixes applied
 4. Stochastic policy : join order is SAMPLED from a Categorical distribution over
                        attention weights, not taken as the argmax.  The log-prob of
                        the full permutation sequence is computed and stored.
-5. Disconnected graph: join_conditions (parsed ON-clause edges from Java) are
-                       threaded through sample_action() so the sampler only places
-                       tables connected to the current prefix — no cross-products.
+5. Join graph: join_conditions (ON and WHERE equality edges from Java) are
+                threaded through sample_action() so the sampler extends a
+                connected prefix when the SQL exposes join predicates.
 6. Alias injection   : aliases_safe=False (set by Java whitelist check) forces the
                        hint to be omitted entirely; original SQL runs unhinted.
 

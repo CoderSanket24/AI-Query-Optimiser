@@ -15,14 +15,14 @@ import java.util.*;
  * QueryFeatureExtractor
  * ---------------------
  * Walks the JSQLParser AST to extract per-table alias/name pairs AND
- * join-edge pairs from every FROM item and JOIN item in the query.
+ * join-edge pairs from JOIN ON clauses and WHERE equality predicates.
  *
  * TableRef  – (alias, realName) for one table reference.
  *   alias     = identifier pg_hint_plan sees (falls back to realName if no AS)
  *   realName  = physical table name used for schema stat lookups
  *
  * JoinEdge  – (leftAlias, rightAlias) for one explicit equi-join predicate.
- *   Extracted from ON conditions of JOIN clauses.
+ *   Extracted from ON conditions and comma-join equalities in WHERE clauses.
  *   Used by the Python policy to build a join graph and avoid disconnected
  *   Leading hints that would force cross-product prefixes.
  *
@@ -138,11 +138,23 @@ public class QueryFeatureExtractor {
                 FromItem right = join.getRightItem();
                 collectFromItem(right, refs, aliasMap);
 
-                // Extract join edge from ON expression
-                if (join.getOnExpression() != null) {
-                    collectEdgesFromExpression(join.getOnExpression(), aliasMap, edges);
+                // A comma-separated FROM item is represented as a simple Join
+                // without ON expressions. getOnExpression() throws for that
+                // case in JSQLParser 4.6, so iterate the safe collection API.
+                Collection<Expression> onExpressions = join.getOnExpressions();
+                if (onExpressions != null) {
+                    for (Expression onExpression : onExpressions) {
+                        collectEdgesFromExpression(onExpression, aliasMap, edges);
+                    }
                 }
             }
+        }
+
+        // JOB and many legacy workloads express joins as comma-separated FROM
+        // items with equality predicates in WHERE. All table aliases are now
+        // known, so these edges can be resolved safely.
+        if (ps.getWhere() != null) {
+            collectEdgesFromExpression(ps.getWhere(), aliasMap, edges);
         }
     }
 
@@ -174,7 +186,7 @@ public class QueryFeatureExtractor {
     }
 
     /**
-     * Walk an ON expression tree and emit a JoinEdge for every equi-join
+     * Walk a predicate tree and emit a JoinEdge for every equi-join
      * predicate of the form  tableA.col = tableB.col.
      */
     private void collectEdgesFromExpression(Expression expr,

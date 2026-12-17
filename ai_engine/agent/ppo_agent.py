@@ -9,7 +9,7 @@ from torch.distributions import Categorical
 
 _BASE_DIR       = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECKPOINT_DIR  = os.path.join(_BASE_DIR, "checkpoints")
-_CHECKPOINT_NAME = os.environ.get("JOINSENSE_CHECKPOINT", "ppo_checkpoint.pt")
+_CHECKPOINT_NAME = os.environ.get("JOINSENSE_CHECKPOINT", "ppo_checkpoint_B2_12f_bootstrap.pt")
 if os.path.basename(_CHECKPOINT_NAME) != _CHECKPOINT_NAME:
     raise ValueError("JOINSENSE_CHECKPOINT must be a checkpoint file name")
 CHECKPOINT_PATH = os.path.join(CHECKPOINT_DIR, _CHECKPOINT_NAME)

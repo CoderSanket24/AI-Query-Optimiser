@@ -1,10 +1,10 @@
 """
 schema_vectorizer.py
 --------------------
-Converts a list of SQL table names into a real [N_tables x 14] PyTorch tensor
+Converts a list of SQL table names into a real [N_tables x 12] PyTorch tensor
 by querying live schema statistics from PostgreSQL.
 
-Feature vector per table (14 dimensions):
+Feature vector per table (12 dimensions):
   [0]  log_row_count        - Estimated row count (log-normalised)
   [1]  log_page_count       - Number of 8KB disk pages (log-normalised)
   [2]  log_col_count        - Number of columns (log-normalised)
@@ -14,37 +14,24 @@ Feature vector per table (14 dimensions):
   [6]  log_table_size_bytes - Physical table size (log-normalised)
   [7]  avg_row_width_norm   - Avg bytes per row (log-normalised)
   [8]  row_density          - Rows per page, normalised to [0,1]
-  [9]  is_in_query          - Always 1.0 (table is referenced in this query)
-  [10] row_growth_rate      - Normalised row growth rate since last fetch
-                              0.0 = stable / shrinking
-                              0.5 = moderate growth
-                              1.0 = very fast growth (≥ MAX_GROWTH_RATE rows/sec)
-
-                              Dynamic signal: PPO sees not just table size but
-                              HOW FAST the table is growing right now.
-                              Enables true dynamic production DB adaptation.
-  [11] log_filtered_rows    - Log-normalised EXPLAIN estimate for the table's
+  [9]  log_filtered_rows    - Log-normalised EXPLAIN estimate for the table's
                               local WHERE predicates; total rows if absent
-  [12] filter_selectivity   - Filtered rows / estimated total rows, capped at 1
-  [13] has_filter           - 1 when a valid filtered-row estimate is supplied
+  [10] filter_selectivity   - Filtered rows / estimated total rows, capped at 1
+  [11] has_filter           - 1 when a valid filtered-row estimate is supplied
 
 Caching:
-  Stats are cached per table with TTL = 60 seconds (reduced from 300s
-  to capture growth events faster in production-like workloads).
-  Growth rate is computed from the PREVIOUS cache entry vs the new fetch.
+  Stats are cached per table with TTL = 60 seconds.
+  Cache contents are database statistics only; no row-growth signal is inferred.
 
 Batching:
   All cache-missing tables of ONE request are fetched with a SINGLE
   connection and ONE query per statistic (each = ANY(%s) / unnest), instead
-  of 6 queries per table on its own connection.  This lowers cold-cache
-  latency without changing feature definitions, normalisation constants,
-  TTL, or growth-rate semantics.
+  of 6 queries per table on its own connection. This lowers cold-cache latency.
 
 Thread safety:
   build_state_tensor() is also called from the feedback worker thread
-  (train_step REINFORCE path).  The _CACHE read-modify-write (growth
-  computation + store) is guarded by _cache_lock; the DB fetch runs
-  OUTSIDE that lock.
+  (train_step REINFORCE path). Cache reads and writes use _cache_lock; the DB
+  fetch runs OUTSIDE that lock.
 """
 
 import math
@@ -78,10 +65,6 @@ _MAX_SIZE_BYTES  = 2.5e9       # ~2.5 GB
 _MAX_ROW_WIDTH   = 2000        # bytes per row
 _MAX_ROW_DENS    = 500         # rows per page
 
-# Growth rate: rows-per-second that maps to normalised value 1.0
-# ~100K rows/sec is extremely fast growth for a production OLTP table
-_MAX_GROWTH_RATE = 1e5         # rows per second
-
 FEATURE_NAMES = [
     "log_row_count",
     "log_page_count",
@@ -92,8 +75,6 @@ FEATURE_NAMES = [
     "log_table_size_bytes",
     "avg_row_width_norm",
     "row_density",
-    "is_in_query",
-    "row_growth_rate",
     "log_filtered_rows",
     "filter_selectivity",
     "has_filter",
@@ -117,19 +98,6 @@ def _log_norm(value, max_val):
     if value <= 0 or max_val <= 0:
         return 0.0
     return min(math.log1p(value) / math.log1p(max_val), 1.0)
-
-
-def _compute_growth(prev_row_count, prev_time, new_row_count, now):
-    """
-    Identical to the legacy growth computation: compare the new row_count
-    against the PREVIOUS cached row_count over the elapsed time, capped to 1.0.
-    """
-    if prev_row_count is not None and prev_time is not None:
-        elapsed_seconds  = max(now - prev_time, 1.0)   # avoid div-by-zero
-        row_delta        = new_row_count - prev_row_count
-        rows_per_second  = max(row_delta, 0.0) / elapsed_seconds  # only positive growth
-        return min(rows_per_second / _MAX_GROWTH_RATE, 1.0)
-    return 0.0
 
 
 def _fetch_stats_batch(table_names):
@@ -261,7 +229,7 @@ def _fetch_stats_batch(table_names):
 
 
 def _build_feature_vector(stats):
-    """Return an 11-dimensional feature vector from a stats dict."""
+    """Return the 9 catalog features; predicate features are appended later."""
     avg_row_width = stats["size_bytes"] / max(stats["row_count"], 1)
     row_density   = stats["row_count"]  / max(stats["page_count"], 1)
 
@@ -275,8 +243,6 @@ def _build_feature_vector(stats):
         _log_norm(stats["size_bytes"],  _MAX_SIZE_BYTES),   # [6]  table size bytes
         _log_norm(avg_row_width,        _MAX_ROW_WIDTH),    # [7]  avg row width
         min(row_density / _MAX_ROW_DENS, 1.0),             # [8]  row density
-        1.0,                                               # [9]  is in query
-        stats["growth_rate_norm"],                         # [10] row growth rate
     ]
 
 
@@ -285,15 +251,12 @@ def _get_stats_batched(table_names):
     Return {table_name: stats_dict} using the cache, batch-fetching misses.
 
     Fresh cache hits are returned as-is; stale/missing tables are fetched in
-    ONE batch, then growth is computed per table vs its previous cached
-    row_count and the entry is re-cached.  The _CACHE read-modify-write is
-    guarded by _cache_lock; the DB fetch runs OUTSIDE that lock.
+    ONE batch and cached. The _CACHE read-modify-write is guarded by
+    _cache_lock; DB fetches run OUTSIDE that lock.
     """
     now = time.time()
     result = {}
     missing = []
-    prev_by_table = {}
-
     with _cache_lock:
         for t in table_names:
             if t in _CACHE:
@@ -301,27 +264,18 @@ def _get_stats_batched(table_names):
                 if now - cached_time < _CACHE_TTL_SECONDS:
                     result[t] = cached_stats
                     continue
-                prev_by_table[t] = (cached_stats["row_count"], cached_time)
-            else:
-                prev_by_table[t] = (None, None)
             missing.append(t)
 
     if missing:
         fetched = _fetch_stats_batch(missing)   # DB I/O OUTSIDE the lock
 
-        to_print = []
         with _cache_lock:
             for t in missing:
                 stats = fetched[t]
-                growth = _compute_growth(
-                    prev_by_table[t][0], prev_by_table[t][1],
-                    stats["row_count"], now)
-                stats["growth_rate_norm"] = growth
                 _CACHE[t] = (now, stats)
                 result[t] = stats
-                to_print.append((t, stats, growth))
-
-        for t, stats, growth in to_print:
+        for t in missing:
+            stats = fetched[t]
             print(
                 f"[Vectorizer] Fetched stats for '{t}': "
                 f"rows={int(stats['row_count']):,}  "
@@ -329,8 +283,7 @@ def _get_stats_batched(table_names):
                 f"cols={int(stats['col_count'])}  "
                 f"indexes={int(stats['index_count'])}  "
                 f"pk={int(stats['has_pk'])}  fk={int(stats['has_fk'])}  "
-                f"size={stats['size_bytes'] / 1e6:.1f}MB  "
-                f"growth_rate={growth:.4f}"
+                f"size={stats['size_bytes'] / 1e6:.1f}MB"
             )
 
     return result
@@ -339,7 +292,7 @@ def _get_stats_batched(table_names):
 def build_state_tensor(tables, filtered_rows=None):
     """
     Public API called by queryOptimizer.py (and by the feedback worker's
-    REINFORCE path).  Returns a float32 tensor of shape [len(tables), 14].
+    REINFORCE path). Returns a float32 tensor of shape [len(tables), 12].
     filtered_rows is aligned with tables and is deliberately not cached.
     """
     names   = list(tables)

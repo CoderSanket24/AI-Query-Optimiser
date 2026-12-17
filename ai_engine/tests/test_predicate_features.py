@@ -23,7 +23,6 @@ class PredicateAwareStateTests(unittest.TestCase):
             "has_pk": 1.0,
             "has_fk": 0.0,
             "size_bytes": 160000.0,
-            "growth_rate_norm": 0.0,
         }
 
     def test_no_filter_appends_log_rows_selectivity_and_absent_flag(self):
@@ -32,14 +31,14 @@ class PredicateAwareStateTests(unittest.TestCase):
             state = vectorizer.build_state_tensor(["title"])
 
         old_tensor = torch.tensor(old_vector, dtype=torch.float32)
-        self.assertEqual(state.shape, (1, 14))
-        self.assertEqual(state[0, :11].numpy().tobytes(), old_tensor.numpy().tobytes())
+        self.assertEqual(state.shape, (1, 12))
+        self.assertEqual(state[0, :9].numpy().tobytes(), old_tensor.numpy().tobytes())
         expected_filter_features = torch.tensor(
             [vectorizer._log_norm(self.stats["row_count"], vectorizer._MAX_ROWS), 1.0, 0.0],
             dtype=torch.float32,
         )
-        self.assertEqual(state[0, 11:].numpy().tobytes(), expected_filter_features.numpy().tobytes())
-        self.assertEqual(len(vectorizer.FEATURE_NAMES), 14)
+        self.assertEqual(state[0, 9:].numpy().tobytes(), expected_filter_features.numpy().tobytes())
+        self.assertEqual(len(vectorizer.FEATURE_NAMES), 12)
 
     def test_migrated_model_attention_ignores_three_zero_padded_inputs(self):
         torch.manual_seed(17)
@@ -57,9 +56,9 @@ class PredicateAwareStateTests(unittest.TestCase):
         torch.testing.assert_close(migrated_weights, old_weights, rtol=0.0, atol=1e-7)
 
     def test_load_checkpoint_width_mismatch_does_not_load_optimizer(self):
-        trainer = PPOTrainer(ExplainableJoinOptimizer(input_dim=14, hidden_dim=32))
+        trainer = PPOTrainer(ExplainableJoinOptimizer(input_dim=12, hidden_dim=32))
         checkpoint = {
-            "model_state_dict": ExplainableJoinOptimizer(input_dim=11, hidden_dim=32).state_dict(),
+            "model_state_dict": ExplainableJoinOptimizer(input_dim=14, hidden_dim=32).state_dict(),
             "optimizer_state_dict": {"state": {}, "param_groups": []},
         }
         with patch("agent.ppo_agent.os.path.exists", return_value=True), \
@@ -72,13 +71,13 @@ class PredicateAwareStateTests(unittest.TestCase):
         with patch.object(vectorizer, "_get_stats_batched", return_value={"orders": self.stats}):
             state = vectorizer.build_state_tensor(["orders", "orders"], [500.0, 10.0])
 
-        self.assertEqual(state.shape, (2, 14))
-        self.assertAlmostEqual(state[0, 11].item(), vectorizer._log_norm(500.0, vectorizer._MAX_ROWS))
-        self.assertAlmostEqual(state[1, 11].item(), vectorizer._log_norm(10.0, vectorizer._MAX_ROWS))
-        self.assertAlmostEqual(state[0, 12].item(), 0.5)
-        self.assertAlmostEqual(state[1, 12].item(), 0.01)
-        self.assertEqual(state[:, 13].tolist(), [1.0, 1.0])
-        self.assertNotEqual(state[0, 11].item(), state[1, 11].item())
+        self.assertEqual(state.shape, (2, 12))
+        self.assertAlmostEqual(state[0, 9].item(), vectorizer._log_norm(500.0, vectorizer._MAX_ROWS))
+        self.assertAlmostEqual(state[1, 9].item(), vectorizer._log_norm(10.0, vectorizer._MAX_ROWS))
+        self.assertAlmostEqual(state[0, 10].item(), 0.5)
+        self.assertAlmostEqual(state[1, 10].item(), 0.01)
+        self.assertEqual(state[:, 11].tolist(), [1.0, 1.0])
+        self.assertNotEqual(state[0, 9].item(), state[1, 9].item())
 
     def test_query_state_drops_invalid_or_unrelated_filtered_rows(self):
         query = QueryState(

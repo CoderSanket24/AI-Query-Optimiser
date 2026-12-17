@@ -1,0 +1,70 @@
+{
+  "comparison_baseline": "All three PostgreSQL default variants timed out in 3/3 prior runs at 120 seconds",
+  "results": [
+    {
+      "query_id": "19a",
+      "order": [
+        "it",
+        "mi",
+        "mc",
+        "cn",
+        "t",
+        "ci",
+        "rt",
+        "n",
+        "an",
+        "chn"
+      ],
+      "cost_ratio": 1.000207309214956,
+      "timeout_cap_ms": 120000,
+      "arm": "filtered_small",
+      "execution_ms": 79406.247,
+      "wall_ms": 79423.77409999608,
+      "timeout": false,
+      "error": ""
+    },
+    {
+      "query_id": "19b",
+      "order": [
+        "it",
+        "mi",
+        "t",
+        "mc",
+        "cn",
+        "ci",
+        "rt",
+        "n",
+        "an",
+        "chn"
+      ],
+      "cost_ratio": 0.9939654233150981,
+      "timeout_cap_ms": 120000,
+      "arm": "filtered_small",
+      "execution_ms": null,
+      "wall_ms": 120003.16750000638,
+      "timeout": true,
+      "error": "ERROR:  canceling statement due to statement timeout"
+    },
+    {
+      "query_id": "25a",
+      "order": [
+        "mi",
+        "ci",
+        "mk",
+        "k",
+        "mi_idx",
+        "n",
+        "it2",
+        "it1",
+        "t"
+      ],
+      "cost_ratio": 1.1402657962805387,
+      "timeout_cap_ms": 120000,
+      "arm": "policy_sample",
+      "execution_ms": 29640.984,
+      "wall_ms": 29652.35770000436,
+      "timeout": false,
+      "error": ""
+    }
+  ]
+}
