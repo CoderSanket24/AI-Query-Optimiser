@@ -1,0 +1,113 @@
+{
+  "input_checkpoint": "checkpoints/ppo_checkpoint_JOB_12f_candidate.pt",
+  "output_checkpoint": "checkpoints/ppo_checkpoint_JOB_12f_feedback_candidate.pt",
+  "in_sample_feedback": true,
+  "experiences": [
+    {
+      "query_id": "8a",
+      "order": [
+        "ci",
+        "mc",
+        "n1",
+        "cn",
+        "an1",
+        "t",
+        "rt"
+      ],
+      "baseline_median_or_lower_bound_ms": 2133.173,
+      "candidate_median_or_timeout_bound_ms": 120000.0,
+      "reward": -3.0,
+      "measurement_source": "candidate timeout penalty"
+    },
+    {
+      "query_id": "8b",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "t",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "baseline_median_or_lower_bound_ms": 35301.106,
+      "candidate_median_or_timeout_bound_ms": 3994.774,
+      "reward": 2.1789272879885275,
+      "measurement_source": "benchmarks/job/results/job_candidate_eval_83x3.csv"
+    },
+    {
+      "query_id": "9a",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "chn",
+        "t",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "baseline_median_or_lower_bound_ms": 87682.426,
+      "candidate_median_or_timeout_bound_ms": 39906.916,
+      "reward": 0.7871718494038873,
+      "measurement_source": "benchmarks/job/results/job_timeout_extended_120s_3runs.csv"
+    },
+    {
+      "query_id": "19a",
+      "order": [
+        "ci",
+        "mi",
+        "mc",
+        "n",
+        "t",
+        "chn",
+        "it",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "baseline_median_or_lower_bound_ms": 120000.0,
+      "candidate_median_or_timeout_bound_ms": 21179.918,
+      "reward": 1.7344382741932394,
+      "measurement_source": "benchmarks/job/results/job_timeout_extended_120s_3runs.csv"
+    },
+    {
+      "query_id": "19b",
+      "order": [
+        "ci",
+        "mi",
+        "mc",
+        "n",
+        "t",
+        "chn",
+        "it",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "baseline_median_or_lower_bound_ms": 120000.0,
+      "candidate_median_or_timeout_bound_ms": 5106.109,
+      "reward": 3.0,
+      "measurement_source": "benchmarks/job/results/job_timeout_extended_120s_3runs.csv"
+    },
+    {
+      "query_id": "25a",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "baseline_median_or_lower_bound_ms": 120000.0,
+      "candidate_median_or_timeout_bound_ms": 7112.588,
+      "reward": 2.8256255708226568,
+      "measurement_source": "benchmarks/job/results/job_timeout_near_guard_120s_3runs.csv"
+    }
+  ],
+  "note": "Timeout-derived rewards use a conservative cap bound; this candidate requires independent evaluation before promotion."
+}

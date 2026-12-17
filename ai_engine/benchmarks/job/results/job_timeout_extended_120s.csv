@@ -1,0 +1,7 @@
+query_id,structure_id,table_count,timeout_cap_ms,estimated_cost_ratio,guard_accepts,candidate_order,measurement_order,arm,execution_ms,wall_ms,timeout,error
+9a,9,8,120000,1.0734098410973103,True,ci mc n chn t cn an rt,policy_greedy -> postgres_default,policy_greedy,53020.674,53037.3,False,
+9a,9,8,120000,1.0734098410973103,True,ci mc n chn t cn an rt,policy_greedy -> postgres_default,postgres_default,87682.426,87699.1,False,
+19a,19,10,120000,1.194460198291823,True,ci mi mc n t chn it cn an rt,postgres_default -> policy_greedy,postgres_default,,120040.8,True,ERROR: canceling statement due to statement timeout
+19a,19,10,120000,1.194460198291823,True,ci mi mc n t chn it cn an rt,postgres_default -> policy_greedy,policy_greedy,21373.802,21395.3,False,
+19b,19,10,120000,1.0871662725050124,True,ci mi mc n t chn it cn an rt,postgres_default -> policy_greedy,postgres_default,,120002.5,True,ERROR: canceling statement due to statement timeout
+19b,19,10,120000,1.0871662725050124,True,ci mi mc n t chn it cn an rt,postgres_default -> policy_greedy,policy_greedy,5106.109,5119.6,False,
