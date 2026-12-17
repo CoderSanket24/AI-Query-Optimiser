@@ -25,7 +25,11 @@ import static com.aioptimizer.middleware.service.PlanProfile.*;
 public final class PlanProfiler {
     private static final int CAP = QueryTelemetryService.STATEMENT_TIMEOUT_MS;
     private static final int SCREEN_MS = 3_000;
-    record Proposal(String query, List<String> chosen_order) {}
+    record Proposal(String query, List<String> chosen_order, List<String> preferred_order) {
+        Proposal(String query, List<String> chosen_order) {
+            this(query, chosen_order, null);
+        }
+    }
 
     public static void main(String[] args) throws Exception {
         List<String> options = Arrays.stream(args).skip(2).toList();
@@ -77,7 +81,7 @@ public final class PlanProfiler {
             return;
         }
         if (options.contains("--search")) {
-            search(db, screen, dir, sql, aliases, proposal.chosen_order, seed);
+            search(db, screen, dir, sql, aliases, proposal.chosen_order, proposal.preferred_order, seed);
         } else if (!options.contains("--check")) {
             calibrate(db, dir, sql, hint, seed);
             Files.deleteIfExists(dir.resolve(seed + ".choice"));
@@ -96,7 +100,7 @@ public final class PlanProfiler {
     }
 
     private static void search(Probe db, Probe screen, Path dir, String sql, List<String> aliases,
-                               List<String> policy, String seed) throws Exception {
+                               List<String> policy, List<String> preferred, String seed) throws Exception {
         // Revoke the previous selection before a new search. Interrupted searches
         // must not authorize an old order after a failed screen or confirmation.
         writeAtomically(dir, seed + ".choice", CandidateOrders.FALLBACK);
@@ -106,7 +110,7 @@ public final class PlanProfiler {
         Timing baseline = measure(screen, sql);
         System.out.println("Screen PostgreSQL " + baseline);
         var finalists = new LinkedHashMap<String, Double>();
-        for (var item : CandidateOrders.shortlist(ranked, policy)) {
+        for (var item : CandidateOrders.shortlist(ranked, policy, preferred)) {
             String hint = JoinHintPolicy.measured(sql, aliases, item.order());
             Timing timing = measure(screen, hint);
             System.out.printf("Screen %s %s%n", item.order(), timing);

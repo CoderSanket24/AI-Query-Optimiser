@@ -1,0 +1,114 @@
+job,fold,cap_ms,model_cost_rank,postgres_1_ms,postgres_2_ms,cost_1_ms,cost_2_ms,model_1_ms,model_2_ms,shortlisted,order
+1a,3,2000,1,313.264,293.982,293.718,312.085,293.718,312.085,False,mi_idx it mc ct t
+1b,3,2000,4,266.42,295.117,449.913,471.558,736.166,738.858,False,mc ct t mi_idx it
+1c,3,2000,1,277.699,293.296,256.138,260.435,256.138,260.435,False,mi_idx it mc ct t
+1d,3,2000,7,302.659,257.409,565.38,495.131,855.434,840.233,False,mc ct t mi_idx it
+2a,1,2000,1,713.362,639.857,903.009,811.186,903.009,811.186,False,mk k mc cn t
+2b,1,2000,1,598.257,620.406,852.191,878.404,852.191,878.404,False,mk k mc cn t
+2c,1,2000,1,582.188,594.937,836.097,787.477,836.097,787.477,False,mk k mc cn t
+2d,1,2000,1,780.883,751.058,912.037,932.627,912.037,932.627,False,mk k t mc cn
+3a,1,2000,1,1464.367,1447.183,1434.588,1370.879,1434.588,1370.879,False,mk k mi t
+3b,1,2000,1,747.978,770.806,711.426,632.62,711.426,632.62,False,mk k mi t
+3c,1,2000,1,1230.153,1385.634,1356.528,1259.413,1356.528,1259.413,False,mk k mi t
+4a,4,2000,1,481.628,473.779,511.597,515.13,511.597,515.13,False,mk k mi_idx it t
+4b,4,2000,1,334.978,334.954,374.143,334.547,374.143,334.547,False,mk k mi_idx it t
+4c,4,2000,1,545.643,471.814,531.682,498.522,531.682,498.522,False,mk k mi_idx it t
+5a,4,2000,7,160.069,149.88,1217.188,1207.031,162.402,145.508,False,ct mc mi it t
+5b,4,2000,9,151.024,144.008,822.178,781.633,149.798,150.822,False,ct mc mi it t
+5c,4,2000,4,893.287,944.512,1011.998,998.763,1496.845,1510.688,False,mi it t mc ct
+6a,1,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,n ci mk k t
+6b,1,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,ci t n mk k
+6c,1,2000,3,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k t ci n
+6d,1,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,ci n t mk k
+6e,1,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,n ci mk k t
+6f,1,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k t ci n
+7a,2,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,pi it n an ci t ml lt
+7b,2,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,pi it n an ci t ml lt
+7c,2,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,pi it n an ci t ml lt
+8a,2,2000,5,1365.91,1171.454,1638.726,1397.268,1480.328,1438.029,False,mc cn t ci rt n1 an1
+8b,2,2000,8,1110.043,1119.848,1370.392,1395.939,1752.937,1804.726,False,cn mc ci n t an rt
+8c,2,2000,2,timeout,timeout,timeout,timeout,timeout,timeout,False,ci rt t a1 n1 mc cn
+8d,2,2000,2,timeout,timeout,timeout,timeout,timeout,timeout,False,ci rt t an1 n1 mc cn
+9a,0,2000,10,timeout,timeout,timeout,timeout,timeout,timeout,False,n an ci rt t chn mc cn
+9b,0,2000,23,1517.922,1518.512,1772.574,1719.35,timeout,timeout,False,n ci mc t chn cn an rt
+9c,0,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,an n ci rt t chn mc cn
+9d,0,2000,19,timeout,timeout,timeout,timeout,timeout,timeout,False,an n ci rt t chn mc cn
+10a,0,2000,16,1639.862,1675.296,1473.885,1520.508,timeout,timeout,False,t mc ct cn ci rt chn
+10b,0,2000,12,1488.916,1441.479,1752.656,1792.891,timeout,timeout,False,t mc ct cn ci rt chn
+10c,0,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn ct t ci chn rt
+11a,2,2000,1,timeout,timeout,592.724,543.275,592.724,543.275,True,mk k t ml lt mc cn ct
+11b,2,2000,3,timeout,timeout,594.16,613.489,582.872,543.409,True,mk k mc cn ct ml lt t
+11c,2,2000,3,timeout,timeout,timeout,timeout,810.317,769.249,True,mk k t ml lt mc cn ct
+11d,2,2000,3,436.942,424.615,822.734,731.969,805.627,767.949,False,mk k mc cn ct ml lt t
+12a,0,2000,23,995.992,979.07,1658.149,1505.802,timeout,timeout,False,ct mc cn t mi_idx it2 mi it1
+12b,0,2000,12,1082.806,1277.876,1643.321,1768.778,timeout,timeout,False,t mi mi_idx mc it1 it2 cn ct
+12c,0,2000,8,1487.92,timeout,timeout,timeout,timeout,timeout,False,t mc ct cn mi_idx it2 mi it1
+13a,3,2000,7,timeout,timeout,timeout,timeout,timeout,timeout,False,t kt mc ct cn miidx it mi it2
+13b,3,2000,24,timeout,timeout,timeout,timeout,timeout,timeout,False,cn mc ct t kt miidx it mi it2
+13c,3,2000,10,timeout,timeout,timeout,timeout,timeout,timeout,False,t kt mi it2 miidx it mc cn ct
+13d,3,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,t kt mc ct cn miidx it mi it2
+14a,3,2000,29,1806.18,1762.922,1406.417,1452.352,timeout,timeout,False,t mk mi k it1 mi_idx it2 kt
+14b,3,2000,14,1773.745,1524.063,timeout,1447.241,timeout,timeout,False,t kt mk k mi it1 mi_idx it2
+14c,3,2000,29,timeout,timeout,1487.591,1529.693,timeout,timeout,False,t mk mi k it1 mi_idx it2 kt
+15a,2,2000,2,1079.285,923.801,1339.821,1331.258,1362.247,1288.566,False,mi it1 t AT mk k mc cn ct
+15b,2,2000,6,1392.22,855.844,1300.058,1280.533,1509.687,1251.175,False,mc cn ct t AT mi it1 mk k
+15c,2,2000,2,1239.799,1096.225,1531.552,1549.612,1864.192,1502.995,False,mi it1 t AT mk k mc cn ct
+15d,2,2000,2,1305.917,1041.756,1646.139,1590.269,1583.905,1543.428,False,mi AT it1 mc cn ct mk k t
+16a,4,2000,3,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t mk k ci n an
+16b,4,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k t mc cn ci n an
+16c,4,2000,3,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t mk k ci n an
+16d,4,2000,3,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t mk k ci n an
+17a,0,2000,13,timeout,timeout,timeout,timeout,timeout,timeout,False,mc t cn ci n mk k
+17b,0,2000,8,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t ci n mk k
+17c,0,2000,8,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t ci n mk k
+17d,0,2000,8,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t ci n mk k
+17e,0,2000,2,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t mc cn k ci n
+17f,0,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k t ci n mc cn
+18a,4,2000,13,timeout,timeout,timeout,timeout,timeout,timeout,False,t ci n mi mi_idx it1 it2
+18b,4,2000,19,timeout,timeout,timeout,timeout,timeout,timeout,False,it2 mi_idx ci mi it1 n t
+18c,4,2000,10,timeout,timeout,timeout,timeout,timeout,timeout,False,it1 mi ci mi_idx it2 n t
+19a,3,2000,21,timeout,timeout,timeout,timeout,timeout,timeout,False,mc ci mi n t chn it cn an rt
+19b,3,2000,26,timeout,timeout,timeout,timeout,timeout,timeout,False,cn mc t mi it ci rt an chn n
+19c,3,2000,28,timeout,timeout,timeout,timeout,timeout,timeout,False,chn ci mi n mc it cn an t rt
+19d,3,2000,17,timeout,timeout,timeout,timeout,timeout,timeout,False,an n ci rt t chn mc cn mi it
+20a,1,2000,5,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t kt cc cct2 cct1 k ci n chn
+20b,1,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t kt cc cct2 cct1 k ci n chn
+20c,1,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t kt cc cct2 cct1 k ci n chn
+21a,1,2000,2,timeout,timeout,timeout,timeout,1687.965,1620.183,False,mk k mi t ml lt mc cn ct
+21b,1,2000,2,1788.366,1600.115,timeout,timeout,1199.951,1192.838,True,mk k mi t ml lt mc cn ct
+21c,1,2000,1,1739.416,1575.207,1698.097,1670.621,1698.097,1670.621,False,mk k mc cn ct mi ml lt t
+22a,4,2000,1,1869.955,1872.54,1674.082,1600.431,1674.082,1600.431,True,mk k mi it1 t kt mi_idx it2 mc cn ct
+22b,4,2000,1,1864.582,1643.945,1794.604,1765.476,1794.604,1765.476,False,mk k mi it1 t kt mi_idx it2 mc cn ct
+22c,4,2000,1,timeout,timeout,1782.881,1724.561,1782.881,1724.561,False,mk k mi it1 t kt mi_idx it2 mc cn ct
+22d,4,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k mi it1 t kt mi_idx it2 mc cn ct
+23a,2,2000,5,1000.765,997.691,1641.612,1585.226,timeout,timeout,False,mk t kt k cc cct1 mc ct cn mi it1
+23b,2,2000,7,1018.258,905.158,1174.063,1229.698,timeout,timeout,False,mk t kt cc cct1 mc ct cn k mi it1
+23c,2,2000,6,964.431,987.243,1842.011,1580.015,timeout,timeout,False,t kt cc cct1 mc ct cn mk k mi it1
+24a,2,2000,2,timeout,timeout,timeout,timeout,timeout,timeout,False,mi it t mk k mc cn ci chn rt n an
+24b,2,2000,2,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t mk k mi it ci rt an chn n
+25a,0,2000,22,timeout,timeout,timeout,timeout,timeout,timeout,False,it2 mi_idx ci mi mk k n it1 t
+25b,0,2000,15,timeout,timeout,timeout,timeout,timeout,timeout,False,t mi_idx it2 mk k mi it1 ci n
+25c,0,2000,5,timeout,timeout,timeout,timeout,timeout,timeout,False,k mk ci mi it1 mi_idx it2 n t
+26a,0,2000,5,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t kt cc cct2 cct1 k mi_idx it2 ci n chn
+26b,0,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,mk t kt cc cct2 cct1 k ci n chn mi_idx it2
+26c,0,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,t kt cc cct2 cct1 mi_idx it2 ci n chn mk k
+27a,3,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k mi t ml lt mc cn ct cc cct2 cct1
+27b,3,2000,18,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn ct mi t mk k ml lt cc cct2 cct1
+27c,3,2000,18,1359.386,1320.827,timeout,timeout,timeout,timeout,False,mk t ml lt cc cct2 cct1 mc ct cn k mi
+28a,3,2000,21,timeout,timeout,timeout,timeout,timeout,timeout,False,cn mc ct t kt mi_idx it2 cc cct2 cct1 mi it1 mk k
+28b,3,2000,29,1431.952,1468.442,timeout,timeout,timeout,timeout,False,cn mc ct t kt cc cct2 cct1 mi_idx it2 mk k mi it1
+28c,3,2000,22,timeout,timeout,timeout,timeout,timeout,timeout,False,it2 mi_idx mk mi mc k cc t it1 cn kt cct1 cct2 ct
+29a,4,2000,10,timeout,timeout,timeout,timeout,timeout,timeout,False,t cc cct2 cct1 mc cn mk k mi it ci rt an pi it3 n chn
+29b,4,2000,11,timeout,timeout,timeout,timeout,timeout,timeout,False,an n pi it3 ci rt cc cct2 cct1 t mc cn chn mk k mi it
+29c,4,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,t cc cct2 cct1 mc cn mk k mi it ci rt an chn pi it3 n
+30a,1,2000,18,timeout,timeout,timeout,timeout,timeout,timeout,False,it1 mi ci mk k mi_idx cc n it2 t cct2 cct1
+30b,1,2000,8,timeout,timeout,timeout,timeout,timeout,timeout,False,k mk cc cct1 cct2 t mi_idx it2 mi it1 ci n
+30c,1,2000,13,timeout,timeout,timeout,timeout,timeout,timeout,False,it1 mi t cc cct2 cct1 mi_idx it2 mk k ci n
+31a,2,2000,4,timeout,timeout,timeout,timeout,timeout,timeout,False,cn mc t mi_idx it2 mk k mi it1 ci n
+31b,2,2000,6,timeout,timeout,timeout,timeout,timeout,timeout,False,mc cn t mi_idx it2 mk k mi it1 ci n
+31c,2,2000,1,timeout,timeout,timeout,timeout,timeout,timeout,False,mk k t ci n mi it1 mi_idx it2 mc cn
+32a,3,2000,14,298.616,273.939,255.458,267.439,timeout,timeout,False,mk t1 ml lt t2 k
+32b,3,2000,14,411.7,320.232,614.489,396.383,timeout,timeout,False,mk t1 ml lt t2 k
+33a,4,2000,7,555.01,561.355,1409.39,1246.286,timeout,1827.552,False,mc2 cn2 t2 kt2 mi_idx2 it2 ml lt t1 kt1 mc1 cn1 mi_idx1 it1
+33b,4,2000,1,547.289,580.928,1217.513,1249.059,1217.513,1249.059,False,mc1 cn1 mi_idx1 it1 t1 kt1 ml lt mc2 cn2 t2 kt2 mi_idx2 it2
+33c,4,2000,7,796.325,728.737,1386.798,1269.61,timeout,timeout,False,mc2 cn2 t2 kt2 mi_idx2 it2 ml lt t1 kt1 mc1 cn1 mi_idx1 it1

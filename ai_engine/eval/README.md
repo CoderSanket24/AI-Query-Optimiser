@@ -1,3 +1,104 @@
 # Offline evaluation
 
 The workload parameter values were chosen by calibrating the default plan only.
+
+## Rank candidates on held-out JOB structures
+
+This optional experiment ranks changed plans offline. Live requests still use
+the measured guard. The signed PPO model, its inputs and its weights stay fixed.
+The split measures how the new ranker transfers across JOB structures. It does
+not establish that PPO has never encountered a similar query.
+
+Use a dedicated PostgreSQL benchmark instance with `pg_hint_plan` and a read-only
+role. Only supply trusted JOB data. Every fresh run executes the queries. The
+script uses the AI engine environment and its existing dependencies. It reads
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` and `DB_PASSWORD`. The default
+address is 127.0.0.1 on port 5432. Keep captured SQL and timings outside Git.
+
+### Prepare one JSON array
+
+Each element describes a query, its original PPO proposal, an ordered candidate
+list and two historical screening measurements. This example illustrates the
+schema with synthetic numbers.
+
+```json
+[
+  {
+    "id": "1a",
+    "query": "SELECT min(t.id) FROM title t JOIN movie_companies mc ON t.id=mc.movie_id JOIN company_name cn ON mc.company_id=cn.id",
+    "chosen_order": ["t", "mc", "cn"],
+    "orders": [["cn", "mc", "t"], ["t", "mc", "cn"]],
+    "postgres_ms": 380,
+    "postgres_cap": 4000,
+    "candidate_ms": null,
+    "candidate_cap": 500
+  }
+]
+```
+
+Supply at least five distinct template numbers. Preserve SQL text and aliases.
+For each proposal, copy the orders from the corresponding Java profiler
+`--rank` array, cheapest changed plan first. Skip proposals without changed
+plans before creating this dataset and report the count. Historical timings
+must be for this exact default statement and the first order in that list.
+Use null solely for a confirmed statement timeout and include its actual
+deadline. Omit collection errors. Keep database settings and statistics stable.
+
+### Run from the repository root
+
+```powershell
+conda activate venv
+python ai_engine/eval/job_ranking.py ..\input.json ..\job-trial --cap-ms 2000
+python ai_engine/eval/job_ranking.py ..\job-trial\input.json ..\job-trial --replay
+```
+
+A fresh run requires a new directory. It saves the input, PostgreSQL estimates,
+predictions and raw trials. Replay uses those files without contacting the
+database. It checks the input and recomputed candidate identities, then rebuilds
+the summaries. Only a fresh run supplies independent timings.
+
+### Protocol
+
+* Five grouped folds keep variants such as 11a through 11d together. The scaler
+  and model for each fold see only historical probes from other template numbers.
+  Fresh timings never influence the predictions.
+* The model uses 13 plan estimates, including scan costs, intermediate rows,
+  nested-loop probes and estimated hash and sort sizes. It log-transforms the
+  features, standardizes them on training data and fits log milliseconds with
+  L2 regularization. A cancelled training statement penalizes predictions below
+  its deadline only. This is approximate because the statement deadline also
+  covers planning. The model has sparse feedback on expensive alternatives.
+* The benchmark compares PostgreSQL, the lowest-cost changed order and the
+  model's first choice. When choices coincide they share a timing. The runner
+  shuffles queries with seed 42, rotates the first arm and reverses the order for
+  the second round. Every arm gets the same deadline. Timings come from
+  PostgreSQL's EXPLAIN ANALYZE execution field and exclude result fetching.
+* The cost arm measures one candidate. The full Java search also considers PPO
+  and other starting tables. Distinguish these baselines when comparing results.
+
+### Interpret the files
+
+`comparison.csv` retains both rounds and the cost rank of the model's choice.
+In `summary.json`, each ratio is the reference median divided by the tested
+median. Values above one favor the tested plan. Pairwise geometric means use
+queries with four completed timings for the two arms. Common means restrict
+all comparisons to the same fully completed three-arm subset. Neither measures
+the entire workload when there are incomplete trials.
+
+A repeat win requires a 10% saving in both rounds. A severe regression means
+at least twice the reference median. Timeout counters count queries. A new
+timeout means that only the tested arm had a cancellation. A recovery means
+only the reference arm did. Shared-memory failures are reported separately.
+
+`shortlist.json` contains proposals for independent confirmation. A model order
+must save at least 10% on each completed baseline and finish within 80% of the
+deadline when the baseline times out. The optional `preferred_order` field
+lets Java add at most one extra order to its original shortlist. Java ignores
+orders absent from the current graph-based ranking. Use this file as the
+proposal array in the README profiler instructions with `--search`, then
+`--check`, in a separate profile directory. Check which order actually won.
+The existing four fresh paired trials and plan identity checks still apply.
+No Python evaluation output can authorize an order on the live path.
+
+See the [113-query results](results/job_ranking_report.md) for the measured
+coverage, regressions, separate follow-up and confirmation outcomes.
