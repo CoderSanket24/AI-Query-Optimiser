@@ -1,0 +1,7 @@
+[
+  {"id":"14c","chosen_order":["mk","mi","k","t","it1","mi_idx","it2","kt"]},
+  {"id":"25a","chosen_order":["ci","mi","mk","k","mi_idx","n","it1","it2","t"]},
+  {"id":"19b","chosen_order":["ci","mi","mc","n","t","chn","it","cn","an","rt"]},
+  {"id":"21b","chosen_order":["mi","mk","k","mc","cn","ml","t","lt","ct"],"preferred_order":["mk","k","mi","t","ml","lt","mc","cn","ct"]},
+  {"id":"1a","chosen_order":["mc","mi_idx","it","t","ct"]}
+]

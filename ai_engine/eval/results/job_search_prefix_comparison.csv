@@ -1,0 +1,7 @@
+sample,job,mode,profile_seconds,round_caps_ms,plan,order,default_median_ms,selected_median_ms,speedup,output_match
+prefix,21a,search,32.81,3000,search,mi ml lt t mc ct cn mk k,3327.3765,1713.144,1.942,True
+prefix,21a,adaptive,54.85,3000 3000 3000,search,mk k mi t ml lt mc cn ct,3035.0885,1175.262,2.582,True
+prefix,21b,adaptive,27.63,3000,search,mk k mi t ml lt mc cn ct,1205.327,863.2435,1.396,True
+prefix,21b,search,6.78,3000,postgres,,,,,
+prefix,21c,search,7.62,3000,postgres,,,,,
+prefix,21c,adaptive,17.65,3000,postgres,,,,,

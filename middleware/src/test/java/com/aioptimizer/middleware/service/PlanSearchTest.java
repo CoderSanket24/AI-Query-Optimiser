@@ -59,7 +59,7 @@ class PlanSearchTest {
     @Test
     void confirmsAnAlternativeIndependentlyBeforeServingIt() throws Exception {
         var db = new Database();
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertEquals(5, db.bestRuns);
         var selected = choose(db, SQL, PPO, true);
         assertEquals(BEST, selected.order());
@@ -96,22 +96,22 @@ class PlanSearchTest {
                     && attempts.incrementAndGet() > 1) return "[{\"Execution Time\":51}]";
             return db.query(sql);
         };
-        PlanProfiler.run(db, noisyScreen, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> noisyScreen, dir, proposal, List.of("--search"));
         var selected = choose(db, SQL, PPO, true);
         assertEquals(PPO, selected.order());
         assertFalse(selected.skipPolicyFeedback());
         assertEquals(4, selected.decision().measuredPairs());
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertEquals(BEST, choose(db, SQL, PPO, true).order());
     }
 
     @Test
     void losingRescreenWithdrawsAnEarlierWinner() throws Exception {
         var db = new Database();
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertEquals(BEST, choose(db, SQL, PPO, true).order());
         db.regress = true;
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertEquals(SQL, choose(db, SQL, PPO, true).sql());
         assertEquals("unproven", choose(db, SQL, PPO, true).decision().reason());
     }
@@ -119,7 +119,7 @@ class PlanSearchTest {
     @Test
     void neverAcceptsAnOrderFromAChoiceFileAlone() throws Exception {
         var db = new Database();
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         var seed = PlanProfile.key(SQL, "/*+ Leading(((a b) c)) */ " + SQL);
         java.nio.file.Files.writeString(dir.resolve(seed + ".choice"), "SELECT 1");
         var result = choose(db, SQL, PPO, true);
@@ -131,7 +131,7 @@ class PlanSearchTest {
     void failedConfirmationKeepsPostgres() throws Exception {
         var db = new Database();
         db.regress = true;
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertEquals(3, db.bestRuns);
         assertEquals(SQL, choose(db, SQL, PPO, true).sql());
     }
@@ -142,9 +142,9 @@ class PlanSearchTest {
             assertFalse(sql.contains("ANALYZE,"));
             return "[{\"Plan\":{\"Total Cost\":100}}]";
         };
-        PlanProfiler.run(db, db, dir, proposal, List.of("--rank"));
-        PlanProfiler.run(db, db, dir, proposal, List.of("--check"));
-        assertThrows(IllegalArgumentException.class, () -> PlanProfiler.run(db, db, dir,
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--rank"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--check"));
+        assertThrows(IllegalArgumentException.class, () -> PlanProfiler.run(db, cap -> db, dir,
                 new PlanProfiler.Proposal(SQL + "; SELECT 1", PPO), List.of("--search")));
     }
 
@@ -168,7 +168,7 @@ class PlanSearchTest {
         var db = new Database();
         db.regress = true;
         var nominated = new PlanProfiler.Proposal(SQL, PPO, BEST);
-        PlanProfiler.run(db, db, dir, nominated, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, nominated, List.of("--search"));
         assertEquals(3, db.bestRuns);
         assertEquals(SQL, choose(db, SQL, PPO, true).sql());
     }
@@ -199,9 +199,9 @@ class PlanSearchTest {
                 return "[{\"Plan\":{\"Total Cost\":" + cost + "}}]";
             }
         };
-        PlanProfiler.run(db, db, dir, proposal, List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--search"));
         assertFalse(choose(db, SQL, PPO, true).applied());
-        PlanProfiler.run(db, db, dir, new PlanProfiler.Proposal(SQL, PPO, extra), List.of("--search"));
+        PlanProfiler.run(db, cap -> db, dir, new PlanProfiler.Proposal(SQL, PPO, extra), List.of("--search"));
         var selected = choose(db, SQL, PPO, true);
         assertEquals(extra, selected.order());
         assertTrue(selected.skipPolicyFeedback());

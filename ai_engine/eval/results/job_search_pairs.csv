@@ -1,0 +1,17 @@
+sample,job,mode,pair,candidate_first,postgres_ms,candidate_ms
+pilot,14c,search,1,False,2333.522,1174.638
+pilot,14c,search,2,True,1724.165,1110.661
+pilot,14c,search,3,False,2212.636,1169.001
+pilot,14c,search,4,True,2288.03,1226.793
+pilot,14c,adaptive,1,False,2077.478,1249.412
+pilot,14c,adaptive,2,True,2089.234,1221.522
+pilot,14c,adaptive,3,False,1905.646,1247.517
+pilot,14c,adaptive,4,True,1911.082,1338.947
+pilot,21b,adaptive,1,False,1305.243,899.24
+pilot,21b,adaptive,2,True,1384.831,988.953
+pilot,21b,adaptive,3,False,1330.706,909.424
+pilot,21b,adaptive,4,True,1415.036,916.891
+pilot,21b,search,1,False,1260.138,1034.69
+pilot,21b,search,2,True,1297.655,912.737
+pilot,21b,search,3,False,1349.828,1058.65
+pilot,21b,search,4,True,1165.782,995.947

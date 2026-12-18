@@ -1,0 +1,13 @@
+sample,job,mode,pair,candidate_first,postgres_ms,candidate_ms
+prefix,21a,search,1,False,3248.186,1673.613
+prefix,21a,search,2,True,3345.876,1590.664
+prefix,21a,search,3,False,3308.877,1752.675
+prefix,21a,search,4,True,3692.707,1839.195
+prefix,21a,adaptive,1,False,3010.636,1243.558
+prefix,21a,adaptive,2,True,3059.541,1173.144
+prefix,21a,adaptive,3,False,2930.474,1176.48
+prefix,21a,adaptive,4,True,3191.397,1174.044
+prefix,21b,adaptive,1,False,1287.984,979.822
+prefix,21b,adaptive,2,True,1235.477,875.155
+prefix,21b,adaptive,3,False,1175.177,851.332
+prefix,21b,adaptive,4,True,1126.924,833.308

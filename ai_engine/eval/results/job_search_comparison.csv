@@ -1,0 +1,17 @@
+sample,job,mode,profile_seconds,round_caps_ms,plan,order,default_median_ms,selected_median_ms,speedup,output_match
+pilot,14c,search,25.76,3000,search,mk k mi it1 t kt mi_idx it2,2250.333,1171.8195,1.92,True
+pilot,14c,adaptive,36.92,3000,search,mk k mi it1 t kt mi_idx it2,1994.28,1248.4645,1.597,True
+pilot,25a,adaptive,34.91,3000 10000,postgres,,,,,
+pilot,25a,search,12.48,3000,postgres,,,,,
+pilot,19b,search,15.52,3000,postgres,,,,,
+pilot,19b,adaptive,21.12,3000,postgres,,,,,
+pilot,21b,adaptive,30.36,3000,search,mk k mi t ml lt mc cn ct,1357.7685,913.1575,1.487,True
+pilot,21b,search,17.79,3000,search,mk k mi t ml lt mc cn ct,1278.8965,1015.3185,1.26,True
+pilot,1a,search,2.29,3000,postgres,,,,,
+pilot,1a,adaptive,4.23,3000,postgres,,,,,
+followup,6a,search,12.65,3000,postgres,,,,,
+followup,6a,adaptive,35.08,3000,postgres,,,,,
+followup,13a,adaptive,137.11,3000 10000,postgres,,,,,
+followup,13a,search,16.11,3000,postgres,,,,,
+followup,9d,search,13.67,3000,postgres,,,,,
+followup,9d,adaptive,73.29,3000 10000,postgres,,,,,

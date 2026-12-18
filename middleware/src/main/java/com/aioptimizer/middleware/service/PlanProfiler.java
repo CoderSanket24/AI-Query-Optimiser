@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.TimeZone;
+import java.util.function.IntFunction;
 
 import static com.aioptimizer.middleware.service.PlanProfile.*;
 
@@ -33,15 +34,15 @@ public final class PlanProfiler {
 
     public static void main(String[] args) throws Exception {
         List<String> options = Arrays.stream(args).skip(2).toList();
-        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search").containsAll(options)
+        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search", "--adaptive").containsAll(options)
                 || options.stream().filter(o -> !o.equals("--docker")).count() > 1) {
-            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search]");
+            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search|--adaptive]");
         }
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         var proposals = JSON.readValue(Files.readString(Path.of(args[0])), Proposal[].class);
         Path dir = Path.of(args[1]);
         if (options.contains("--docker")) {
-            for (Proposal proposal : proposals) run(sql -> docker(sql, CAP), sql -> docker(sql, SCREEN_MS),
+            for (Proposal proposal : proposals) run(sql -> docker(sql, CAP), ms -> sql -> docker(sql, ms),
                     dir, proposal, options);
         } else {
             try (Connection db = DriverManager.getConnection(
@@ -51,9 +52,9 @@ public final class PlanProfiler {
                     stmt.execute("SET default_transaction_read_only = on");
                     stmt.execute("SET statement_timeout = " + CAP);
                 }
-                Probe screen = sql -> {
+                IntFunction<Probe> screens = ms -> sql -> {
                     try (var stmt = db.createStatement()) {
-                        stmt.execute("SET statement_timeout = " + SCREEN_MS);
+                        stmt.execute("SET statement_timeout = " + ms);
                         try {
                             return jdbc(db, sql, 0);
                         } finally {
@@ -61,12 +62,12 @@ public final class PlanProfiler {
                         }
                     }
                 };
-                for (Proposal proposal : proposals) run(sql -> jdbc(db, sql, 0), screen, dir, proposal, options);
+                for (Proposal proposal : proposals) run(sql -> jdbc(db, sql, 0), screens, dir, proposal, options);
             }
         }
     }
 
-    static void run(Probe db, Probe screen, Path dir, Proposal proposal, List<String> options) throws Exception {
+    static void run(Probe db, IntFunction<Probe> screens, Path dir, Proposal proposal, List<String> options) throws Exception {
         String sql = proposal.query.strip();
         var statements = CCJSqlParserUtil.parseStatements(sql).getStatements();
         if (statements.size() != 1 || !(statements.getFirst() instanceof Select)) {
@@ -80,8 +81,9 @@ public final class PlanProfiler {
             System.out.println(JSON.writeValueAsString(CandidateOrders.rank(db, sql, proposal.chosen_order)));
             return;
         }
-        if (options.contains("--search")) {
-            search(db, screen, dir, sql, aliases, proposal.chosen_order, proposal.preferred_order, seed);
+        if (options.contains("--search") || options.contains("--adaptive")) {
+            search(db, screens, dir, sql, aliases, proposal.chosen_order, proposal.preferred_order,
+                    seed, options.contains("--adaptive"));
         } else if (!options.contains("--check")) {
             calibrate(db, dir, sql, hint, seed);
             Files.deleteIfExists(dir.resolve(seed + ".choice"));
@@ -99,14 +101,46 @@ public final class PlanProfiler {
                 decision.measuredPairs(), selected);
     }
 
-    private static void search(Probe db, Probe screen, Path dir, String sql, List<String> aliases,
-                               List<String> policy, List<String> preferred, String seed) throws Exception {
+    private static void search(Probe db, IntFunction<Probe> screens, Path dir, String sql, List<String> aliases,
+                               List<String> policy, List<String> preferred, String seed, boolean adaptive) throws Exception {
         // Revoke the previous selection before a new search. Interrupted searches
         // must not authorize an old order after a failed screen or confirmation.
         writeAtomically(dir, seed + ".choice", CandidateOrders.FALLBACK);
         var ranked = CandidateOrders.rank(db, sql, policy);
         System.out.printf("Search %s distinct plans=%d%n", seed, ranked.size());
         if (ranked.isEmpty()) return;
+        List<String> queue;
+        if (adaptive) {
+            var picks = AdaptiveSearch.shortlist(ranked, policy, preferred).stream()
+                    .map(CandidateOrders.Ranked::order).toList();
+            long started = System.nanoTime();
+            var orders = AdaptiveSearch.race(picks, policy, (order, cap) -> {
+                String query = order.isEmpty() ? sql : JoinHintPolicy.measured(sql, aliases, order);
+                Timing timing = measure(screens.apply(cap), query);
+                System.out.printf("Adaptive %s %s%n", order.isEmpty() ? "PostgreSQL" : order, timing);
+                return timing;
+            });
+            System.out.printf("Adaptive screening_ms=%d finalists=%s%n",
+                    (System.nanoTime() - started) / 1_000_000L, orders);
+            queue = orders.stream().map(o -> JoinHintPolicy.measured(sql, aliases, o)).toList();
+        } else {
+            queue = fixedScreen(screens.apply(SCREEN_MS), sql, aliases, policy, preferred, ranked);
+        }
+        // Screening times are never reused as confirmation evidence.
+        for (String hint : queue) {
+            String winner = key(sql, hint);
+            calibrate(db, dir, sql, hint, winner);
+            var profile = PlanProfile.read(dir, winner);
+            if (profile != null && profile.qualifies() && profile.plans().equals(inspect(db, sql, hint))) {
+                writeAtomically(dir, seed + ".choice", winner);
+                return;
+            }
+        }
+    }
+
+    private static List<String> fixedScreen(Probe screen, String sql, List<String> aliases,
+                                            List<String> policy, List<String> preferred,
+                                            List<CandidateOrders.Ranked> ranked) throws Exception {
         Timing baseline = measure(screen, sql);
         System.out.println("Screen PostgreSQL " + baseline);
         var finalists = new LinkedHashMap<String, Double>();
@@ -134,16 +168,7 @@ public final class PlanProfiler {
             }
             queue.add(preferAlternative ? 1 : 0, policyHint);
         }
-        // Screening times are never reused as confirmation evidence.
-        for (String hint : queue) {
-            String winner = key(sql, hint);
-            calibrate(db, dir, sql, hint, winner);
-            var profile = PlanProfile.read(dir, winner);
-            if (profile != null && profile.qualifies() && profile.plans().equals(inspect(db, sql, hint))) {
-                writeAtomically(dir, seed + ".choice", winner);
-                return;
-            }
-        }
+        return queue;
     }
 
     private static void calibrate(Probe db, Path dir, String sql, String hint, String key) throws Exception {
