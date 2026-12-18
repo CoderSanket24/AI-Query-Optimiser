@@ -27,7 +27,7 @@ final class CandidateOrders {
                 return order;
             }
         }
-        throw new IllegalArgumentException("Saved order does not match the current query graph");
+        return BeamSearch.restore(dir, selected, sql, graph);
     }
 
     // Keep the policy and add low-cost alternatives with distinct starting tables.
@@ -52,11 +52,19 @@ final class CandidateOrders {
     }
 
     static List<Ranked> rank(PlanProfile.Probe db, String sql, List<String> policy) throws Exception {
+        return rank(db, sql, policy, false).ranked();
+    }
+
+    record Pool(List<Ranked> ranked, Set<List<String>> legacy, int generated) {}
+
+    static Pool rank(PlanProfile.Probe db, String sql, List<String> policy, boolean beam) throws Exception {
         var query = new QueryFeatureExtractor().extract(sql);
         var aliases = query.tableRefs.stream().map(t -> t.alias).toList();
-        var orders = generate(query, policy);
-        if (orders.isEmpty()) return List.of();
-        var original = PlanProfile.estimate(db, sql);
+        var legacy = generate(query, policy);
+        if (legacy.isEmpty()) return new Pool(List.of(), Set.of(), 0);
+        var rows = new HashMap<String, Double>();
+        var original = PlanProfile.estimate(db, sql, beam ? rows : null);
+        var orders = beam ? BeamSearch.expand(query, policy, rows) : legacy;
         var seen = new HashSet<String>();
         seen.add(original.hash());
         var ranked = new ArrayList<Ranked>();
@@ -66,19 +74,27 @@ final class CandidateOrders {
             if (seen.add(plan.hash())) ranked.add(new Ranked(order, plan.cost() / original.cost()));
         }
         ranked.sort(Comparator.comparingDouble(Ranked::costRatio));
-        return ranked;
+        return new Pool(List.copyOf(ranked), Set.copyOf(legacy), orders.size());
+    }
+
+    static Map<String, Set<String>> neighbors(QueryFeatureExtractor.ExtractionResult query) {
+        var aliases = query.tableRefs.stream().map(t -> t.alias).toList();
+        Map<String, Set<String>> graph = new HashMap<>();
+
+        for (var alias : aliases) graph.put(alias, new HashSet<>());
+        for (var edge : query.joinEdges) {
+            if (!graph.containsKey(edge.leftAlias) || !graph.containsKey(edge.rightAlias)) return Map.of();
+            graph.get(edge.leftAlias).add(edge.rightAlias);
+            graph.get(edge.rightAlias).add(edge.leftAlias);
+        }
+        return graph;
     }
 
     static List<List<String>> generate(QueryFeatureExtractor.ExtractionResult query, List<String> policy) {
         var aliases = query.tableRefs.stream().map(t -> t.alias).toList();
         JoinHintPolicy.build("", aliases, policy, true);
-        Map<String, Set<String>> graph = new HashMap<>();
-        for (var alias : aliases) graph.put(alias, new HashSet<>());
-        for (var edge : query.joinEdges) {
-            if (!graph.containsKey(edge.leftAlias) || !graph.containsKey(edge.rightAlias)) return List.of();
-            graph.get(edge.leftAlias).add(edge.rightAlias);
-            graph.get(edge.rightAlias).add(edge.leftAlias);
-        }
+        var graph = neighbors(query);
+        if (graph.isEmpty()) return List.of();
         var prefix = new HashSet<String>();
         for (String alias : policy) {
             if (!prefix.isEmpty() && Collections.disjoint(graph.get(alias), prefix)) return List.of();

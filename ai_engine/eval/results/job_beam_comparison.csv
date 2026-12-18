@@ -1,0 +1,227 @@
+id,mode,profile_seconds,plan,order,default_ms,candidate_ms,speedup,identical,default_timeouts,generated,legacy,distinct,screened,beam_only,screen_trials,screen_timeouts,deadlines_ms,screen_ms,beam_winner
+1a,adaptive,5.82,postgres,,,,,,,15,15,15,8,0,14,0,3000 3000,4805,False
+1a,beam,4.34,postgres,,,,,,,36,15,36,8,2,14,0,3000 3000,3409,False
+1b,beam,5.62,postgres,,,,,,,36,15,36,8,2,9,0,3000,4664,False
+1b,adaptive,5.73,postgres,,,,,,,15,15,15,8,0,9,0,3000,4850,False
+1c,adaptive,3.6,postgres,,,,,,,15,15,15,8,0,9,0,3000,2761,False
+1c,beam,3.11,postgres,,,,,,,36,15,36,8,2,9,0,3000,2224,False
+1d,beam,4.99,postgres,,,,,,,36,15,36,8,2,9,0,3000,4029,False
+1d,adaptive,5.17,postgres,,,,,,,15,15,15,8,0,9,0,3000,4306,False
+2a,adaptive,13.54,postgres,,,,,,,13,13,13,8,0,9,0,3000,10252,False
+2a,beam,10.46,postgres,,,,,,,36,13,36,8,2,9,0,3000,9519,False
+2b,beam,10.97,postgres,,,,,,,36,13,36,8,2,9,0,3000,10053,False
+2b,adaptive,9.62,postgres,,,,,,,13,13,13,8,0,9,0,3000,8786,False
+2c,adaptive,9.14,postgres,,,,,,,13,13,13,8,0,9,0,3000,8268,False
+2c,beam,9.48,postgres,,,,,,,36,13,36,8,2,9,0,3000,8464,False
+2d,beam,14.36,postgres,,,,,,,36,13,36,8,2,9,1,3000,13338,False
+2d,adaptive,15.7,postgres,,,,,,,13,13,13,8,0,9,2,3000,14732,False
+3a,adaptive,24.05,postgres,,,,,,,9,9,9,8,0,14,1,3000 3000,23171,False
+3a,beam,15.46,postgres,,,,,,,14,9,14,8,2,9,1,3000,14548,False
+3b,beam,9.89,postgres,,,,,,,14,9,14,8,2,9,0,3000,7926,False
+3b,adaptive,14.09,postgres,,,,,,,9,9,9,8,0,9,1,3000,12114,False
+3c,adaptive,17.23,postgres,,,,,,,9,9,9,8,0,9,0,3000,16327,False
+3c,beam,17.55,postgres,,,,,,,14,9,14,8,2,9,2,3000,16628,False
+4a,beam,8.25,postgres,,,,,,,36,14,36,8,2,9,0,3000,6528,False
+4a,adaptive,8.3,postgres,,,,,,,14,14,14,8,0,9,0,3000,7438,False
+4b,adaptive,6.81,postgres,,,,,,,15,15,15,8,0,9,0,3000,5984,False
+4b,beam,5.39,postgres,,,,,,,36,15,36,8,2,9,0,3000,4465,False
+4c,beam,8.71,postgres,,,,,,,36,13,36,8,2,9,0,3000,7763,False
+4c,adaptive,9.55,postgres,,,,,,,13,13,13,8,0,9,0,3000,8616,False
+5a,adaptive,8.12,postgres,,,,,,,15,15,15,8,0,9,0,3000,7243,False
+5a,beam,7.71,postgres,,,,,,,36,15,36,8,2,9,0,3000,6706,False
+5b,beam,5.73,postgres,,,,,,,36,15,36,8,2,9,0,3000,4797,False
+5b,adaptive,5.96,postgres,,,,,,,15,15,15,8,0,9,0,3000,5117,False
+5c,adaptive,10.0,postgres,,,,,,,15,15,15,8,0,9,0,3000,8877,False
+5c,beam,9.2,postgres,,,,,,,36,15,36,8,2,9,0,3000,8098,False
+6a,beam,36.43,postgres,,,,,,,36,14,36,8,2,12,7,3000 10000,35340,False
+6a,adaptive,29.34,postgres,,,,,,,14,14,14,8,0,9,7,3000,28135,False
+6b,adaptive,29.08,postgres,,,,,,,14,14,14,8,0,9,6,3000,27836,False
+6b,beam,27.92,postgres,,,,,,,36,14,36,8,2,9,4,3000,26623,False
+6c,beam,27.45,postgres,,,,,,,36,14,36,8,2,9,4,3000,26241,False
+6c,adaptive,27.91,postgres,,,,,,,14,14,14,8,0,9,6,3000,26766,False
+6d,adaptive,60.49,search,ci n t mk k,3295.0135,2519.92,1.308,True,0,14,14,14,8,0,11,8,3000 10000,35574,False
+6d,beam,71.12,search,ci n t mk k,3290.006,2404.239,1.368,True,0,36,14,36,8,2,16,6,3000 10000 10000,46948,False
+6e,beam,28.15,postgres,,,,,,,36,14,36,8,2,9,5,3000,27032,False
+6e,adaptive,28.73,postgres,,,,,,,14,14,14,8,0,9,7,3000,27645,False
+6f,adaptive,109.46,postgres,,,,,,,14,14,14,8,0,18,14,3000 10000,108386,False
+6f,beam,109.63,postgres,,,,,,,36,14,36,8,2,18,13,3000 10000,108310,False
+7a,beam,85.77,ppo,ci pi n t ml it an lt,11639.849,2215.0474999999997,5.255,True,0,64,32,64,8,2,9,7,3000,27881,False
+7a,adaptive,86.21,ppo,ci pi n t ml it an lt,11689.7225,2422.526,4.825,True,0,32,32,32,8,0,9,8,3000,28386,False
+7b,adaptive,51.18,ppo,ci pi n t ml it an lt,3146.725,2275.75,1.383,True,0,32,32,32,8,0,9,8,3000,27857,False
+7b,beam,50.7,ppo,ci pi n t ml it an lt,3022.95,2200.217,1.374,True,0,64,32,64,8,2,9,7,3000,27587,False
+7c,beam,107.29,postgres,,,,,,,64,30,64,8,2,18,10,3000 10000,105637,False
+7c,adaptive,101.24,postgres,,,,,,,30,30,30,8,0,18,11,3000 10000,100058,False
+8a,adaptive,21.4,postgres,,,,,,,26,26,26,8,0,14,2,3000 3000,20281,False
+8a,beam,17.52,postgres,,,,,,,64,26,64,8,2,9,3,3000,16195,False
+8b,beam,11.08,postgres,,,,,,,64,26,64,8,2,9,0,3000,9906,False
+8b,adaptive,12.84,postgres,,,,,,,26,26,26,8,0,9,0,3000,11831,False
+8c,adaptive,105.97,postgres,,,,,,,26,26,26,8,0,18,13,3000 10000,104995,False
+8c,beam,106.11,postgres,,,,,,,64,26,64,8,2,18,12,3000 10000,104905,False
+8d,beam,30.48,postgres,,,,,,,64,26,64,8,2,9,7,3000,29166,False
+8d,adaptive,36.37,postgres,,,,,,,26,26,26,8,0,11,8,3000 10000,35360,False
+9a,adaptive,21.06,postgres,,,,,,,32,32,32,8,0,9,3,3000,20008,False
+9a,beam,17.54,postgres,,,,,,,64,32,64,8,2,9,0,3000,16331,False
+9b,beam,12.89,postgres,,,,,,,64,32,64,8,2,9,0,3000,11692,False
+9b,adaptive,16.19,postgres,,,,,,,32,32,32,8,0,9,2,3000,15156,False
+9c,adaptive,21.21,postgres,,,,,,,32,32,32,8,0,9,1,3000,20183,False
+9c,beam,18.96,postgres,,,,,,,64,32,64,8,2,9,0,3000,17683,False
+9d,beam,26.1,postgres,,,,,,,64,32,64,8,2,9,3,3000,24805,False
+9d,adaptive,26.51,postgres,,,,,,,32,32,32,8,0,9,3,3000,25470,False
+10a,adaptive,16.95,postgres,,,,,,,28,28,28,8,0,9,1,3000,15844,False
+10a,beam,14.42,postgres,,,,,,,64,28,64,8,2,9,0,3000,13311,False
+10b,beam,14.81,postgres,,,,,,,64,28,64,8,2,9,0,3000,13670,False
+10b,adaptive,16.21,postgres,,,,,,,28,28,28,8,0,9,0,3000,15278,False
+10c,adaptive,21.32,postgres,,,,,,,28,28,28,8,0,9,3,3000,20388,False
+10c,beam,32.67,postgres,,,,,,,64,28,64,8,2,9,1,3000,17685,False
+11a,beam,36.29,ppo,mk k mc cn t ml lt ct,3721.063,403.59950000000003,9.22,True,0,64,32,64,8,2,17,4,3000 3000 3000,18295,False
+11a,adaptive,41.58,ppo,mk k mc cn t ml lt ct,3765.011,396.7405,9.49,True,0,32,32,32,8,0,17,6,3000 3000 3000,23681,False
+11b,adaptive,43.72,ppo,mk k t mc cn ml lt ct,4927.451499999999,410.18550000000005,12.013,True,0,32,32,32,8,0,17,5,3000 3000 3000,21243,False
+11b,beam,41.55,ppo,mk k t mc cn ml lt ct,5007.3475,427.3555,11.717,True,0,64,32,64,8,2,17,3,3000 3000 3000,17198,False
+11c,beam,69.32,search,mk k t ml mc cn ct lt,9748.0845,522.842,18.644,True,0,64,32,64,8,2,17,6,3000 3000 3000,26909,True
+11c,adaptive,75.92,search,mk k t ml lt mc cn ct,9673.572,524.595,18.44,True,0,32,32,32,8,0,17,7,3000 3000 3000,33961,False
+11d,adaptive,10.78,postgres,,,,,,,32,32,32,8,0,9,0,3000,9803,False
+11d,beam,9.08,postgres,,,,,,,64,32,64,8,2,9,0,3000,7890,False
+12a,beam,19.76,postgres,,,,,,,64,32,64,8,2,14,1,3000 3000,18573,False
+12a,adaptive,14.64,postgres,,,,,,,32,32,32,8,0,9,2,3000,13612,False
+12b,adaptive,23.74,postgres,,,,,,,32,32,32,8,0,9,5,3000,22688,False
+12b,beam,22.11,postgres,,,,,,,64,32,64,8,2,9,4,3000,20704,False
+12c,beam,34.9,postgres,,,,,,,64,32,64,8,2,14,4,3000 3000,32198,False
+12c,adaptive,21.33,postgres,,,,,,,32,32,32,8,0,9,2,3000,19813,False
+13a,adaptive,56.05,search,mi it2 mc cn ct miidx it t kt,3869.0474999999997,2301.0845,1.681,True,0,32,32,32,8,0,9,8,3000,29637,False
+13a,beam,57.46,search,mi it2 mc cn ct miidx it t kt,3917.073,2495.4955,1.57,True,0,64,32,64,8,2,9,8,3000,30186,False
+13b,beam,40.28,search,mi t miidx mc it it2 cn kt ct,2212.886,1427.784,1.55,True,0,64,32,64,8,2,9,4,3000,24059,True
+13b,adaptive,26.81,postgres,,,,,,,32,32,32,8,0,9,4,3000,25698,False
+13c,adaptive,26.23,postgres,,,,,,,32,32,32,8,0,9,4,3000,25127,False
+13c,beam,39.08,search,mi t miidx mc it it2 cn kt ct,2093.473,1383.3025,1.513,True,0,64,32,64,8,2,9,2,3000,23635,True
+13d,beam,132.1,search,t kt mc ct cn miidx it mi it2,5085.13,4009.3455000000004,1.268,True,0,64,32,64,8,2,18,12,3000 10000,93914,False
+13d,adaptive,134.43,search,t kt mc ct cn miidx it mi it2,5307.1625,4294.1235,1.236,True,0,32,32,32,8,0,18,11,3000 10000,94133,False
+14a,adaptive,48.68,search,mk k mi it1 mi_idx it2 t kt,1889.2095,1605.6840000000002,1.177,True,0,32,32,32,8,0,14,4,3000 3000,32573,False
+14a,beam,48.51,search,mk k mi it1 t kt mi_idx it2,1821.174,1592.1535,1.144,True,0,64,32,64,8,2,16,2,3000 3000 3000,32523,False
+14b,beam,40.77,postgres,,,,,,,64,30,64,8,2,13,1,3000 3000,22162,False
+14b,adaptive,30.52,postgres,,,,,,,30,30,30,8,0,9,3,3000,19989,False
+14c,adaptive,46.17,search,mk k mi it1 mi_idx it2 t kt,3343.8565,1729.027,1.934,True,0,32,32,32,8,0,9,4,3000,23577,False
+14c,beam,51.37,search,mk k t mi mi_idx it1 it2 kt,2202.857,1563.9850000000001,1.408,True,0,64,32,64,8,2,16,2,3000 3000 3000,34003,True
+15a,beam,16.36,postgres,,,,,,,64,32,64,8,2,9,1,3000,14250,False
+15a,adaptive,18.08,postgres,,,,,,,32,32,32,8,0,9,2,3000,16499,False
+15b,adaptive,15.85,postgres,,,,,,,32,32,32,8,0,9,1,3000,14275,False
+15b,beam,14.73,postgres,,,,,,,64,32,64,8,2,9,0,3000,12726,False
+15c,beam,19.93,postgres,,,,,,,64,32,64,8,2,9,1,3000,17884,False
+15c,adaptive,19.08,postgres,,,,,,,32,32,32,8,0,9,1,3000,17414,False
+15d,adaptive,24.19,postgres,,,,,,,32,32,32,8,0,9,5,3000,22542,False
+15d,beam,22.72,postgres,,,,,,,64,32,64,8,2,9,3,3000,20519,False
+16a,beam,104.63,postgres,,,,,,,64,32,64,8,2,18,11,3000 10000,102673,False
+16a,adaptive,110.66,postgres,,,,,,,32,32,32,8,0,18,13,3000 10000,108916,False
+16b,adaptive,123.98,postgres,,,,,,,32,32,32,8,0,18,17,3000 10000,122333,False
+16b,beam,124.86,postgres,,,,,,,64,32,64,8,2,18,17,3000 10000,122611,False
+16c,beam,103.42,postgres,,,,,,,64,32,64,8,2,18,11,3000 10000,101567,False
+16c,adaptive,109.59,postgres,,,,,,,32,32,32,8,0,18,13,3000 10000,108150,False
+16d,adaptive,108.75,postgres,,,,,,,32,32,32,8,0,18,13,3000 10000,107236,False
+16d,beam,105.79,postgres,,,,,,,64,32,64,8,2,18,11,3000 10000,104041,False
+17a,beam,119.82,postgres,,,,,,,64,28,64,8,2,18,16,3000 10000,118132,False
+17a,adaptive,119.02,postgres,,,,,,,28,28,28,8,0,18,16,3000 10000,117710,False
+17b,adaptive,151.63,search,ci n t mk k mc cn,5626.5295,3806.0875,1.478,True,0,28,28,28,8,0,18,15,3000 10000,112406,False
+17b,beam,155.58,search,ci n t mk k mc cn,6671.2775,3868.324,1.725,True,0,64,28,64,8,2,18,15,3000 10000,111566,False
+17c,beam,149.12,search,ci n t mk k mc cn,5166.3240000000005,3796.808,1.361,True,0,64,28,64,8,2,18,15,3000 10000,111234,False
+17c,adaptive,142.33,search,ci n t mk k mc cn,4534.091,3447.5519999999997,1.315,True,0,28,28,28,8,0,18,15,3000 10000,108871,False
+17d,adaptive,149.2,search,ci n t mk k mc cn,5153.532,3967.341,1.299,True,0,28,28,28,8,0,18,15,3000 10000,110747,False
+17d,beam,190.22,search,ci n t mk k mc cn,9029.5775,6838.6795,1.32,True,0,64,28,64,8,2,18,16,3000 10000,123949,False
+17e,beam,371.31,postgres,,,,,,,64,28,64,8,2,27,22,3000 10000 30000,368392,False
+17e,adaptive,381.39,postgres,,,,,,,28,28,28,8,0,27,23,3000 10000 30000,378661,False
+17f,adaptive,374.27,postgres,,,,,,,28,28,28,8,0,27,23,3000 10000 30000,371620,False
+17f,beam,128.26,postgres,,,,,,,64,28,64,8,2,18,17,3000 10000,124953,False
+18a,beam,78.8,postgres,,,,,,,64,28,64,8,2,18,9,3000 10000,77342,False
+18a,adaptive,30.48,postgres,,,,,,,28,28,28,8,0,9,7,3000,29228,False
+18b,adaptive,30.93,postgres,,,,,,,28,28,28,8,0,9,4,3000,21995,False
+18b,beam,21.17,postgres,,,,,,,64,28,64,8,2,9,1,3000,19834,False
+18c,beam,26.54,postgres,,,,,,,64,28,64,8,2,9,4,3000,25284,False
+18c,adaptive,26.44,postgres,,,,,,,28,28,28,8,0,9,3,3000,25361,False
+19a,adaptive,48.91,postgres,,,,,,,32,32,32,8,0,9,1,3000,24070,False
+19a,beam,23.44,postgres,,,,,,,64,32,64,8,2,9,1,3000,21967,False
+19b,beam,28.25,postgres,,,,,,,64,32,64,8,2,9,0,3000,16447,False
+19b,adaptive,17.55,postgres,,,,,,,32,32,32,8,0,9,0,3000,16370,False
+19c,adaptive,26.18,postgres,,,,,,,32,32,32,8,0,9,5,3000,24890,False
+19c,beam,36.71,postgres,,,,,,,64,32,64,8,2,14,3,3000 3000,35266,False
+19d,beam,135.83,postgres,,,,,,,64,32,64,8,2,22,11,3000 10000 10000,113723,False
+19d,adaptive,118.17,postgres,,,,,,,32,32,32,8,0,18,12,3000 10000,96604,False
+20a,adaptive,102.87,postgres,,,,,,,32,32,32,8,0,18,14,3000 10000,101698,False
+20a,beam,51.55,search,ci chn t mk cc k n kt cct1 cct2,3023.739,2376.3495000000003,1.272,True,0,64,32,64,8,2,9,7,3000,28089,True
+20b,beam,42.28,postgres,,,,,,,64,32,64,8,2,11,8,3000 10000,35192,False
+20b,adaptive,29.79,postgres,,,,,,,32,32,32,8,0,9,7,3000,28635,False
+20c,adaptive,30.32,postgres,,,,,,,32,32,32,8,0,9,8,3000,29085,False
+20c,beam,30.15,postgres,,,,,,,64,32,64,8,2,9,8,3000,28783,False
+21a,beam,51.75,search,mk k mi t ml lt mc cn ct,3010.935,1196.3890000000001,2.517,True,0,64,32,64,8,2,17,5,3000 3000 3000,33205,False
+21a,adaptive,54.21,search,mk k mi t ml lt mc cn ct,3029.067,1267.1354999999999,2.39,True,0,32,32,32,8,0,17,6,3000 3000 3000,35773,False
+21b,adaptive,27.73,search,mk k mi t ml lt mc cn ct,1172.5484999999999,868.6225,1.35,True,0,32,32,32,8,0,9,3,3000,18203,False
+21b,beam,24.89,search,mk k mi t ml lt mc cn ct,1216.344,886.668,1.372,True,0,64,32,64,8,2,9,1,3000,14760,False
+21c,beam,14.43,postgres,,,,,,,64,32,64,8,2,9,1,3000,13066,False
+21c,adaptive,17.87,postgres,,,,,,,32,32,32,8,0,9,3,3000,16744,False
+22a,adaptive,25.81,postgres,,,,,,,32,32,32,8,0,9,2,3000,18639,False
+22a,beam,29.22,search,mk k mi it1 t kt mi_idx it2 mc cn ct,1470.295,1274.1085,1.154,True,0,64,32,64,8,2,9,1,3000,16087,False
+22b,beam,17.09,postgres,,,,,,,64,32,64,8,2,9,1,3000,15315,False
+22b,adaptive,21.69,postgres,,,,,,,32,32,32,8,0,9,2,3000,17794,False
+22c,adaptive,53.37,search,mk k mi it1 t kt mi_idx it2 mc cn ct,2600.687,1300.2694999999999,2.0,True,0,32,32,32,8,0,16,4,3000 3000 3000,35986,False
+22c,beam,52.36,search,mk k mi it1 t kt mi_idx it2 mc cn ct,2705.0455,1261.0214999999998,2.145,True,0,64,32,64,8,2,17,3,3000 3000 3000,34349,False
+22d,beam,40.93,postgres,,,,,,,64,32,64,8,2,9,3,3000,21068,False
+22d,adaptive,38.23,search,mk k mi it1 t kt mi_idx it2 mc cn ct,1822.37,1530.8654999999999,1.19,True,0,32,32,32,8,0,9,5,3000,22884,False
+23a,adaptive,18.22,postgres,,,,,,,32,32,32,8,0,9,3,3000,16968,False
+23a,beam,16.8,postgres,,,,,,,64,32,64,8,2,9,2,3000,15163,False
+23b,beam,13.49,postgres,,,,,,,64,32,64,8,2,9,1,3000,11846,False
+23b,adaptive,17.13,postgres,,,,,,,32,32,32,8,0,9,3,3000,15766,False
+23c,adaptive,19.47,postgres,,,,,,,32,32,32,8,0,9,4,3000,18218,False
+23c,beam,16.23,postgres,,,,,,,64,32,64,8,2,9,2,3000,14477,False
+24a,beam,42.86,postgres,,,,,,,64,32,64,8,2,12,7,3000 10000,35364,False
+24a,adaptive,33.63,postgres,,,,,,,32,32,32,8,0,9,5,3000,26672,False
+24b,adaptive,26.59,postgres,,,,,,,32,32,32,8,0,9,3,3000,25048,False
+24b,beam,27.17,postgres,,,,,,,64,32,64,8,2,9,2,3000,24605,False
+25a,beam,28.42,postgres,,,,,,,64,32,64,8,2,9,1,3000,22877,False
+25a,adaptive,25.03,postgres,,,,,,,32,32,32,8,0,9,3,3000,23984,False
+25b,adaptive,23.36,postgres,,,,,,,32,32,32,8,0,9,1,3000,22254,False
+25b,beam,22.5,postgres,,,,,,,64,32,64,8,2,9,0,3000,21216,False
+25c,beam,65.11,search,mk k t ci n mi it1 mi_idx it2,3065.9585,2554.8375,1.2,True,0,64,32,64,8,2,12,7,3000 10000,35052,False
+25c,adaptive,34.49,postgres,,,,,,,32,32,32,8,0,11,8,3000 10000,33394,False
+26a,adaptive,399.76,search,t kt cc cct2 cct1 mi_idx it2 ci n chn mk k,8983.9525,6308.8615,1.424,True,0,32,32,32,8,0,27,23,3000 10000 30000,335266,False
+26a,beam,212.88,search,mk k t mi_idx ci cc chn n it2 kt cct1 cct2,8513.367,5413.438,1.573,True,0,64,32,64,8,2,25,14,3000 10000 10000 10000,154368,True
+26b,beam,33.12,postgres,,,,,,,64,32,64,8,2,9,8,3000,31143,False
+26b,adaptive,31.15,postgres,,,,,,,32,32,32,8,0,9,8,3000,29737,False
+26c,adaptive,236.78,search,t kt cc cct2 cct1 mi_idx it2 ci n chn mk k,21649.9655,7241.5965,2.99,True,0,32,32,32,8,0,18,17,3000 10000,119299,False
+26c,beam,261.29,search,ci chn t mk k cc mi_idx n it2 kt cct1 cct2,21867.2975,3449.133,6.34,True,0,64,32,64,8,2,25,17,3000 10000 10000 10000,156463,True
+27a,beam,72.62,search,mi ml lt t cc cct1 cct2 mc ct cn mk k,7437.236,1310.5355,5.675,True,0,64,32,64,8,2,16,6,3000 3000 3000,34385,False
+27a,adaptive,72.11,search,mc ct ml lt t cn cc cct1 cct2 mk k mi,7407.9715,1343.855,5.512,True,0,32,32,32,8,0,16,7,3000 3000 3000,34840,False
+27b,adaptive,100.67,search,mc ct ml lt cn cc cct1 cct2 t mk k mi,14158.8635,1398.853,10.122,True,0,32,32,32,8,0,16,7,3000 3000 3000,34992,False
+27b,beam,99.29,search,mi ml lt cc cct1 cct2 mc ct cn t mk k,14148.5785,1322.733,10.696,True,0,64,32,64,8,2,17,5,3000 3000 3000,33919,False
+27c,beam,21.18,postgres,,,,,,,64,32,64,8,2,9,3,3000,18558,False
+27c,adaptive,23.68,postgres,,,,,,,32,32,32,8,0,9,5,3000,21990,False
+28a,adaptive,238.87,search,mi_idx t kt it2 cc cct2 cct1 mc ct cn mi it1 mk k,,2193.684,,True,4,32,32,32,8,0,9,7,3000,26310,False
+28a,beam,242.21,search,mk k t mc mi cc mi_idx it1 it2 cn kt cct1 ct cct2,,2021.6295,,True,4,64,32,64,8,2,9,6,3000,26792,True
+28b,beam,21.63,postgres,,,,,,,64,32,64,8,2,9,2,3000,17475,False
+28b,adaptive,21.3,postgres,,,,,,,32,32,32,8,0,9,3,3000,18691,False
+28c,adaptive,28.85,postgres,,,,,,,32,32,32,8,0,9,8,3000,26316,False
+28c,beam,41.38,search,mk k t mc mi cc mi_idx it1 it2 cn kt cct1 cct2 ct,1680.7885,1407.741,1.194,True,0,64,32,64,8,2,9,6,3000,23688,True
+29a,beam,111.6,postgres,,,,,,,64,32,64,8,2,18,11,3000 10000,76795,False
+29a,adaptive,46.39,postgres,,,,,,,32,32,32,8,0,9,8,3000,27961,False
+29b,adaptive,45.84,postgres,,,,,,,32,32,32,8,0,9,8,3000,27777,False
+29b,beam,62.54,postgres,,,,,,,64,32,64,8,2,9,8,3000,27768,False
+29c,beam,392.21,search,mk k t mi ci n cc mc chn it pi it3 cn an rt cct1 cct2,,3283.3514999999998,,True,4,64,32,64,8,2,26,15,3000 10000 10000 10000,137574,True
+29c,adaptive,417.31,search,mc cn t cc cct2 cct1 mk k mi it ci rt an chn pi it3 n,,4885.7195,,True,4,32,32,32,8,0,26,16,3000 10000 10000 10000,163913,False
+30a,adaptive,28.81,postgres,,,,,,,32,32,32,8,0,9,7,3000,27050,False
+30a,beam,27.81,postgres,,,,,,,64,32,64,8,2,9,5,3000,25555,False
+30b,beam,28.44,postgres,,,,,,,64,32,64,8,2,9,7,3000,26125,False
+30b,adaptive,27.71,postgres,,,,,,,32,32,32,8,0,9,7,3000,26080,False
+30c,adaptive,28.89,postgres,,,,,,,32,32,32,8,0,9,8,3000,27281,False
+30c,beam,29.07,postgres,,,,,,,64,32,64,8,2,9,6,3000,26713,False
+31a,beam,28.28,postgres,,,,,,,64,32,64,8,2,9,5,3000,26386,False
+31a,adaptive,27.95,postgres,,,,,,,32,32,32,8,0,9,6,3000,26566,False
+31b,adaptive,25.41,postgres,,,,,,,32,32,32,8,0,9,2,3000,24020,False
+31b,beam,25.76,postgres,,,,,,,64,32,64,8,2,9,2,3000,23894,False
+31c,beam,29.34,postgres,,,,,,,64,32,64,8,2,9,7,3000,27432,False
+31c,adaptive,29.12,postgres,,,,,,,32,32,32,8,0,9,7,3000,27632,False
+32a,adaptive,7.07,postgres,,,,,,,16,16,16,8,0,9,0,3000,6129,False
+32a,beam,7.57,postgres,,,,,,,60,16,60,8,2,9,0,3000,6427,False
+32b,beam,7.43,postgres,,,,,,,60,16,60,8,2,9,0,3000,6409,False
+32b,adaptive,7.6,postgres,,,,,,,16,16,16,8,0,9,0,3000,6650,False
+33a,adaptive,18.86,postgres,,,,,,,32,32,32,8,0,9,2,3000,15615,False
+33a,beam,18.88,postgres,,,,,,,64,32,64,8,2,9,1,3000,13538,False
+33b,beam,15.05,postgres,,,,,,,64,32,64,8,2,9,0,3000,9745,False
+33b,adaptive,13.02,postgres,,,,,,,32,32,32,8,0,9,0,3000,9995,False
+33c,adaptive,18.36,postgres,,,,,,,32,32,32,8,0,9,2,3000,15818,False
+33c,beam,18.61,postgres,,,,,,,64,32,64,8,2,9,1,3000,14384,False

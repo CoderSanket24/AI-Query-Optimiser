@@ -325,6 +325,44 @@ attempt nine statements at every deadline. Use the optional mode on an isolated
 benchmark database. A fresh search withdraws the prior choice for that proposal
 in the specified directory.
 
+### Beam search for JOB join orders (Phase 4B)
+
+The profiler also accepts `--beam` as a separate offline mode. Use a fresh
+profile directory for each experiment. The [full JOB comparison](ai_engine/eval/README.md#compare-beam-search-on-all-113-job-statements)
+runs both `--adaptive` and `--beam` against the same frozen PPO proposals.
+In the [recorded 113-query benchmark](ai_engine/eval/results/job_beam_report.md),
+the sum of execution times fell 4.38% versus adaptive search. The report
+separates offline search cost, changes in selected orders and timeouts.
+
+The beam retains the existing orders and adds connected left-deep alternatives,
+up to 64 orders total. At each depth, the algorithm expands only aliases linked
+to the current prefix. It keeps a path from each surviving starting alias and
+fills the remaining slots by cumulative score. For alias *a* at zero-based
+depth *d* among *n* tables, the added penalty is
+
+```text
+size(a) = log(1 + estimated scan rows for a) / max log(1 + estimated scan rows)
+penalty = (size(a) + zero-based PPO rank(a) / n) * (n - d) / max(1, links to prefix)
+```
+
+Estimates come from PostgreSQL's unhinted JSON plan. A missing base estimate
+gets 0.5. This score is a heuristic to prioritize smaller early scans and
+connected joins. It does not estimate milliseconds. The beam is bounded to
+17 relations, the largest JOB join. Larger queries retain the old generator.
+
+PostgreSQL then estimates full plans. The profiler removes plans whose JSON
+digest matches the default or a prior plan. Up to six original choices stay
+first and two new low-cost alternatives enter the eight-plan screen if
+available. Remaining places go to
+whichever pool has candidates. The adaptive deadlines, four independent
+confirmation pairs and live guard are unchanged.
+
+A confirmed order outside the original generator needs the `.beam` file next to
+its measurement JSON and `.choice` file. It contains indices into the query's
+parsed aliases. The live guard checks the permutation, join edges and hint
+digest before it checks the profile and current plans. A missing or invalid
+order falls back to PostgreSQL. No live request performs a beam search.
+
 ### Offline 12-feature JOB retraining
 
 The [JOB experiment](ai_engine/benchmarks/job/README.md) includes the 113 SQL

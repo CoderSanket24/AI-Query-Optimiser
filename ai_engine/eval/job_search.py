@@ -50,7 +50,7 @@ def selected(row, profiles, check):
     return order
 
 
-def verify(cur, row, order):
+def verify(cur, row, order, *, output_timeout_ms=120000):
     """Compare raw results separately from timing within one read-only snapshot."""
     def output(aliases):
         cur.execute(job.statement(row, aliases))
@@ -62,7 +62,7 @@ def verify(cur, row, order):
 
     cur.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
     try:
-        cur.execute("SET LOCAL statement_timeout=120000")
+        cur.execute("SET LOCAL statement_timeout = %s", (output_timeout_ms,))
         default, hinted = output(None), output(order)
         if default != hinted:
             raise ValueError("Selected and default outputs differ")
@@ -91,7 +91,7 @@ def summarize(pairs):
                 default_timeouts=4 - len(defaults))
 
 
-def compare(conn, jar, dest, row, query_id, mode):
+def compare(conn, jar, dest, row, query_id, mode, *, slow_output_timeout_ms=120000):
     dest.mkdir()
     profiles = dest / "profiles"
     src = dest / "proposal.json"
@@ -115,7 +115,10 @@ def compare(conn, jar, dest, row, query_id, mode):
         profile = json.loads((profiles / (key(row, order) + ".json")).read_text())
         info.update(summarize(profile["pairs"]))
         with conn.cursor() as cur:
-            data = verify(cur, row, order)
+            # The raw baseline may need longer than the timing budget. This
+            # deadline is local to the output check and never supplies a time.
+            limit = slow_output_timeout_ms if info["default_timeouts"] else 120000
+            data = verify(cur, row, order, output_timeout_ms=limit)
         (dest / "outputs.json").write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
         info.update(plan="ppo" if order == row["chosen_order"] else "search",
                     order=" ".join(order), identical=True)

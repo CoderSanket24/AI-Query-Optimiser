@@ -25,7 +25,19 @@ class JobSearchTest(unittest.TestCase):
             search.verify(cursor, {"query": "SELECT 1", "chosen_order": ["a", "b"]}, ["b", "a"])
         calls = [args.args[0] for args in cursor.execute.call_args_list]
         self.assertIn("REPEATABLE READ READ ONLY", calls[0])
+        cursor.execute.assert_any_call("SET LOCAL statement_timeout = %s", (120000,))
         self.assertEqual(calls[-1], "ROLLBACK")
+
+    def test_slow_reference_gets_more_time_only_inside_output_snapshot(self):
+        cursor = MagicMock()
+        cursor.description = [MagicMock()]
+        cursor.fetchmany.side_effect = [[(42,)], [(42,)]]
+        row = {"query": "SELECT 1", "chosen_order": ["a", "b"]}
+        data = search.verify(cursor, row, ["b", "a"], output_timeout_ms=1800000)
+        self.assertTrue(data["matched"])
+        cursor.execute.assert_any_call("SET LOCAL statement_timeout = %s", (1800000,))
+        self.assertEqual(cursor.execute.call_args.args[0], "ROLLBACK")
+        self.assertFalse(any("EXPLAIN" in call.args[0] for call in cursor.execute.call_args_list))
 
     def test_rejects_stale_or_mismatched_profile_selection(self):
         row = dict(query="SELECT 1", chosen_order=["a", "b"])
