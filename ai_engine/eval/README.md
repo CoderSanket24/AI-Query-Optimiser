@@ -102,3 +102,40 @@ No Python evaluation output can authorize an order on the live path.
 
 See the [113-query results](results/job_ranking_report.md) for the measured
 coverage, regressions, separate follow-up and confirmation outcomes.
+
+## Compare fixed and adaptive search
+
+The Phase 4 runner uses the same saved PPO order and optional nomination for both
+profilers. The input file is an array of JOB IDs with `chosen_order` and optional
+`preferred_order`. SQL always comes from the bundled JOB files. The five-query
+pilot and the three additional timeout cases use separate manifests. Each run
+needs a new destination and an isolated PostgreSQL instance with the JOB schema
+and `pg_hint_plan`. Supply the `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`
+and `DB_NAME` settings described above. The runner constructs the profiler's
+JDBC URL from the same host, port and database used by Python.
+
+From the project root, run the following commands in PowerShell with Java 25
+and the AI engine environment installed.
+
+```powershell
+conda activate venv
+Push-Location middleware
+.\mvnw.cmd package
+Pop-Location
+python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_pilot.json ../pilot-out
+python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_followup.json ../followup-out
+```
+
+* The order of the two modes alternates by query. Each mode uses its own scratch
+  profiles. Search, JVM startup and confirmation contribute to `profile_seconds`.
+  Independent rechecking and raw output verification are excluded.
+* Every selected order must pass a fresh Java `--check`. The runner reconstructs
+  the hint digest and verifies four alternating pairs. It executes both raw
+  SELECTs in a single read-only repeatable-read snapshot per decision, requiring
+  identical column names and one identical aggregate row. The 120-second limit
+  on this separate check has no effect on screening, confirmation or serving.
+* `comparison.csv` reports median server execution times and their ratio.
+  PostgreSQL fallbacks have no confirmed timings. Any cancelled baseline leaves
+  the aggregate speedup blank. Inspect each trial log and profile for details.
+  If checks fail, the program stops. Treat all output directories as experimental
+  evidence only. The runner never installs a profile in the live service.

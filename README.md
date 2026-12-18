@@ -294,6 +294,36 @@ as `search` in the audit and API. The signed feedback receipt retains PPO's prop
 and marks it vetoed so its training buffer excludes this execution. The UI shows
 the selected order separately from the PPO explanation.
 
+### Adaptive offline screening (Phase 4)
+
+Use `--adaptive` instead of `--search` to spend extra profiling time on uncertain
+orders. Keep each experimental directory separate from the live profile directory.
+The [paired JOB runner](ai_engine/eval/README.md#compare-fixed-and-adaptive-search)
+also checks actual aggregate results. The Java profiler alone checks timing and plan
+identity. It does not check returned rows.
+
+1. Keep the same 32-order generator and the fixed shortlist, including a valid
+   Phase 3 nomination if available. Fill up to eight places with different
+   starting relations, then the cheapest remaining distinct plans.
+2. Time the default and the candidates with a three-second statement limit.
+   A completed baseline requires a 10% reduction. A timed-out baseline requires
+   the candidate to finish within 80% of that round's limit.
+3. If every statement times out, keep every order. If PostgreSQL times out
+   and only borderline candidates finish, retry those completed candidates.
+   Increase the limit to 10, 30 and finally 50 seconds as needed. A timeout
+   has no measured duration. Stop when the default finishes and no candidate
+   qualifies, or when the final deadline yields no qualifying candidate.
+4. When more than two candidates qualify, keep at most the faster half of
+   the current field, rounding up. Repeat at the same deadline and reverse
+   the run order each round. Favor PPO in close comparisons. Test at most two
+   finalists using the existing four fresh pairs. The 50-second live limit,
+   fallback rules, plan checks and signed model are unchanged.
+
+The deadlines apply per statement. In the worst case a single screen can
+attempt nine statements at every deadline. Use the optional mode on an isolated
+benchmark database. A fresh search withdraws the prior choice for that proposal
+in the specified directory.
+
 ### Offline 12-feature JOB retraining
 
 The [JOB experiment](ai_engine/benchmarks/job/README.md) includes the 113 SQL
@@ -306,7 +336,7 @@ use its existing 14-input model and measured plan safeguards.
 The [JOB ranking protocol](ai_engine/eval/README.md#rank-candidates-on-held-out-job-structures)
 compares two ways of choosing a first candidate on held-out query structures.
 Its shortlist can nominate a fourth order through `preferred_order` on a proposal.
-Only `--search` considers this field, and only for an order the current search
+Both `--search` and `--adaptive` consider this field, and only for an order the current search
 already generated. It runs the same confirmation checks before saving any choice.
 
 ### Reuse and invalidation
