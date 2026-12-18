@@ -1,0 +1,9 @@
+job,pair,first,fixed_ms,adaptive_ms
+21a,1,search,1640.357,1180.75
+21a,2,adaptive,1574.058,1170.92
+21a,3,search,1512.536,1319.224
+21a,4,adaptive,1569.048,1155.359
+21b,1,search,1143.657,826.877
+21b,2,adaptive,1162.09,824.066
+21b,3,search,1113.067,894.423
+21b,4,adaptive,1141.532,840.768

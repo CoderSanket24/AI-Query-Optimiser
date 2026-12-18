@@ -35,6 +35,20 @@ class AdaptiveSearchTest {
     }
 
     @Test
+    void considersCloseAlternativesSharingAStartingTableWithoutALearnedNomination() {
+        var ranked = IntStream.range(0, 12)
+                .mapToObj(i -> new CandidateOrders.Ranked(
+                        List.of(i < 3 ? "same" : "t" + i, "next" + i), 1 + i * 0.01))
+                .toList();
+        var policy = ranked.getLast().order();
+        var picks = AdaptiveSearch.shortlist(ranked, policy, null);
+        assertEquals(8, picks.size());
+        assertTrue(picks.containsAll(ranked.subList(0, 3)));
+        assertTrue(picks.containsAll(CandidateOrders.shortlist(ranked, policy, null)));
+        assertTrue(picks.stream().map(p -> p.order().getFirst()).distinct().count() >= 6);
+    }
+
+    @Test
     void allTimeoutsCarryEveryOrderForwardAndTheLastOneCanWin() throws Exception {
         var proposals = List.of(PPO, BEST);
         var calls = new ArrayList<Integer>();

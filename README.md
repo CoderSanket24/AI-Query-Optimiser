@@ -303,7 +303,8 @@ also checks actual aggregate results. The Java profiler alone checks timing and 
 identity. It does not check returned rows.
 
 1. Keep the same 32-order generator and the fixed shortlist, including a valid
-   Phase 3 nomination if available. Fill up to eight places with different
+   Phase 3 nomination if available. Include the three cheapest changed plans
+   even when they share a starting table. Fill up to eight places with different
    starting relations, then the cheapest remaining distinct plans.
 2. Time the default and the candidates with a three-second statement limit.
    A completed baseline requires a 10% reduction. A timed-out baseline requires
@@ -336,8 +337,8 @@ use its existing 14-input model and measured plan safeguards.
 The [JOB ranking protocol](ai_engine/eval/README.md#rank-candidates-on-held-out-job-structures)
 compares two ways of choosing a first candidate on held-out query structures.
 Its shortlist can nominate a fourth order through `preferred_order` on a proposal.
-Both `--search` and `--adaptive` consider this field, and only for an order the current search
-already generated. It runs the same confirmation checks before saving any choice.
+Both `--search` and `--adaptive` accept a nomination only if the current search
+generated that order. Both require the same confirmation checks before saving a choice.
 
 ### Reuse and invalidation
 

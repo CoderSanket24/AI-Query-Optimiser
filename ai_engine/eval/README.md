@@ -108,7 +108,8 @@ coverage, regressions, separate follow-up and confirmation outcomes.
 The Phase 4 runner uses the same saved PPO order and optional nomination for both
 profilers. The input file is an array of JOB IDs with `chosen_order` and optional
 `preferred_order`. SQL always comes from the bundled JOB files. The five-query
-pilot and the three additional timeout cases use separate manifests. Each run
+pilot, three additional timeout cases and template 21 comparison use separate
+manifests. Each run
 needs a new destination and an isolated PostgreSQL instance with the JOB schema
 and `pg_hint_plan`. Supply the `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`
 and `DB_NAME` settings described above. The runner constructs the profiler's
@@ -124,6 +125,7 @@ Push-Location middleware
 Pop-Location
 python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_pilot.json ../pilot-out
 python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_followup.json ../followup-out
+python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_prefix.json ../prefix-out
 ```
 
 * The order of the two modes alternates by query. Each mode uses its own scratch
@@ -139,3 +141,7 @@ python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_followup.j
   the aggregate speedup blank. Inspect each trial log and profile for details.
   If checks fail, the program stops. Treat all output directories as experimental
   evidence only. The runner never installs a profile in the live service.
+
+The [Phase 4 report](results/job_search_report.md) separates the original
+shortlist results from the later experiment on template 21. Running any
+manifest on the current branch uses the revised shortlist.

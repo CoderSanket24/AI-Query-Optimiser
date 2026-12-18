@@ -26,6 +26,9 @@ final class AdaptiveSearch {
     static List<CandidateOrders.Ranked> shortlist(List<CandidateOrders.Ranked> ranked,
                                                    List<String> policy, List<String> preferred) {
         var picks = new LinkedHashSet<>(CandidateOrders.shortlist(ranked, policy, preferred));
+        // Near the top of the cost ranking, two orders can share a first
+        // table but build very different intermediate joins.
+        picks.addAll(ranked.subList(0, Math.min(3, ranked.size())));
         var starts = new HashSet<String>();
         for (var pick : picks) starts.add(pick.order().getFirst());
         for (var item : ranked) {

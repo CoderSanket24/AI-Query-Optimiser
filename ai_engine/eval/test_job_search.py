@@ -50,7 +50,7 @@ class JobSearchTest(unittest.TestCase):
             check = winner + " measured_faster (4 pairs) order=[" + ", ".join(winning) + "]\n"
             self.assertEqual(search.selected(row, path, check), winning)
 
-        for name in ["pilot", "followup"]:
+        for name in ["pilot", "followup", "prefix"]:
             manifest = Path(__file__).with_name("results") / f"job_search_{name}.json"
             for item in json.loads(manifest.read_text()):
                 self.assertEqual(search.proposal(item)["chosen_order"], item["chosen_order"])
