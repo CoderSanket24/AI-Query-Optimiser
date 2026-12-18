@@ -34,9 +34,9 @@ public final class PlanProfiler {
 
     public static void main(String[] args) throws Exception {
         List<String> options = Arrays.stream(args).skip(2).toList();
-        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search", "--adaptive").containsAll(options)
+        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search", "--adaptive", "--beam").containsAll(options)
                 || options.stream().filter(o -> !o.equals("--docker")).count() > 1) {
-            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search|--adaptive]");
+            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search|--adaptive|--beam]");
         }
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         var proposals = JSON.readValue(Files.readString(Path.of(args[0])), Proposal[].class);
@@ -81,9 +81,10 @@ public final class PlanProfiler {
             System.out.println(JSON.writeValueAsString(CandidateOrders.rank(db, sql, proposal.chosen_order)));
             return;
         }
-        if (options.contains("--search") || options.contains("--adaptive")) {
+        boolean beam = options.contains("--beam");
+        if (options.contains("--search") || options.contains("--adaptive") || beam) {
             search(db, screens, dir, sql, aliases, proposal.chosen_order, proposal.preferred_order,
-                    seed, options.contains("--adaptive"));
+                    seed, options.contains("--adaptive") || beam, beam);
         } else if (!options.contains("--check")) {
             calibrate(db, dir, sql, hint, seed);
             Files.deleteIfExists(dir.resolve(seed + ".choice"));
@@ -102,17 +103,22 @@ public final class PlanProfiler {
     }
 
     private static void search(Probe db, IntFunction<Probe> screens, Path dir, String sql, List<String> aliases,
-                               List<String> policy, List<String> preferred, String seed, boolean adaptive) throws Exception {
+                               List<String> policy, List<String> preferred, String seed, boolean adaptive, boolean beam) throws Exception {
         // Revoke the previous selection before a new search. Interrupted searches
         // must not authorize an old order after a failed screen or confirmation.
         writeAtomically(dir, seed + ".choice", CandidateOrders.FALLBACK);
-        var ranked = CandidateOrders.rank(db, sql, policy);
-        System.out.printf("Search %s distinct plans=%d%n", seed, ranked.size());
+        var pool = CandidateOrders.rank(db, sql, policy, beam);
+        var ranked = pool.ranked();
+        System.out.printf("Search %s distinct plans=%d generated=%d legacy=%d%n",
+                seed, ranked.size(), pool.generated(), pool.legacy().size());
         if (ranked.isEmpty()) return;
         List<String> queue;
         if (adaptive) {
-            var picks = AdaptiveSearch.shortlist(ranked, policy, preferred).stream()
-                    .map(CandidateOrders.Ranked::order).toList();
+            var shortlist = beam ? BeamSearch.shortlist(ranked, pool.legacy(), policy, preferred)
+                                 : AdaptiveSearch.shortlist(ranked, policy, preferred);
+            var picks = shortlist.stream().map(CandidateOrders.Ranked::order).toList();
+            System.out.printf("Screening candidates=%d beam_only=%d%n", picks.size(),
+                    picks.stream().filter(o -> !pool.legacy().contains(o)).count());
             long started = System.nanoTime();
             var orders = AdaptiveSearch.race(picks, policy, (order, cap) -> {
                 String query = order.isEmpty() ? sql : JoinHintPolicy.measured(sql, aliases, order);
@@ -132,6 +138,12 @@ public final class PlanProfiler {
             calibrate(db, dir, sql, hint, winner);
             var profile = PlanProfile.read(dir, winner);
             if (profile != null && profile.qualifies() && profile.plans().equals(inspect(db, sql, hint))) {
+                if (beam) {
+                    var order = ranked.stream().map(CandidateOrders.Ranked::order)
+                            .filter(o -> JoinHintPolicy.measured(sql, aliases, o).equals(hint))
+                            .findFirst().orElseThrow();
+                    if (!pool.legacy().contains(order)) BeamSearch.saveOrder(dir, winner, aliases, order);
+                }
                 writeAtomically(dir, seed + ".choice", winner);
                 return;
             }

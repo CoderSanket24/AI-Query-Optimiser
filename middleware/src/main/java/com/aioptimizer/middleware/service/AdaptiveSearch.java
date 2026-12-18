@@ -10,7 +10,7 @@ import static com.aioptimizer.middleware.service.PlanProfile.*;
 
 /** Offline trials only. Screening observations never become profile evidence. */
 final class AdaptiveSearch {
-    private static final int WIDTH = 8;
+    static final int WIDTH = 8;
     private static final List<Integer> DEADLINES = List.of(
             3_000, 10_000, 30_000, QueryTelemetryService.STATEMENT_TIMEOUT_MS);
     private static final List<String> DEFAULT = List.of();

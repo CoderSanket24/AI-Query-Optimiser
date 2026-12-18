@@ -145,3 +145,44 @@ python ai_engine/eval/job_search.py ai_engine/eval/results/job_search_prefix.jso
 The [Phase 4 report](results/job_search_report.md) separates the original
 shortlist results from the later experiment on template 21. Running any
 manifest on the current branch uses the revised shortlist.
+
+## Compare Beam Search on all 113 JOB statements
+
+The [Phase 4B report](results/job_beam_report.md) includes complete decisions,
+independent timing rounds and selected plans' confirmation pairs.
+
+Use the same isolated PostgreSQL instance and environment as the paired search
+runner. [The manifest](results/job_beam_113.json) binds all 113 SQL files to the
+saved B2 PPO orders from the Phase 3 experiment and the five original shortlist
+nominations. SHA-256 is computed over trimmed SQL with LF newlines. No live
+model inference or retraining occurs. Each query gets exactly the same inputs
+in both modes. Keep the JAR, data, planner settings and statistics stable.
+
+From the repository root with the packaged Java 25 middleware and the Anaconda
+environment active, run both steps in sequence. Allow several hours and keep the
+machine free of other heavy work.
+
+```powershell
+python ai_engine/eval/job_beam.py ../job-beam-run
+python ai_engine/eval/job_beam_compare.py ../job-beam-run
+```
+
+* The first command alternates which mode profiles first by SQL variant.
+  Every run gets its own directory. It records all candidate counts, screen
+  deadlines and cancellations, profiling wall time and final decisions in
+  `comparison.csv`. The `beam_winner` flag means a selected order came from
+  outside the legacy pool. Every accepted plan requires four fresh timing
+  pairs, a profile recheck and matching aggregate output in a read-only snapshot.
+  If a PostgreSQL confirmation timed out, only the separate output check gets
+  up to 30 minutes per statement to finish. The timing limit stays at 50 seconds
+  and a cancelled observation supplies no execution time.
+* The second command rechecks selected profiles and measures the default,
+  Phase 4 and Phase 4B decisions using fresh server execution times. Identical
+  SQL shares a measurement within each round. If all three statements match,
+  one observation suffices. Otherwise four rounds alternate forward and reverse
+  order. A timeout leaves its cell empty and the corresponding median unknown.
+  Results go to `verification/timings.csv` and `verification/decisions.csv`.
+* An interrupted command accepts `--resume` with the same directory, JAR
+  and manifest. Completed trials remain on disk. If the database or environment
+  changed, start a new directory. A failed comparison is never a measured win.
+  Keep all trial directories outside the live profile store.
