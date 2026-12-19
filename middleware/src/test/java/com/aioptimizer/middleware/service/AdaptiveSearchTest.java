@@ -122,7 +122,7 @@ class AdaptiveSearchTest {
         assertTrue(profile.qualifies());
         assertEquals(4, profile.pairs().size());
         assertEquals(5, db.bestRuns);
-        assertEquals(BEST, CandidateOrders.resolve(dir, SQL, new QueryFeatureExtractor().extract(SQL), PPO, seed));
+        assertEquals(BEST, CandidateOrders.resolve(dir, SQL, new QueryFeatureExtractor().extract(SQL), PPO, seed).order());
         assertThrows(SQLException.class, () -> PlanProfiler.run(db, cap -> sql -> {
             throw new SQLException("cancelled by user", "57014");
         }, dir, proposal, List.of("--adaptive")));
@@ -135,7 +135,7 @@ class AdaptiveSearchTest {
         db.regress = true;
         PlanProfiler.run(db, cap -> db, dir, proposal, List.of("--adaptive"));
         var seed = PlanProfile.key(SQL, "/*+ Leading(((a b) c)) */ " + SQL);
-        assertTrue(CandidateOrders.resolve(dir, SQL, new QueryFeatureExtractor().extract(SQL), PPO, seed).isEmpty());
+        assertTrue(CandidateOrders.resolve(dir, SQL, new QueryFeatureExtractor().extract(SQL), PPO, seed).order().isEmpty());
     }
 
     @Test

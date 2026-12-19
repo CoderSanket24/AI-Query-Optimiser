@@ -105,9 +105,13 @@ record PlanProfile(String key, String measuredAt, Plans plans, int timeoutMs, Li
     }
 
     static Plans inspect(Probe db, String sql, String hint) throws Exception {
+        return inspect(db, sql, hint, null);
+    }
+
+    static Plans inspect(Probe db, String sql, String hint, java.util.Map<String, Double> scans) throws Exception {
         String environment = digest(db.query(ENVIRONMENT).strip());
         var original = estimate(db, sql);
-        var candidate = estimate(db, hint);
+        var candidate = estimate(db, hint, scans);
         double ratio = candidate.cost / original.cost;
         if (!Double.isFinite(ratio)) throw new IllegalStateException("Invalid planner cost ratio");
         return new Plans(environment, original.hash, candidate.hash, ratio);

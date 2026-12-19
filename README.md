@@ -363,6 +363,36 @@ parsed aliases. The live guard checks the permutation, join edges and hint
 digest before it checks the profile and current plans. A missing or invalid
 order falls back to PostgreSQL. No live request performs a beam search.
 
+### Cardinality feedback for PostgreSQL fallbacks (Phase 5)
+
+The optional `--cardinality` profiler mode gives the planner another chance
+when the original beam search stores a `postgres` choice. Run it offline on
+trusted proposals in a scratch profile directory. It preserves an existing
+selection. In a fresh directory it evaluates the unhinted query first.
+
+1. A read-only PostgreSQL baseline yields estimated and observed row counts
+   for intermediate joins. The profiler compares them per loop, skips
+   parameterized inner subtrees and excludes the final join. For a parallel
+   join, estimated total output is observed rows per loop times actual loops.
+2. A fourfold discrepancy nominates a statement-local `Rows` correction.
+   PostgreSQL can then reconsider the entire join tree. If there were at
+   least 50,000 inner executions of a nested loop, the profiler also tests
+   discouraging nested loops for this statement. No database setting persists.
+3. At most four alternatives enter screening. The best two eligible
+   candidates can proceed to the same four fresh confirmation pairs as
+   Phase 4B. Only a qualifying, unchanged profile gets a new choice.
+
+For a selected plan, keep its `.rows` and measurement JSON files together
+with the seed's `.choice` file. The correction file stores numeric counts
+and bit masks into the validated proposal, plus one Boolean. The middleware
+rebuilds the hint, checks its digest and revalidates the measured plan. A bad
+or stale selection falls back to PostgreSQL. The reported order is the scan
+sequence in PostgreSQL's plan. It cannot describe the full branching tree.
+These alternate plans do not earn PPO rewards. Requests perform no additional
+calibration or training.
+
+See the [Phase 5 evaluation protocol](ai_engine/eval/README.md#test-cardinality-feedback-after-beam-search).
+
 ### Offline 12-feature JOB retraining
 
 The [JOB experiment](ai_engine/benchmarks/job/README.md) includes the 113 SQL

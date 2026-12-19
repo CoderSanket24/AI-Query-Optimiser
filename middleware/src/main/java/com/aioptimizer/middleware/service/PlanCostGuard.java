@@ -13,6 +13,7 @@ import java.sql.Statement;
 import java.nio.file.Path;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,8 +48,18 @@ public class PlanCostGuard {
         List<String> order = policy;
         if (measured) {
             try {
-                order = CandidateOrders.resolve(Path.of(properties.getProfileDirectory()), sql, graph,
+                var choice = CandidateOrders.resolve(Path.of(properties.getProfileDirectory()), sql, graph,
                         policy, PlanProfile.key(sql, seed));
+                if (choice.feedbackSql() != null) {
+                    // PostgreSQL chooses the join tree. Report scan aliases from the
+                    // verified plan and never feed this decision back as a PPO action.
+                    var scans = new LinkedHashMap<String, Double>();
+                    var decision = evaluate(sql, choice.feedbackSql(), scans);
+                    if (decision.vetoed()) return new Selection(sql, List.of(), decision, false);
+                    var leaves = CardinalitySearch.scanOrder(scans, policy);
+                    return new Selection(choice.feedbackSql(), leaves, decision, true);
+                }
+                order = choice.order();
             } catch (Exception e) {
                 log.warn("Invalid plan choice, using PostgreSQL", e);
                 return new Selection(sql, List.of(), new Decision(true, null, "error"), false);
@@ -62,6 +73,10 @@ public class PlanCostGuard {
     }
 
     public Decision evaluate(String originalSql, String hintedSql) {
+        return evaluate(originalSql, hintedSql, null);
+    }
+
+    private Decision evaluate(String originalSql, String hintedSql, Map<String, Double> scans) {
         if (originalSql == null || hintedSql == null || originalSql.equals(hintedSql)) {
             return new Decision(false, null, "identical_sql");
         }
@@ -72,7 +87,7 @@ public class PlanCostGuard {
                 return measured(originalSql, hintedSql, () -> {
                     try (Connection connection = dataSource.getConnection()) {
                         return PlanProfile.inspect(sql -> PlanProfile.jdbc(connection, sql, 2),
-                                originalSql, hintedSql);
+                                originalSql, hintedSql, scans);
                     }
                 });
             }

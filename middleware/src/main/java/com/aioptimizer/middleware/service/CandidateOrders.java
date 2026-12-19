@@ -14,20 +14,28 @@ final class CandidateOrders {
 
     // A choice holds a digest or a fallback marker. Rebuild hints from the parsed query,
     // never from text on disk. The caller must still validate the exact timing profile.
-    static List<String> resolve(Path dir, String sql, QueryFeatureExtractor.ExtractionResult graph,
-                                List<String> policy, String seedKey) throws Exception {
+    record Choice(List<String> order, String feedbackSql) {
+        Choice(List<String> order) { this(order, null); }
+    }
+
+    static Choice resolve(Path dir, String sql, QueryFeatureExtractor.ExtractionResult graph,
+                          List<String> policy, String seedKey) throws Exception {
         Path choice = dir.resolve(seedKey + ".choice");
-        if (!Files.exists(choice)) return policy;
+        if (!Files.exists(choice)) return new Choice(policy);
         String selected = Files.readString(choice).strip();
-        if (FALLBACK.equals(selected)) return List.of();
-        if (selected.equals(seedKey)) return policy;
+        if (FALLBACK.equals(selected)) return new Choice(List.of());
+        if (selected.equals(seedKey)) return new Choice(policy);
+        if (selected.startsWith(CardinalitySearch.PREFIX)) {
+            String digest = selected.substring(CardinalitySearch.PREFIX.length());
+            return new Choice(List.of(), CardinalitySearch.restore(dir, digest, sql, policy));
+        }
         var aliases = graph.tableRefs.stream().map(t -> t.alias).toList();
         for (var order : generate(graph, policy)) {
             if (PlanProfile.key(sql, JoinHintPolicy.measured(sql, aliases, order)).equals(selected)) {
-                return order;
+                return new Choice(order);
             }
         }
-        return BeamSearch.restore(dir, selected, sql, graph);
+        return new Choice(BeamSearch.restore(dir, selected, sql, graph));
     }
 
     // Keep the policy and add low-cost alternatives with distinct starting tables.
