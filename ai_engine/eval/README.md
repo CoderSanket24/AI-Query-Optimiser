@@ -186,3 +186,43 @@ python ai_engine/eval/job_beam_compare.py ../job-beam-run
   and manifest. Completed trials remain on disk. If the database or environment
   changed, start a new directory. A failed comparison is never a measured win.
   Keep all trial directories outside the live profile store.
+
+## Test cardinality feedback after beam search
+
+The [Phase 5 report](results/job_cardinality_report.md) includes all 113
+decisions and a separate reverse-order check on the changed queries.
+
+Build the current middleware JAR and activate the project's Python environment.
+Supply the completed Phase 4B directory and a **new** scratch directory.
+The previous results must belong to this JOB corpus and database. Use the
+same PostgreSQL data, statistics, pg_hint_plan and planner settings.
+
+```powershell
+python ai_engine/eval/job_cardinality.py ../job-beam-run ../job-cardinality-run
+```
+
+The runner checks all 113 proposals and their previous choices. For an existing
+winner, it invokes the Java guard's `--check` against the previous profiles.
+For each former fallback it runs the new profiler in an isolated directory.
+Previous profiles are never overwritten. No data, indexes or server-wide
+configuration changes are required. Keep the original input directory,
+database environment and JAR unchanged to resume with `--resume`.
+
+The profiler limits the feedback baseline to 15 seconds. With a completed
+baseline, each screening limit is its execution time plus 250 ms, bounded
+to 0.5–15 s. A candidate first needs a 10% improvement. Confirmation uses
+the regular 50 s deadline and four fresh pairs. For each new selection,
+the runner checks the digest, the four pairs and the raw aggregate result
+in the same snapshot as the unhinted reference. This last comparison has
+a separate 30-minute statement limit.
+
+- `comparison.csv` records the choice, feedback diagnostics and fresh timings.
+  Each final comparison uses only the same run's Phase 4B and Phase 5 SQL.
+  A retained plan has no new screening diagnostics. A baseline timeout
+  leaves the error unknown. The per-join error is the larger of estimated /
+  actual and actual / estimated, clamping each count to at least one.
+- `timings.csv` records four alternating independent rounds where decisions
+  differ. Identical statements share a single execution. A timeout leaves
+  the value and corresponding median blank.
+- `pairs.csv`, when there are new winners, contains the separate qualifying
+  runs. The profile and output files stay in the experiment directory.

@@ -51,9 +51,14 @@ def selected(row, profiles, check):
 
 
 def verify(cur, row, order, *, output_timeout_ms=120000):
+    return verify_outputs(cur, job.statement(row, None), job.statement(row, order),
+                          output_timeout_ms=output_timeout_ms)
+
+
+def verify_outputs(cur, original, selected_sql, *, output_timeout_ms=120000):
     """Compare raw results separately from timing within one read-only snapshot."""
-    def output(aliases):
-        cur.execute(job.statement(row, aliases))
+    def output(statement):
+        cur.execute(statement)
         columns = [column.name for column in cur.description]
         records = cur.fetchmany(2)
         if len(records) != 1:
@@ -63,7 +68,7 @@ def verify(cur, row, order, *, output_timeout_ms=120000):
     cur.execute("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY")
     try:
         cur.execute("SET LOCAL statement_timeout = %s", (output_timeout_ms,))
-        default, hinted = output(None), output(order)
+        default, hinted = output(original), output(selected_sql)
         if default != hinted:
             raise ValueError("Selected and default outputs differ")
         return dict(default=default, selected=hinted, matched=True)

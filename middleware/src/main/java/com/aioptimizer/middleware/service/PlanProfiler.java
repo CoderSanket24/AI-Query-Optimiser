@@ -34,9 +34,9 @@ public final class PlanProfiler {
 
     public static void main(String[] args) throws Exception {
         List<String> options = Arrays.stream(args).skip(2).toList();
-        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search", "--adaptive", "--beam").containsAll(options)
+        if (args.length < 2 || !List.of("--docker", "--check", "--rank", "--search", "--adaptive", "--beam", "--cardinality").containsAll(options)
                 || options.stream().filter(o -> !o.equals("--docker")).count() > 1) {
-            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search|--adaptive|--beam]");
+            throw new IllegalArgumentException("Expected proposals.json profile-directory [--docker] [--check|--rank|--search|--adaptive|--beam|--cardinality]");
         }
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
         var proposals = JSON.readValue(Files.readString(Path.of(args[0])), Proposal[].class);
@@ -82,22 +82,29 @@ public final class PlanProfiler {
             return;
         }
         boolean beam = options.contains("--beam");
-        if (options.contains("--search") || options.contains("--adaptive") || beam) {
+        if (options.contains("--cardinality")) {
+            CardinalitySearch.search(db, screens, dir, sql, proposal.chosen_order, seed);
+        } else if (options.contains("--search") || options.contains("--adaptive") || beam) {
             search(db, screens, dir, sql, aliases, proposal.chosen_order, proposal.preferred_order,
                     seed, options.contains("--adaptive") || beam, beam);
         } else if (!options.contains("--check")) {
             calibrate(db, dir, sql, hint, seed);
             Files.deleteIfExists(dir.resolve(seed + ".choice"));
         }
-        var selected = CandidateOrders.resolve(dir, sql, graph, proposal.chosen_order, seed);
-        if (selected.isEmpty()) {
+        var choice = CandidateOrders.resolve(dir, sql, graph, proposal.chosen_order, seed);
+        var selected = choice.order();
+        if (selected.isEmpty() && choice.feedbackSql() == null) {
             System.out.printf("%s unproven (no confirmed alternative)%n", seed);
             return;
         }
-        String selectedHint = JoinHintPolicy.measured(sql, aliases, selected);
+        String selectedHint = choice.feedbackSql() != null ? choice.feedbackSql()
+                : JoinHintPolicy.measured(sql, aliases, selected);
         var props = new GuardProperties();
         props.setProfileDirectory(dir.toString());
-        var decision = new PlanCostGuard(null, props).measured(sql, selectedHint, () -> inspect(db, sql, selectedHint));
+        var scans = choice.feedbackSql() == null ? null : new LinkedHashMap<String, Double>();
+        var decision = new PlanCostGuard(null, props).measured(sql, selectedHint,
+                () -> inspect(db, sql, selectedHint, scans));
+        if (scans != null && !decision.vetoed()) selected = CardinalitySearch.scanOrder(scans, proposal.chosen_order);
         System.out.printf("%s %s (%d pairs) order=%s%n", key(sql, selectedHint), decision.reason(),
                 decision.measuredPairs(), selected);
     }
@@ -183,7 +190,7 @@ public final class PlanProfiler {
         return queue;
     }
 
-    private static void calibrate(Probe db, Path dir, String sql, String hint, String key) throws Exception {
+    static void calibrate(Probe db, Path dir, String sql, String hint, String key) throws Exception {
         var pairs = new ArrayList<Pair>();
         Plans plans = inspect(db, sql, hint);
         System.out.printf("%s cost ratio %.4f%n", key, plans.costRatio());
@@ -210,14 +217,18 @@ public final class PlanProfiler {
         }
     }
 
-    private static Timing measure(Probe db, String sql) throws Exception {
+    static boolean timeout(SQLException e) {
+        return "57014".equals(e.getSQLState()) && e.getMessage() != null && e.getMessage().contains("statement timeout");
+    }
+
+    static Timing measure(Probe db, String sql) throws Exception {
         try {
             String result = db.query("EXPLAIN (ANALYZE, FORMAT JSON) " + sql);
             double ms = JSON.readTree(result).get(0).get("Execution Time").asDouble();
             if (!Double.isFinite(ms) || ms <= 0) throw new IllegalStateException("Invalid execution time");
             return new Timing(ms, false);
         } catch (SQLException e) {
-            if (!"57014".equals(e.getSQLState()) || !e.getMessage().contains("statement timeout")) throw e;
+            if (!timeout(e)) throw e;
             return new Timing(null, true);
         }
     }

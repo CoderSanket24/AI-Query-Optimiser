@@ -159,7 +159,7 @@ class BeamSearchTest {
         assertEquals("postgres", Files.readString(dir.resolve(seed+".choice")));
         PlanProfiler.run(probe, n -> probe, dir, proposal, List.of("--beam"));
         assertTrue(PlanProfile.read(dir,key).qualifies());
-        assertEquals(beamOnly, CandidateOrders.resolve(dir,STAR,g,PPO,seed));
+        assertEquals(beamOnly, CandidateOrders.resolve(dir,STAR,g,PPO,seed).order());
         int before = calls.size();
         PlanProfiler.run(probe, n -> probe, dir, proposal, List.of("--check"));
         assertEquals(before,calls.size());
