@@ -420,7 +420,10 @@ class PPOTrainer:
             return False
         import io
         source = io.BytesIO(verified_bytes) if verified_bytes is not None else CHECKPOINT_PATH
-        checkpoint = torch.load(source, weights_only=True)
+        checkpoint = torch.load(source, weights_only=True, map_location="cpu")
+        return self.restore_checkpoint(checkpoint)
+
+    def restore_checkpoint(self, checkpoint) -> bool:
         saved_model_state = checkpoint["model_state_dict"]
         saved_feature_weight = saved_model_state.get("feature_layer.weight")
         current_feature_weight = self.model.state_dict().get("feature_layer.weight")

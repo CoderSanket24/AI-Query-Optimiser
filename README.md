@@ -66,12 +66,60 @@ imdb_data/                      # IMDb relational dataset (21 CSV tables + schem
 | JDK | **25** | `pom.xml` targets Java 25; required by Spring Boot 4.1 |
 | Maven | 3.9+ | not required globally — the wrapper `mvnw.cmd` downloads it |
 | Python | 3.13 | for the FastAPI engine |
-| Node.js + npm | 18+ | for the Vite frontend |
+| Node.js + npm | 20.19+ or 22.12+ | Vite 8 and the React plugin, tested with Node 24 |
 | PostgreSQL | **18** | with the `pg_hint_plan` extension (see `Dockerfile`) |
 
 ---
 
 ## Setup
+
+### Windows demo with the measured JOB plans
+
+Use the existing IMDb container, Docker Desktop and the Anaconda environment
+named `venv`. From the repository root, prepare a checkout once and rebuild
+the JAR after Java changes.
+
+```powershell
+conda activate venv
+python -m pip install -r ai_engine/requirements.txt
+npm ci --prefix frontend
+Push-Location middleware
+.\mvnw.cmd package
+Pop-Location
+.\Start-GuideDemo.ps1
+```
+
+Open http://127.0.0.1:5173. The launcher uses Spring Boot on 8080, FastAPI on
+8000 and `ai_optimizer_db` on 5432. Use `-DatabaseContainer` and `-DatabasePort`
+together for a different local container. Stop the demo with
+`.\Start-GuideDemo.ps1 -Action Stop`. PostgreSQL remains available.
+This supervised demo uses the existing demo admission rules. Keep reviewed
+templates enabled for normal deployments.
+
+The launcher signs the 12-input JOB feedback checkpoint, disables online
+training and installs the [38 measured profiles](ai_engine/eval/results/job_live_profiles.json)
+under `%LOCALAPPDATA%\JoinSenseGuideDemo\job-profiles-v1`. On restart the
+installer preserves any suspended profiles. Audit and monitor state are still
+per session. The health endpoint on port 8000 should report
+`releases.optimizer.verified=true` and `releases.optimizer.input_dim=12`.
+
+| Prepared query | Expected decision on the matching database |
+|---|---|
+| JOB 11a | PPO order accepted after four paired measurements |
+| JOB 11c | Measured alternative join order |
+| JOB 2c | Cardinality feedback, with the scan sequence reported by PostgreSQL |
+| JOB 1a | Original PostgreSQL plan |
+
+The guard rechecks the exact admitted SQL, proposal, environment, both plans
+and stored timing evidence. A new database load, changed statistics, different
+literals or even internal whitespace can cause a fallback. Recalibrate against
+the target database before deploying elsewhere. A failed or unusually slow
+execution suspends its profile for later requests. No candidate search runs on
+the request path. The guard allows eight seconds for the candidate's plain
+`EXPLAIN` on measured 12–17 table orders with GEQO disabled. Other plan checks
+keep their two-second limit, and execution keeps its 50-second timeout.
+This stage measures execution through `EXPLAIN ANALYZE`.
+Returning result rows and measuring fetch time are separate work.
 
 ### 1. Database — PostgreSQL 18 + pg_hint_plan
 
@@ -129,7 +177,7 @@ SELECT-only AST validation. Use the standard profile for normal operation.
 
 ```bash
 cd "ai query optimizer/frontend"
-npm install
+npm ci
 npm run dev
 ```
 
@@ -174,15 +222,16 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
    pairs and join edges.
 4. **Spring Boot** → `POST /optimize` to FastAPI with tables, real names, join
    edges, per-alias filter estimates, and an `aliases_safe` security flag.
-5. **FastAPI** combines catalog statistics and filter estimates in a 14-feature
-   vector per relation and proposes a join order using the configured policy.
+5. **FastAPI** combines catalog statistics and filter estimates. The signed
+   JOB policy uses 12 columns, omitting the constant query membership and row
+   growth fields. Existing signed 14-input releases retain their original schema.
 6. **Spring Boot** validates the alias permutation and builds the hint locally.
    The measured plan guard keeps the admitted SQL unless the exact proposal has a current
    performance profile. The executor sets a statement timeout and
    measures `wait_time_ms` / `exec_time_ms` / `latency_ms` + active connections.
 7. **CarbonEstimator** computes CPU + I/O energy and CO₂.
-8. **Spring Boot** → `POST /feedback` with telemetry; FastAPI scores the anomaly
-   detector, computes the reward, and accumulates a PPO batch (fires at size 8).
+8. **Spring Boot** sends signed telemetry to `POST /feedback`. Training is off
+   for the demo. Substituted plans never earn credit for PPO's proposed action.
 9. Response (optimized SQL, timing, carbon, anomaly status) returns to the UI.
 
 ---
@@ -393,12 +442,26 @@ calibration or training.
 
 See the [Phase 5 evaluation protocol](ai_engine/eval/README.md#test-cardinality-feedback-after-beam-search).
 
-### Offline 12-feature JOB retraining
+### Serving the 12-feature JOB checkpoint
 
 The [JOB experiment](ai_engine/benchmarks/job/README.md) includes the 113 SQL
-variants, measurements and commands to replay the PPO training offline. Its
-12-input checkpoints are research artifacts. The live service continues to
-use its existing 14-input model and measured plan safeguards.
+variants, measurements and commands to replay the PPO training offline.
+For a manual deployment, publish `ppo_checkpoint_JOB_12f_feedback_candidate.pt`
+using the signed release process below. Set `JOINSENSE_TRAINING=off`,
+`JOINSENSE_POLICY_MODE=greedy` and `JOINSENSE_PLAN_MODE=measured`. Install
+the profiles on the middleware host from the project root before startup.
+
+```powershell
+$env:JOINSENSE_PLAN_PROFILES = Join-Path (Get-Location) 'plan-profiles/job-v1'
+python ai_engine/eval/job_profiles.py --install $env:JOINSENSE_PLAN_PROFILES
+```
+
+The 12-input release carries inference weights. Loading it with training
+enabled or with an unexpected column order triggers PostgreSQL fallback.
+`chosen_order`, `proposed_sql` and XAI describe PPO. `optimized_query` and
+`executed_sql` show the SQL actually sent to PostgreSQL. `plan_method` is
+`leading`, `cardinality` or `postgres`. For the calibration history see the
+[serving profile notes](ai_engine/eval/README.md#serving-the-measured-job-plans).
 
 ### Optional offline ranking experiment
 

@@ -44,6 +44,18 @@ class MeasuredPlanGuardTest {
     }
 
     @Test
+    void onlyWideMeasuredCandidateGetsMorePlanningTime() throws Exception {
+        var aliases = java.util.stream.IntStream.range(0,17).mapToObj(i -> "t"+i).toList();
+        var hint = com.aioptimizer.middleware.security.JoinHintPolicy.measured(SQL, aliases, aliases);
+        String candidate = "EXPLAIN (FORMAT JSON, VERBOSE) " + hint;
+        assertEquals(8, PlanCostGuard.inspectionSeconds(candidate, hint));
+        assertEquals(2, PlanCostGuard.inspectionSeconds("EXPLAIN (FORMAT JSON, VERBOSE) " + SQL, hint));
+        assertEquals(2, PlanCostGuard.inspectionSeconds("SELECT current_database()", hint));
+        assertEquals(2, PlanCostGuard.inspectionSeconds("EXPLAIN (FORMAT JSON, VERBOSE) " + HINT, HINT));
+        assertEquals(2, PlanCostGuard.inspectionSeconds("EXPLAIN ANALYZE " + hint, hint));
+    }
+
+    @Test
     void requiresHeadroomWhenPostgresTimesOut() {
         assertTrue(new Pair(false, TIMEOUT, new Timing(0.8 * CAP, false)).faster(CAP));
         assertFalse(new Pair(false, TIMEOUT, new Timing(0.8 * CAP + 1, false)).faster(CAP));

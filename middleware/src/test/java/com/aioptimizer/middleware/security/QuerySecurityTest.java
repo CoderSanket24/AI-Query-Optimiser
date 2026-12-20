@@ -74,9 +74,12 @@ class QuerySecurityTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void routeExecutesOnlyLocallyConstructedSql(boolean hinted) throws Exception {
-        String expected = hinted ? "/*+ Leading((ci t)) */ " + approved : approved;
+    @ValueSource(strings = {"accepted", "no_hint", "unprofiled"})
+    void routeExecutesOnlyLocallyConstructedSql(String outcome) throws Exception {
+        boolean hinted = outcome.equals("accepted");
+        boolean proposed = !outcome.equals("no_hint");
+        String proposal = proposed ? "/*+ Leading((ci t)) */ " + approved : approved;
+        String expected = hinted ? proposal : approved;
         var executions = new java.util.ArrayList<String>();
         var executor = new QueryTelemetryService() {
             @Override public TelemetryResult executeAndTrack(String sql) {
@@ -86,9 +89,10 @@ class QuerySecurityTest {
         };
         var guard = new PlanCostGuard(null, new com.aioptimizer.middleware.config.GuardProperties()) {
             @Override public Decision evaluate(String original, String candidate) {
-                assertTrue(hinted);
+                assertTrue(proposed);
                 assertEquals(approved, original);
-                assertEquals(expected, candidate);
+                assertEquals(proposal, candidate);
+                if (!hinted) return new Decision(true, null, "unprofiled");
                 return new Decision(false, 1.0, "allowed");
             }
         };
@@ -114,7 +118,7 @@ class QuerySecurityTest {
         var server = MockRestServiceServer.bindTo(http).build();
         String reply = """
                 {"chosen_order":["ci","t"],"hint_applied":%s,"optimized_query":"SELECT 42"}
-                """.formatted(hinted);
+                """.formatted(proposed);
         server.expect(requestTo("http://localhost:8000/optimize"))
                 .andRespond(withSuccess(reply, MediaType.APPLICATION_JSON));
         server.expect(requestTo("http://localhost:8000/feedback"))
@@ -124,6 +128,8 @@ class QuerySecurityTest {
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("executed_sql"));
         assertEquals(hinted ? List.of("ci","t") : List.of(), ((Map<?, ?>) response.getBody()).get("executed_order"));
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("optimized_query"));
+        assertEquals(proposal, ((Map<?, ?>) response.getBody()).get("proposed_sql"));
+        assertEquals(hinted ? "leading" : "postgres", ((Map<?, ?>) response.getBody()).get("plan_method"));
         assertEquals(List.of(expected), executions);
         org.mockito.Mockito.verify(audit).append(org.mockito.ArgumentMatchers.eq("execution_completed"), org.mockito.ArgumentMatchers.anyMap());
         server.verify();

@@ -3,8 +3,9 @@
 The [JOB corpus](SOURCE.md) has 113 SQL variants from 33 join structures.
 This pipeline removes the two static inputs from the table vectors used for
 this experiment. It folds the constant membership flag into the first-layer
-bias and drops zero growth. The signed serving model, online feature schema,
-demo launcher and measured plan profiles remain independent.
+bias and drops zero growth. The [Windows demo](../../../README.md#windows-demo-with-the-measured-job-plans)
+uses the signed 12-input feedback checkpoint in inference mode. Training a
+new candidate here never replaces an active release or its measured profiles.
 
 ## Replay from the archived measurements
 

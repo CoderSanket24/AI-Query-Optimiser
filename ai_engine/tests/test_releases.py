@@ -46,6 +46,30 @@ class ReleaseTests(unittest.TestCase):
             load_release("optimizer", decoder)
         decoder.assert_not_called()
 
+    def test_signed_job_checkpoint_is_inference_only_and_checks_column_order(self):
+        import torch
+        from agent import trainer_instance
+        self.source = Path(__file__).resolve().parents[1] / "checkpoints/ppo_checkpoint_JOB_12f_feedback_candidate.pt"
+        self.release(1)
+        with patch.dict(os.environ, JOINSENSE_TRAINING="on"):
+            with self.assertRaises(ValueError):
+                load_release("optimizer", trainer_instance.decode_policy)
+        with patch.dict(os.environ, JOINSENSE_TRAINING="off"):
+            actual = trainer_instance.decode_policy(self.source.read_bytes())
+            expected = torch.load(self.source, weights_only=True, map_location="cpu")
+            torch.testing.assert_close(actual.model.feature_layer.weight, expected["model_state_dict"]["feature_layer.weight"])
+            expected["feature_schema"].reverse()
+            self.source = self.root / "reordered"
+            torch.save(expected, self.source)
+            with self.assertRaises(ValueError):
+                trainer_instance.decode_policy(self.source.read_bytes())
+
+    def test_legacy_checkpoint_still_loads_for_existing_deployments(self):
+        from agent import trainer_instance
+        path = Path(__file__).resolve().parents[1] / "checkpoints/ppo_checkpoint_retrained_B2_median.pt"
+        legacy = trainer_instance.decode_policy(path.read_bytes())
+        self.assertEqual(legacy.model.feature_layer.in_features, 14)
+
     def test_modified_artifact_never_deserialized(self):
         directory = self.release(1)
         (directory / "optimizer.bin").write_bytes(b"changed")
