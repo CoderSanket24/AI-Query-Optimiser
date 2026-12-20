@@ -56,7 +56,22 @@ final class CardinalitySearch {
         var file = dir.resolve(key + ".rows");
         if (!Files.isRegularFile(file) || Files.size(file) > 2048)
             throw new IllegalArgumentException("Missing or oversized feedback");
-        String hint = JSON.readValue(Files.readString(file), Spec.class).hint(sql, policy);
+        var saved = JSON.readTree(Files.readString(file));
+        // Imported evidence can predate the live model. Restore the exact alias
+        // sequence used to measure the masks, using only validated positions.
+        var basis = saved.get("basis");
+        if (basis != null) {
+            if (!basis.isArray() || basis.size() != policy.size())
+                throw new IllegalArgumentException("Invalid mask basis");
+            var original = new ArrayList<String>();
+            for (var i : basis) {
+                if (!i.isInt() || i.asInt() < 0 || i.asInt() >= policy.size())
+                    throw new IllegalArgumentException("Invalid alias position");
+                original.add(policy.get(i.asInt()));
+            }
+            policy = original; // Spec.hint checks uniqueness before applying masks.
+        }
+        String hint = JSON.treeToValue(saved, Spec.class).hint(sql, policy);
         if (!key(sql, hint).equals(key)) throw new IllegalArgumentException("Mismatched profile key");
         return hint;
     }

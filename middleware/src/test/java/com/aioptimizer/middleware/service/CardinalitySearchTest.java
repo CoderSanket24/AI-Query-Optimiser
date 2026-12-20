@@ -28,6 +28,23 @@ class CardinalitySearchTest {
         """;
     @TempDir Path dir;
 
+    @Test void restoresTheMeasuredAliasMaskAfterAChangeOfPolicy() throws Exception {
+        // The measurement used [b,a,c]. The deployed policy now proposes [c,b,a].
+        var live = List.of("c","b","a");
+        String expected = "/*+ Rows(b a #120) */ " + SQL;
+        String key = PlanProfile.key(SQL, expected);
+        String data = """
+            {"basis":[1,2,0],"avoidLoops":false,"fixes":[{"mask":3,"rows":120}]}""";
+        var path = dir.resolve(key+".rows");
+        Files.writeString(path, data);
+        assertEquals(expected, restore(dir,key,SQL,live));
+        assertThrows(IllegalArgumentException.class, () -> restore(dir,key,SQL,ORDER));
+        for (String invalid : List.of("1,2,2", "1,2", "1,2,3", "1,2,-1", "1,null,0")) {
+            Files.writeString(path, data.replace("1,2,0",invalid));
+            assertThrows(IllegalArgumentException.class, () -> restore(dir,key,SQL,live));
+        }
+    }
+
     @Test void usesParallelTotalsOnlyForIntermediatesAndBoundsCandidates() {
         var result = analyze(PlanProfile.JSON.readTree(TREE), ORDER);
         assertEquals(List.of(new Fix(3,60000)), result.fixes());

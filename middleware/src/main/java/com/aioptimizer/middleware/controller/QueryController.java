@@ -172,7 +172,7 @@ public class QueryController {
 
             List<String> chosenOrder  = (List<String>) aiResponse.getBody().get("chosen_order");
             boolean proposedHintApplied = Boolean.TRUE.equals(aiResponse.getBody().get("hint_applied"));
-            String optimizedSql = JoinHintPolicy.build(sql, aliases, chosenOrder, proposedHintApplied);
+            String proposedSql = JoinHintPolicy.build(sql, aliases, chosenOrder, proposedHintApplied);
 
             long _guard0 = System.nanoTime();
             var selection = planCostGuard.select(sql, extraction, chosenOrder, proposedHintApplied);
@@ -201,7 +201,7 @@ public class QueryController {
 
             recordAudit("execution_authorized", Map.of("request_id", requestId,
                 "hint_applied", hintApplied, "guard_reason", guardDecision.reason(),
-                "plan_source", planSource,
+                "plan_source", planSource, "plan_method", selection.method(),
                 "executed_query_hash", com.aioptimizer.middleware.security.MerkleAudit.fingerprint(executedSql)));
 
             // Step 6: Execute query under statement_timeout guard
@@ -349,7 +349,9 @@ public class QueryController {
 
             // Step 9: Return enriched response (latency + carbon + breakdown fields)
             Map<String, Object> finalResponse = new HashMap<>(aiResponse.getBody());
-            finalResponse.put("optimized_query", optimizedSql);
+            finalResponse.put("proposed_sql", proposedSql);
+            finalResponse.put("optimized_query", executedSql);
+            finalResponse.put("plan_method", selection.method());
             finalResponse.put("latency_ms",            metrics.latencyMs);
             finalResponse.put("exec_time_ms",          metrics.execTimeMs);
             finalResponse.put("wait_time_ms",          metrics.waitTimeMs);

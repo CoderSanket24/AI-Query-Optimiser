@@ -1,0 +1,2989 @@
+{
+  "checkpoint": "958cc2837d02d846b19a1ebcc47af1204ddcc66a0fc831c8bb462f6994d03dcb",
+  "entries": [
+    {
+      "id": "2a",
+      "seed": "1b9c90fbd43d536d7396652b030a3ca6fc271bcdc1bb6b683589548ffb540ec7",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 3,
+            "rows": 41840
+          },
+          {
+            "mask": 15,
+            "rows": 7834
+          },
+          {
+            "mask": 7,
+            "rows": 148552
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "profile": {
+        "key": "53682fd9aa8267fbd49363721cade2c45fdaf2fc629493e7ed1551f810aa7dad",
+        "measuredAt": "2026-12-19T05:13:36.418486600Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "4b18e990fd6fa90974d291cd341dbd03d18f47f21d5dfc794094db50e939cebf",
+          "hinted": "9620f7e534dacf249c40b797093fce94cb37e7aec8156ddefa9ca6e4bd6d7fc1",
+          "costRatio": 1.0684995248893838
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 699.725,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 557.868,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 452.796,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 358.505,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 462.19,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 360.523,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 445.827,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 356.633,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "2b",
+      "seed": "e14f82925303931bbfb799324be5829645b2fc29912e244264671a3a3e32b545",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 15,
+            "rows": 5228
+          },
+          {
+            "mask": 3,
+            "rows": 41840
+          },
+          {
+            "mask": 7,
+            "rows": 148552
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "profile": {
+        "key": "8799859638409150d5d089653a9e6b095350aea2e9d6394a3bbb0f4050857b0e",
+        "measuredAt": "2026-12-19T05:13:48.796990900Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "fc5e9741ff5559eecfb5c735c4cb32295b3023a8578f843dc51f9bd9a28eac80",
+          "hinted": "c92999f112d0d6d927ac69bc1e744e77aec303a586ef89bbffcb584633c04592",
+          "costRatio": 1.056243149436349
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 521.299,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 438.462,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 441.226,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 352.661,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 474.465,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 350.538,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 456.792,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 347.2,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "2c",
+      "seed": "ec7f20da4958d634e6e51e3770e8cb6f62a640c132b38dce57308dc29be9988f",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 3,
+            "rows": 41840
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "profile": {
+        "key": "6a700d7bca107c57b01cf202fff3f28ca414c810b0d824ba3e6a64b131f331e1",
+        "measuredAt": "2026-12-19T05:13:59.766395100Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "73004bfd870e5555d7871d780324bd113ba5a4fb8006290e9a9deee787482432",
+          "hinted": "2971af861b1c6497b2be1e35b44ac35b2af0bd3b6f3356cbd661067f116ebe59",
+          "costRatio": 1.039017987862428
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 434.009,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 295.928,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 507.142,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 300.173,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 532.849,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 345.451,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 431.276,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 313.136,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "6d",
+      "seed": "7ad9d1e0e1026f94a1fe89cca7f45e8ad451d80913cf6d47fc277a5c153ae80a",
+      "beam": [
+        0,
+        3,
+        4,
+        2,
+        1
+      ],
+      "profile": {
+        "key": "0afdc262c6d7d5c277ef72860f10ac4cdc8992bd95b61b07f6953a652322044b",
+        "measuredAt": "2026-12-18T05:53:59.945955500Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "ce19839407fd15a9a18f0f0aedbac913c8651d14dec9fd237e7bf39af0d1a355",
+          "hinted": "2ce298b74baf6d450767cb28d9449c540181b646e7c9884e7e92835554ae77e5",
+          "costRatio": 1.1787839913701341
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3299.255,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2414.087,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3298.372,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2394.391,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3266.295,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2440.382,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3281.64,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2393.255,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "7a",
+      "seed": "7849e46c4f498e0a8017ef143f5c1772218b8099388dac56d03dbe422d20d81a",
+      "beam": [
+        1,
+        6,
+        5,
+        7,
+        4,
+        2,
+        0,
+        3
+      ],
+      "profile": {
+        "key": "f941adfaacbf223070a131d5de81594abd1cf7d8a173d19f2d902cf1fd3c487b",
+        "measuredAt": "2026-12-18T05:59:37.649455200Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "513f44ebd20d946dbb0a82cc44c43e160c1af7a033c9efc874afe42cd60aea43",
+          "hinted": "a766c569f45c4eb523ed616c5947d56f2375f0e116617a5f74e63d7d6e36ea3f",
+          "costRatio": 1.3896915326823114
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 12203.444,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2260.076,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 11617.033,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2202.62,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 11662.665,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2175.352,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 11467.686,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2227.475,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "7b",
+      "seed": "bd76f095e05a80aec36eabb7a90d397f3f86e35cff815f00741fd82909f6cb94",
+      "beam": [
+        1,
+        6,
+        5,
+        7,
+        4,
+        2,
+        0,
+        3
+      ],
+      "profile": {
+        "key": "56b28da655a3e8616094987a1a51b7ca95dbe1c8dfc2b56dbf3aa640afdfeb5d",
+        "measuredAt": "2026-12-18T06:03:40.620570800Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "08b77b4c8c0bbf9a11dbbab16d0d98d827df5ac5b744b2fb0da3af3c42868f5a",
+          "hinted": "ebfa41bb04a0621ea5d55ca047783097a021896e50237a027725437dacd1f993",
+          "costRatio": 1.3896821270226454
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3459.695,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2244.486,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3013.214,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2211.998,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2965.685,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2188.436,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3032.686,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2153.606,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "7c",
+      "seed": "c3f95c1c02e4944e0096be9bd8fa92c406e1b58d75693d0901b1d150b7780bcd",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 191,
+            "rows": 40157
+          },
+          {
+            "mask": 23,
+            "rows": 917291
+          },
+          {
+            "mask": 55,
+            "rows": 529365
+          },
+          {
+            "mask": 22,
+            "rows": 13063
+          },
+          {
+            "mask": 18,
+            "rows": 84183
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "profile": {
+        "key": "ece23514aad31d5b483dcadf03696ff1e43b19e85cbc90ceb45748d3869c6476",
+        "measuredAt": "2026-12-19T05:17:19.337854500Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "ac92c5084f4970d0803a69dee84a4cbffefed5c9e19a306f8b3a8b722066c66a",
+          "hinted": "afbfa612eb7b956dc22b645069d89a3b6e50ecc9ece1aac73adc50ab4e5583f7",
+          "costRatio": 1.0101726055306748
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 8413.169,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4347.99,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5314.463,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4457.504,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 5475.778,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4220.166,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5595.71,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4886.847,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "11a",
+      "seed": "b9853c22c002393284907b869dcd52c77faf9c0fd4ef2397180d6818c8b497e5",
+      "beam": [
+        5,
+        2,
+        4,
+        0,
+        7,
+        6,
+        3,
+        1
+      ],
+      "profile": {
+        "key": "b9853c22c002393284907b869dcd52c77faf9c0fd4ef2397180d6818c8b497e5",
+        "measuredAt": "2026-12-18T06:18:31.421844500Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "1c1b30465f3807e22180ff5f9c7195a56246d8a9c1dbad7e28a01cd70d3ddc2a",
+          "hinted": "0134dc961966c307c51d5174abba4455f115dab82e75be52d949dd51b703c9a6",
+          "costRatio": 1.120340576458774
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3794.728,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 400.503,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3716.66,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 409.866,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3725.466,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 396.806,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3710.985,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 406.696,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "11b",
+      "seed": "59270b6cde2996029f7c467cf27ecd2077ec9f004aea4fe8b2d96cd933b3215d",
+      "beam": [
+        5,
+        2,
+        7,
+        4,
+        0,
+        6,
+        3,
+        1
+      ],
+      "profile": {
+        "key": "59270b6cde2996029f7c467cf27ecd2077ec9f004aea4fe8b2d96cd933b3215d",
+        "measuredAt": "2026-12-18T06:20:41.837388200Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "0eb5fe0bfd30efeef1d981e6068084030a2f9f5abc59b092b15b52d8c5a01fd7",
+          "hinted": "f7e5e861285218f4aeb93b16b9f1cb609d90ec2b7d9d4fe5e15e6b245c52e4a2",
+          "costRatio": 3.1604953114937144
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 4982.219,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 429.806,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5032.476,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 407.827,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 4956.738,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 424.905,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 6221.249,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 480.058,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "11c",
+      "seed": "b4ce797ae33897cec9f81d8a4b8276ec3e95485a8ff03bb03d3e5237b9c878b6",
+      "beam": [
+        5,
+        2,
+        7,
+        6,
+        4,
+        0,
+        1,
+        3
+      ],
+      "profile": {
+        "key": "c4e15c282e9c3eb352925ae35a0e857e9f477da28c47600029b426d573650060",
+        "measuredAt": "2026-12-18T06:21:37.456574900Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "f266722b9b510eb590967b00d3db58cf95d154c4d4642947e70e2f56c01a7ebe",
+          "hinted": "f9fcea041c08b741b233d46d668f6f3940fc6070fb17f101042acfb0c8af60f9",
+          "costRatio": 1.1596570761597964
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 9759.199,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 513.891,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 9736.97,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 536.779,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 9685.641,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 512.142,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 9763.966,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 531.793,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "13a",
+      "seed": "4712d34c31b36eee0930ebf20642cf59d683aeefb762f25838f6adb8cf0619f2",
+      "beam": [
+        6,
+        3,
+        5,
+        0,
+        1,
+        7,
+        2,
+        8,
+        4
+      ],
+      "profile": {
+        "key": "2fd63e84a11dee0444f18614ccccad20171dce33808f25a4de3d0998ec587f4b",
+        "measuredAt": "2026-12-18T06:27:24.045586600Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "3617b57b81110ba438a2721c905d75acf72a9f060068d7572ef6689c03be02e9",
+          "hinted": "f275de78952fcbfa0f14286af80fb89177c2b51f9abbea7512324aab26a95203",
+          "costRatio": 1.1328524005609482
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3970.836,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2491.938,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3982.713,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2703.072,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3863.31,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2499.053,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3767.516,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2484.335,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "13b",
+      "seed": "b6bb6d593b9f7c9c33a4eaf04555afdd871e3ecc870e0e904276acf4f46a3bac",
+      "beam": [
+        6,
+        8,
+        7,
+        5,
+        2,
+        3,
+        0,
+        4,
+        1
+      ],
+      "profile": {
+        "key": "b6bb6d593b9f7c9c33a4eaf04555afdd871e3ecc870e0e904276acf4f46a3bac",
+        "measuredAt": "2026-12-18T06:28:21.489641Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "5fb1e1eeb4f9110ee417c3b60c37522c8b45d96451bb0154e2789df01392c6fb",
+          "hinted": "957b7446a3a64367554818e33a39597e74aa1d2cd2b104bec0c435cd61869b58",
+          "costRatio": 1.3338174814532444
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2260.451,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1628.545,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2172.209,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1416.19,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2253.563,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1439.378,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1932.959,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1406.38,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "13c",
+      "seed": "07d225638d94b8cc91721bd4e336722fcc9670b5b42302cfe01c697466f4aa1f",
+      "beam": [
+        6,
+        8,
+        7,
+        5,
+        2,
+        3,
+        0,
+        4,
+        1
+      ],
+      "profile": {
+        "key": "07d225638d94b8cc91721bd4e336722fcc9670b5b42302cfe01c697466f4aa1f",
+        "measuredAt": "2026-12-18T06:29:59.637575900Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "2d3468caae1e23b0cc1af4c112e022d0e170669e27f168669a7a3d475944f6be",
+          "hinted": "59686ee74cb85dc935912a86a27b6b29deff9a5aecb61483c70757bd631c7aee",
+          "costRatio": 1.293328461020459
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2177.412,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1381.515,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2186.118,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1328.723,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1952.054,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1385.09,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2009.534,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1406.646,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "13d",
+      "seed": "50a8d54d3d046fdc2a520c1b7e5d2a54aa801cf401605873b115be37581ac023",
+      "beam": [
+        8,
+        4,
+        5,
+        1,
+        0,
+        7,
+        2,
+        6,
+        3
+      ],
+      "profile": {
+        "key": "f870a4763ab5966c3086537609684d397f35f47962d48c5c596b4959c73dd5ed",
+        "measuredAt": "2026-12-18T06:31:55.643417600Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "6db83f0fea72b995665ea299b17966d10e787541a0721ba07a8dd489e1a32381",
+          "hinted": "01c1c897433afdecf7e581d19808f661cbcc875539f6289f231ae3cb03c41af4",
+          "costRatio": 1.6834859265908666
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 5087.602,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4091.914,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5125.18,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3947.621,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 5082.658,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 4064.041,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 4808.656,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3954.65,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "14a",
+      "seed": "8df393aa40021c0bd22f8eacd2b5596e6383098bd7d9a5a6728415b1a406bbf6",
+      "beam": [
+        6,
+        2,
+        4,
+        0,
+        7,
+        3,
+        5,
+        1
+      ],
+      "profile": {
+        "key": "9c19729dbf142da9b4522cd1c6422c00aff1dcd88ff80babba0d6f51216fcbe4",
+        "measuredAt": "2026-12-18T06:36:32.687350800Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "145541bc9786902df8fef90e723b6f4ae1e81270502637ab0e94df4eae956252",
+          "hinted": "416aa3f3a3b3c262ab5a40d23d3fec17aebf50516170503a9e1ce390b9bc6663",
+          "costRatio": 1.0526684457157267
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1881.651,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1621.781,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1760.697,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1574.642,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1740.356,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1481.95,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2003.526,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1609.665,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "14b",
+      "seed": "b5cecf9397e6ec7fe1dee6cf989fd246acdd208872eaa70cb0a3b86e93034be1",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 106,
+            "rows": 116588
+          },
+          {
+            "mask": 34,
+            "rows": 614251
+          },
+          {
+            "mask": 123,
+            "rows": 196
+          },
+          {
+            "mask": 72,
+            "rows": 259848
+          },
+          {
+            "mask": 122,
+            "rows": 19
+          }
+        ],
+        "basis": [
+          1,
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "profile": {
+        "key": "243a5165793692d8c5ca32d236255495324e5bb55d842dc77aca89f8689696af",
+        "measuredAt": "2026-12-19T05:22:28.710385400Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "c1fd550d99d2150dce8607ba89fbef2af22911637cc48570d7ad0db7888349b4",
+          "hinted": "3da76e23192cabe6fa257f8d80ff1be6305f4a7d4d62dd1ccf22b255eef95022",
+          "costRatio": 1.003084303577813
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1108.536,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 936.045,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1110.279,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 961.111,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1333.785,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 979.582,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1163.619,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 931.998,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "14c",
+      "seed": "2513b01835d16d09604e5d291ccb4bd994bc7986f379f77ceabeae8e5af5a522",
+      "beam": [
+        6,
+        2,
+        7,
+        4,
+        5,
+        0,
+        1,
+        3
+      ],
+      "profile": {
+        "key": "094ec0a54d44d4bc849daae362db50b7d37bb6e49dcf172ba108e91c3da1a982",
+        "measuredAt": "2026-12-18T06:39:32.202966100Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "7046a779ae59ace9b57145e7eb643d062b75fdcc6f369a2fd187918d8161dfdf",
+          "hinted": "86d3088d48e67d5a951c09d8238c62b43c8b148ad51578cf8e027e26c6c35e2b",
+          "costRatio": 1.0526826044609772
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2252.444,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1549.973,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2137.332,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1573.921,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2262.364,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1611.314,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2153.27,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1554.049,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "15c",
+      "seed": "717ecd347155b2883cf9c1a13347c3407c79bb3f074bbe77d7849b827c7ab69e",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 81,
+            "rows": 1782
+          },
+          {
+            "mask": 373,
+            "rows": 2647
+          },
+          {
+            "mask": 17,
+            "rows": 1783
+          },
+          {
+            "mask": 341,
+            "rows": 2884
+          },
+          {
+            "mask": 85,
+            "rows": 2884
+          },
+          {
+            "mask": 375,
+            "rows": 7964
+          },
+          {
+            "mask": 383,
+            "rows": 7964
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "profile": {
+        "key": "9b2d4a8d384d57cf5066b728671684eda0935a844b2141eae90338980efbc754",
+        "measuredAt": "2026-12-19T05:23:06.055459600Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "2f0ff5ae292f4f1dcb603a6940c4f61d89d29431e3eb63dbdba513a918276981",
+          "hinted": "00acc7f57e9acad97676334fdf066cc2c1bdba0c1d3829ea5113b9abc4adca45",
+          "costRatio": 1.0036994116932476
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 809.408,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 725.213,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 815.04,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 726.819,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 839.688,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 727.767,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 808.371,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 722.283,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "17a",
+      "seed": "09c62b019ce311ca6e35f85093678f029fbc13409edc6561964e8c1458a89a9d",
+      "rows": {
+        "avoidLoops": true,
+        "fixes": [],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "profile": {
+        "key": "3c1366b7324a5e326723c29d0a23cd8c580d57f50947dd32a9ae7f18fd77ba89",
+        "measuredAt": "2026-12-19T05:25:24.394118800Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "6b5b15f8546da8db9c34b33c229bd7c657ccfa63d9d8b2517c7893ee6b04ad9b",
+          "hinted": "0c960a1bcc9170b72767c11742d16a0f96ac58eca42d1fc180bb33f8632d9897",
+          "costRatio": 1.223645374800606
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 4420.608,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2999.35,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 4412.486,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3088.77,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 4310.699,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3123.427,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 4340.27,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2982.061,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "17b",
+      "seed": "fd71f1d0f04d9bca16ff7f1c9fff604912602b3440127e6a53209bbad2356632",
+      "beam": [
+        0,
+        5,
+        6,
+        4,
+        2,
+        3,
+        1
+      ],
+      "profile": {
+        "key": "24235885f71fe33bea33f9269933c7bd633ef954ddd57a5f5fe539a0ef7ec947",
+        "measuredAt": "2026-12-18T07:08:41.160422600Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "2d526a33657419176e6664d86b2ddea4ea790dab0ec9c5f4e96d92930aa8c054",
+          "hinted": "cce25db2e1ebe681dc406a5dfd5eb3adab238dea1de2ef8992be571cc1c79ab4",
+          "costRatio": 1.2072849974598439
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 7802.862,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3868.498,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5474.864,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3902.654,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 7945.553,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3868.15,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5539.693,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3767.479,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "17c",
+      "seed": "e724aed9e79a8875c0940497b58dd17ea2088659776888797d9bd5e0ee992987",
+      "beam": [
+        0,
+        5,
+        6,
+        4,
+        2,
+        3,
+        1
+      ],
+      "profile": {
+        "key": "6c29473894687c4f1b42242837d03a0c1cbfac9bc2199262c378a03bf87525b7",
+        "measuredAt": "2026-12-18T07:11:25.823607400Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "ac6e30bf6190b7043d1844bf064816ee09f0c5e3ac03434dc5c8b3b02d9419eb",
+          "hinted": "851386d9be04c115bd0051d08c77efbd12bacb53b3427da42d183906f1e3493c",
+          "costRatio": 1.2072849974598439
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 5250.02,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3806.266,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5021.194,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3787.35,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 5228.803,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3743.25,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 5103.845,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3928.48,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "17d",
+      "seed": "5d147219cc9e8ffc6e9e07b8d70715237d7f708376756f3a40a2bc278612fbea",
+      "beam": [
+        0,
+        5,
+        6,
+        4,
+        2,
+        3,
+        1
+      ],
+      "profile": {
+        "key": "3a89bc1066e915ccf2b73d32944f75e7d26e115a84342a97cf9875bc794c76c4",
+        "measuredAt": "2026-12-18T07:19:23.964740200Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "4243f04fc090e3a7e7e04faf6f9e4f81515e1b401452d97018c93736fd06c757",
+          "hinted": "2b55a1525d248e09be4d9f0d616acef3e4710c2543b9d7150967a905498ead70",
+          "costRatio": 1.2072849974598439
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 9398.937,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 7219.416,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 8881.54,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 6842.946,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 8669.969,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 6773.773,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 9177.615,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 6834.413,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "19d",
+      "seed": "85ec33968aa56b1562c6425ca12c53c57654b0e9a33ff39dd31ac0a74d2d5ec1",
+      "rows": {
+        "avoidLoops": true,
+        "fixes": [
+          {
+            "mask": 831,
+            "rows": 3229056
+          },
+          {
+            "mask": 895,
+            "rows": 787043
+          },
+          {
+            "mask": 827,
+            "rows": 341836
+          },
+          {
+            "mask": 571,
+            "rows": 498048
+          },
+          {
+            "mask": 563,
+            "rows": 498436
+          },
+          {
+            "mask": 547,
+            "rows": 547117
+          },
+          {
+            "mask": 34,
+            "rows": 3036719
+          }
+        ],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "profile": {
+        "key": "37c012480973eaf46ac489be245a24d08fecc2d4d1cfb56937e1525dddf4053d",
+        "measuredAt": "2026-12-19T05:30:46.130018Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "81f7a841b76fb922e706e62b66b5e65cc627005ab86e1ca2284046234961ad07",
+          "hinted": "36ec8cae70fbf880876819c9b87ee8eb66398d14001e30acb46b13d4d4d5b342",
+          "costRatio": 1.2766253921888873
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 6942.075,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5522.912,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 7370.508,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5770.268,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 8232.136,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5981.451,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 7108.927,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5662.13,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "20a",
+      "seed": "9c473c7771ac6deceb95fa7ff3cb9b36eb94ceb518dbd3c89f7d9f4a5f40642d",
+      "beam": [
+        4,
+        3,
+        9,
+        7,
+        0,
+        5,
+        8,
+        6,
+        1,
+        2
+      ],
+      "profile": {
+        "key": "be66cd71e70fca2a39934999b5c8ee3601713170db2518fbdabb6aff5eb26e27",
+        "measuredAt": "2026-12-18T07:54:58.538200100Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "afa99c45673bb46e4ff5cc3bde98926343874b3c7e0985fa8ad8451464f4a54a",
+          "hinted": "09f42d7a596c8ece28e778a36069ac9fe8431fae27f13d3881e52c043da69265",
+          "costRatio": 1.1473248637041444
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3028.675,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2593.463,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3018.803,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2428.26,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2943.884,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2311.563,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3051.831,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2324.439,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "20b",
+      "seed": "ac4898ef52ee9b574c2f3f11947a54a7f36423e8fa6b01694b308004a52466e2",
+      "rows": {
+        "avoidLoops": true,
+        "fixes": [],
+        "basis": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "profile": {
+        "key": "bc43f947713ed67612223c28b7b0c43d77808654e1e061c8db557f658cb2a54d",
+        "measuredAt": "2026-12-19T05:33:03.672921100Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "f4f88b32a1064714b0c8ca6c7a43ec39b62d40057a19d074ecfb578064e2c77d",
+          "hinted": "5ac4b4d90940429fc9be013712a312c303d4af6a57580f354b83b78527edd907",
+          "costRatio": 1.3317239011554398
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3355.267,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2795.686,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3190.513,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2362.74,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3118.168,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2480.078,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2969.08,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2611.433,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "21a",
+      "seed": "6c71afa3b76933364f67d2edf1716744b169884be73b2ad474ce76cce53f9fdb",
+      "beam": [
+        6,
+        2,
+        5,
+        8,
+        7,
+        3,
+        4,
+        0,
+        1
+      ],
+      "profile": {
+        "key": "941de2e1ff3bba59cd00725e120c03d3e5488057f5fc779c977f182092fef88b",
+        "measuredAt": "2026-12-18T07:58:15.457326Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "f8fc31cc4c42306f0ca07818743603d07d00c938641a311b72b48fff3256846d",
+          "hinted": "1693e9428ba0d054b5222b4075db3701fa3f06c753331b6d028debd61a982873",
+          "costRatio": 1.0344691059254254
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3044.206,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1191.069,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3016.015,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1201.709,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3005.855,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1189.524,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2955.93,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1247.76,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "21b",
+      "seed": "c0eddd498d32fe5d0064057cc64444027f97ca9d6a4bbd79c1cb496d551d9064",
+      "beam": [
+        6,
+        2,
+        5,
+        8,
+        7,
+        3,
+        4,
+        0,
+        1
+      ],
+      "profile": {
+        "key": "0fa94fb34985bd29c8610d873021d2692bf45b06a393470fe3375da5ec121705",
+        "measuredAt": "2026-12-18T08:00:21.274482700Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "38edc8bb8b23b12f9c321a13272d210f00b90058d52d87da94cf59e4e6b6c4e5",
+          "hinted": "ea99bebb43bced5f58685851d2c0ac6fb4f96079f3aacc32a945646259ba8726",
+          "costRatio": 1.0390084206596328
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1249.149,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 882.683,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1170.668,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 876.665,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1293.519,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 890.653,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1183.539,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 893.688,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "22a",
+      "seed": "5950158f228cdf67e41c2a30a2892a5c32b46a685a3673dee30fb19d6d17f08d",
+      "beam": [
+        9,
+        4,
+        7,
+        2,
+        10,
+        5,
+        8,
+        3,
+        6,
+        0,
+        1
+      ],
+      "profile": {
+        "key": "18248852a65128b94c61b5e60249ce4c2ea84d0829173189f3d8dc9f38d81999",
+        "measuredAt": "2026-12-18T08:01:50.937469800Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "50122747dee906b167f5030cc504a1a655f649d84fa254edb2509b0da9505c9a",
+          "hinted": "de75099f8b1304a790a33d8970d553f459bd710a3d13792e297891a991f5a6e3",
+          "costRatio": 1.0444424277137705
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1400.231,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1247.485,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1524.293,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1273.614,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1416.297,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1274.603,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1576.693,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1331.595,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "22c",
+      "seed": "81c552685ba79180b3e0971c4bba59c50c10256a32a31b5808c2ff84024297c9",
+      "beam": [
+        9,
+        4,
+        7,
+        2,
+        10,
+        5,
+        8,
+        3,
+        6,
+        0,
+        1
+      ],
+      "profile": {
+        "key": "caa2526269c89595a18bcb35eac1266fe5ec41492c11cb702a8179866bc14051",
+        "measuredAt": "2026-12-18T08:04:20.236753700Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "7e02549eba0ae25d639dc8fe559d75319ebbb4f1d367d1e836748543023db37c",
+          "hinted": "1d3d2f94f6ed1061ca867d542e6ecb42fa71ab3049ff89021df3e30302d86ace",
+          "costRatio": 1.0490544516291438
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2771.205,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1281.66,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2876.503,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1239.582,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2586.835,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1265.28,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2638.886,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1256.763,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "22d",
+      "seed": "738f329a5b3c5d3927efe9d073a5e627c6f3607a7ec1418c2a4355cd511b8954",
+      "rows": {
+        "avoidLoops": false,
+        "fixes": [
+          {
+            "mask": 767,
+            "rows": 64848
+          },
+          {
+            "mask": 1023,
+            "rows": 46281
+          },
+          {
+            "mask": 754,
+            "rows": 44414
+          },
+          {
+            "mask": 755,
+            "rows": 460150
+          },
+          {
+            "mask": 759,
+            "rows": 4115
+          },
+          {
+            "mask": 226,
+            "rows": 213239
+          },
+          {
+            "mask": 242,
+            "rows": 64250
+          },
+          {
+            "mask": 34,
+            "rows": 614251
+          }
+        ],
+        "basis": [
+          1,
+          0,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
+      },
+      "profile": {
+        "key": "650c28f27275bbdeb94a00b27b0d7790a09b32f7cec65c6d62a6fd51c60708ed",
+        "measuredAt": "2026-12-19T05:35:03.013813400Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "7a86dc67f92c2eb6fc33f783e8dda14d3e1a41cad773b3dcc0f4fc23cc2bf62e",
+          "hinted": "417148481508879858c9192d3967ced5d04a8e2ab22883feb93eef4f1cb3d89a",
+          "costRatio": 1.0029963753523963
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1996.388,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1408.14,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1895.899,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1331.071,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1928.309,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1367.695,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 2050.764,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1303.709,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "25c",
+      "seed": "da23e5dac637450cb76bb9c3b3b301cb1abfc4e92ace8a0e773ad1faee327816",
+      "beam": [
+        6,
+        3,
+        8,
+        0,
+        7,
+        4,
+        1,
+        5,
+        2
+      ],
+      "profile": {
+        "key": "199a289fbbfc6e0c956f831be057fe0f96c1557093197a589dfb33978776522d",
+        "measuredAt": "2026-12-18T08:12:28.667648400Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "f59535ff2e8138d4a112f64c3927e0233c1cb4eca110ff968bc69887af61d3a9",
+          "hinted": "b036bf87dbe2a11b2fecc7bf563fa166858be0f668c495141bb9153f04ad7f9e",
+          "costRatio": 1.0271345984606834
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 3056.155,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2512.789,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3075.762,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2533.581,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 2989.727,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2576.094,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 3149.804,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 2660.367,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "26a",
+      "seed": "a8966f50860f0fe44d1e0ef4d1a2d95a4ddcd3526c4f3a8a5d5809e9daa128f2",
+      "beam": [
+        9,
+        6,
+        11,
+        8,
+        4,
+        0,
+        3,
+        10,
+        5,
+        7,
+        1,
+        2
+      ],
+      "profile": {
+        "key": "fd23e82fb125ec349dd380285be8076c8d05f465440c98ab43819bac4c972a48",
+        "measuredAt": "2026-12-18T08:23:03.068509100Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "93213d1eb99a3046358db36a63a19431cf1c94fe972f1fa825c5bae6580a1b68",
+          "hinted": "c350f5a371db81f6fd6e4f409a864165be1d7131da05fc389ecb7bef769dc0a3",
+          "costRatio": 1.5337506804213301
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 8490.682,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5629.03,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 8647.801,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5259.954,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 8140.718,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5439.037,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 8536.052,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 5387.839,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "26c",
+      "seed": "3f7fd320b9a3f2b482f2ad21a0ee1e2fc48c98063adb49d52217a7a6c45f8f7e",
+      "beam": [
+        4,
+        3,
+        11,
+        9,
+        6,
+        0,
+        8,
+        10,
+        5,
+        7,
+        1,
+        2
+      ],
+      "profile": {
+        "key": "31456df298251b322698e6edef5cdbaecf46dc85e10324c6c4af2891e6711c55",
+        "measuredAt": "2026-12-18T08:32:21.001467800Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "e8f0fc481d426dca8ff144a0330a651c0a027fdc0f747b46f1f935caacd7f2e6",
+          "hinted": "8d8fa4c99d362039283d30405d4ff558c26e9975308813895f5c632f29355ac5",
+          "costRatio": 1.6553910722783491
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 21773.68,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3342.269,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 21960.915,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3554.133,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 22919.929,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3601.377,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 21562.075,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 3344.133,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "27a",
+      "seed": "a204225716b07a1882635278c419748f6b82ad3732564e110e1986ff1fc63eb6",
+      "beam": [
+        8,
+        10,
+        6,
+        11,
+        0,
+        1,
+        2,
+        7,
+        4,
+        3,
+        9,
+        5
+      ],
+      "profile": {
+        "key": "05340b3910d8f8cf1b6016d1b67aaa4c676154fa8c228aab5a330c5a22e25eda",
+        "measuredAt": "2026-12-18T08:35:02.508356900Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "9df7027d452475136dcf3e61a05a73971d6cb10a7364aa7ff51823365b69a6e6",
+          "hinted": "8d6420b839fba088ccf2d31b4a6ee6a436959dbf24cf495d90eae690a9d53be6",
+          "costRatio": 1.1409585327954979
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 7517.917,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1258.286,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 7460.971,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1271.011,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 7332.36,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1350.06,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 7413.501,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1385.628,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "27b",
+      "seed": "c5dc16a9c52f5c3b7b14b48b0ece4d9b816def506ab0d4515cc8babc4f0d9d49",
+      "beam": [
+        8,
+        10,
+        6,
+        0,
+        1,
+        2,
+        7,
+        4,
+        3,
+        11,
+        9,
+        5
+      ],
+      "profile": {
+        "key": "fbdb80f2ac0384ef2727e154906400307621fb9bd588b982f6c7baba4b4a783d",
+        "measuredAt": "2026-12-18T08:39:26.583566200Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "625420819da79459865c4206ebe4b370f7b18da02e5f70472a8c818006a44f38",
+          "hinted": "30587fe9713e6c0a854d764bf9e6481a5c4b35a2b73361a1df94e0809152b5b0",
+          "costRatio": 1.1396755187959393
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 14297.907,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1309.138,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 14198.983,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1317.906,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 14098.174,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1423.039,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 14075.061,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1327.56,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "28a",
+      "seed": "ce0a9cfad46dc1f015ee0c6cf6abb3f8be89ca36dbef93aeef6f022890013fbe",
+      "beam": [
+        12,
+        7,
+        13,
+        9,
+        10,
+        0,
+        11,
+        5,
+        6,
+        3,
+        8,
+        1,
+        4,
+        2
+      ],
+      "profile": {
+        "key": "9318d2da08f63ba65a5bb230fe705e2489948aac8a564e8f11bf24d6bb7615e3",
+        "measuredAt": "2026-12-18T09:18:15.723895900Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "92c54717a5cd42e8902214bdbeff3a2bbd793b20416f3048c3aba714610381bc",
+          "hinted": "92fec130272c001c4cfbc9eee6e694f4e14a496695c9dfa33975d7b98df8f8f9",
+          "costRatio": 1.0510542645713252
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 2057.042,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 2072.318,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 1977.354,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 1986.217,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "28c",
+      "seed": "aff8cda8a4eb11d6175972f50e48c3c911402eab04f0160bf0546088a5b68b3d",
+      "beam": [
+        12,
+        7,
+        13,
+        9,
+        10,
+        0,
+        11,
+        5,
+        6,
+        3,
+        8,
+        1,
+        2,
+        4
+      ],
+      "profile": {
+        "key": "28bfa7eceb459b5fb9b2a117c186c4096fd026656e528330ae3f3ec8816ebcb1",
+        "measuredAt": "2026-12-18T08:55:17.745662500Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "215d587f23e08f04aa69f38e2576c75c50fc9ed4e4e8c9295848638ab75f0d7f",
+          "hinted": "3959c5bb2aeeb85be2643ae6db796b00843be270538d7b363f39a80038215d1c",
+          "costRatio": 1.051619033894203
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1870.097,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1436.69,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1700.817,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1343.917,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": 1632.462,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1378.792,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": 1660.76,
+              "timedOut": false
+            },
+            "candidate": {
+              "executionMs": 1448.838,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    },
+    {
+      "id": "29c",
+      "seed": "c3f65eec50bf53579da2f61c3c90e30b9c26e7373b5bc46e87f37ebe599c3800",
+      "beam": [
+        12,
+        9,
+        16,
+        11,
+        5,
+        13,
+        1,
+        10,
+        4,
+        7,
+        14,
+        8,
+        6,
+        0,
+        15,
+        2,
+        3
+      ],
+      "profile": {
+        "key": "dd22f9706140177ed783e86798b0685104a3cc4ac42e9f185c852cf2dbf2a9fa",
+        "measuredAt": "2026-12-18T11:23:55.229021500Z",
+        "plans": {
+          "environment": "47673907f5daedfc81aaa097ffac7265a1d1c688742c1b471a0d324a4627d9b8",
+          "original": "43334188fb6b5816ec6a831b2353b4b7bf5b4e14b880b7bc655b35e8c5cc37df",
+          "hinted": "fc64932bcc6970342d34ec58d055ce97f5f7012a6f7b63e8dcafd29688a11d9c",
+          "costRatio": 1.0595989355050313
+        },
+        "timeoutMs": 50000,
+        "pairs": [
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 3272.857,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 3217.458,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": false,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 3502.079,
+              "timedOut": false
+            }
+          },
+          {
+            "candidateFirst": true,
+            "postgres": {
+              "executionMs": null,
+              "timedOut": true
+            },
+            "candidate": {
+              "executionMs": 3293.846,
+              "timedOut": false
+            }
+          }
+        ],
+        "suspendedAfterMs": null
+      }
+    }
+  ]
+}

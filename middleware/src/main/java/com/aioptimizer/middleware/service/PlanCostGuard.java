@@ -33,7 +33,12 @@ public class PlanCostGuard {
         this.properties = properties;
     }
 
-    public record Selection(String sql, List<String> order, Decision decision, boolean alternate) {
+    public record Selection(String sql, List<String> order, Decision decision, boolean alternate,
+                            boolean cardinality) {
+        public Selection(String sql, List<String> order, Decision decision, boolean alternate) {
+            this(sql, order, decision, alternate, false);
+        }
+        public String method() { return !applied() ? "postgres" : cardinality ? "cardinality" : "leading"; }
         public boolean applied() { return !order.isEmpty(); }
         public boolean skipPolicyFeedback() { return alternate || decision.vetoed(); }
     }
@@ -57,7 +62,7 @@ public class PlanCostGuard {
                     var decision = evaluate(sql, choice.feedbackSql(), scans);
                     if (decision.vetoed()) return new Selection(sql, List.of(), decision, false);
                     var leaves = CardinalitySearch.scanOrder(scans, policy);
-                    return new Selection(choice.feedbackSql(), leaves, decision, true);
+                    return new Selection(choice.feedbackSql(), leaves, decision, true, true);
                 }
                 order = choice.order();
             } catch (Exception e) {
@@ -76,6 +81,13 @@ public class PlanCostGuard {
         return evaluate(originalSql, hintedSql, null);
     }
 
+    static int inspectionSeconds(String statement, String candidate) {
+        // Only a qualifying, locally built 12–17 way Leading plan can enter
+        // this path. With GEQO off, planning 29c alone exceeded two seconds.
+        return candidate.startsWith("/*+ Set(geqo off) Leading(")
+                && statement.equals(PlanProfile.EXPLAIN + candidate) ? 8 : 2;
+    }
+
     private Decision evaluate(String originalSql, String hintedSql, Map<String, Double> scans) {
         if (originalSql == null || hintedSql == null || originalSql.equals(hintedSql)) {
             return new Decision(false, null, "identical_sql");
@@ -86,7 +98,8 @@ public class PlanCostGuard {
             if (properties.getMode() == GuardProperties.Mode.MEASURED) {
                 return measured(originalSql, hintedSql, () -> {
                     try (Connection connection = dataSource.getConnection()) {
-                        return PlanProfile.inspect(sql -> PlanProfile.jdbc(connection, sql, 2),
+                        return PlanProfile.inspect(sql -> PlanProfile.jdbc(connection, sql,
+                                        inspectionSeconds(sql, hintedSql)),
                                 originalSql, hintedSql, scans);
                     }
                 });

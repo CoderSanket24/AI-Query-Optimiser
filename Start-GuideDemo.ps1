@@ -1,7 +1,8 @@
 param(
     [ValidateSet('Start','Status','Token','Merkle','Stop')][string]$Action = 'Start',
     [ValidateSet('8080','18080')][int]$MiddlewarePort = 8080,
-    [ValidateRange(1,65535)][int]$DatabasePort = 5432
+    [ValidateRange(1,65535)][int]$DatabasePort = 5432,
+    [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_.-]*$')][string]$DatabaseContainer = 'ai_optimizer_db'
 )
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $env:LOCALAPPDATA 'JoinSenseGuideDemo'
@@ -86,7 +87,14 @@ $jar = Join-Path $middle 'target\middleware-0.0.1-SNAPSHOT.jar'
 if (!(Test-Path $jar) -or !(Test-Path $python)) { throw 'This machine needs the built middleware JAR and the project Conda venv.' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($jar)
-try { if (!$archive.GetEntry('BOOT-INF/classes/com/aioptimizer/middleware/security/MerkleAudit.class')) { throw 'Rebuild the middleware JAR with the Merkle feature first.' } } finally { $archive.Dispose() }
+try {
+    if (!$archive.GetEntry('BOOT-INF/classes/com/aioptimizer/middleware/service/CardinalitySearch.class') -or
+        (Get-Item $jar).LastWriteTimeUtc -lt (Get-Item (Join-Path $middle 'src/main/java/com/aioptimizer/middleware/service/CardinalitySearch.java')).LastWriteTimeUtc) {
+        throw 'Rebuild the middleware JAR with .\mvnw.cmd package in middleware first.'
+    }
+} finally { $archive.Dispose() }
+$profileDir = Join-Path $base 'job-profiles-v1'
+Invoke-Python (Join-Path $engine 'eval\job_profiles.py') --install $profileDir
 $dir = Join-Path $base ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $dir | Out-Null
 $services = New-Object 'System.Collections.Generic.List[object]'
@@ -96,17 +104,18 @@ function Set-DemoEnv($name,$value) {
     [Environment]::SetEnvironmentVariable($name,$value,'Process')
 }
 try {
-    $info = docker inspect ai_optimizer_db | ConvertFrom-Json
-    if ($LASTEXITCODE -ne 0 -or !$info) { throw 'Open Docker Desktop and check the ai_optimizer_db container.' }
-    if (!$info.State.Running) { docker start ai_optimizer_db; if ($LASTEXITCODE -ne 0) { throw 'Database startup failed.' } }
+    $info = docker inspect $DatabaseContainer | ConvertFrom-Json
+    if ($LASTEXITCODE -ne 0 -or !$info) { throw "Open Docker Desktop and check the $DatabaseContainer container." }
+    if (!$info.State.Running) { docker start $DatabaseContainer; if ($LASTEXITCODE -ne 0) { throw 'Database startup failed.' } }
     $ready = $false
     for ($i=0; $i -lt 30; $i++) {
-        docker exec ai_optimizer_db pg_isready -U postgres -d ai_optimizer | Out-Null
+        docker exec $DatabaseContainer pg_isready -U postgres -d ai_optimizer | Out-Null
         if ($LASTEXITCODE -eq 0) { $ready=$true; break }
         Start-Sleep 1
     }
     if (!$ready) { throw 'Database readiness check failed.' }
     $password = @($info.Config.Env | Where-Object { $_ -like 'POSTGRES_PASSWORD=*' })[0] -replace '^POSTGRES_PASSWORD=',''
+    if (!$password) { $password = $env:DB_PASSWORD }
     $token = [guid]::NewGuid().ToString('N')
     $credential = New-Object System.Management.Automation.PSCredential('demo',(ConvertTo-SecureString $token -AsPlainText -Force))
     $credential | Export-Clixml "$dir\admin.xml"
@@ -114,7 +123,7 @@ try {
     try {
         Invoke-Python -m security.create_keys "$dir\feedback"
         Invoke-Python -m security.create_keys "$dir\release-key"
-        Invoke-Python -m security.sign_release optimizer checkpoints/ppo_checkpoint_retrained_B2_median.pt "$dir\release" --version 1 --key "$dir\release-key\private.pem"
+        Invoke-Python -m security.sign_release optimizer checkpoints/ppo_checkpoint_JOB_12f_feedback_candidate.pt "$dir\release" --version 1 --key "$dir\release-key\private.pem"
         Invoke-Python -m security.sign_release forest checkpoints/isolation_forest.pkl "$dir\release" --version 1 --key "$dir\release-key\private.pem"
     } finally { Pop-Location }
     Invoke-Python $verify keys --directory "$dir\audit-keys"
@@ -123,6 +132,7 @@ try {
         JOINSENSE_ADMIN_TOKEN=$token; JOINSENSE_MONITOR_MODE='observe'; JOINSENSE_MONITOR_THRESHOLD='1'; JOINSENSE_MONITOR_WARMUP='2'; JOINSENSE_MONITOR_STATE="$dir\monitor.json"
         JOINSENSE_AUDIT_DIR="$dir\audit"; JOINSENSE_AUDIT_PRIVATE_KEY="$dir\audit-keys\audit-private.pem"; JOINSENSE_AUDIT_PUBLIC_KEY="$dir\audit-keys\audit-public.pem"
         JOINSENSE_FEEDBACK_PRIVATE_KEY="$dir\feedback\private.pem"; JOINSENSE_FEEDBACK_PUBLIC_KEY="$dir\feedback\public.pem"
+        JOINSENSE_PLAN_MODE='measured'; JOINSENSE_PLAN_PROFILES=$profileDir
         JOINSENSE_RELEASE_DIR="$dir\release"; JOINSENSE_RELEASE_STATE="$dir\versions.sqlite"; JOINSENSE_RELEASE_PUBLIC_KEY="$dir\release-key\public.pem"; JOINSENSE_POLICY_MODE='greedy'; JOINSENSE_TRAINING='off'; PYTHONUTF8='1'
     }
     foreach ($s in $settings.GetEnumerator()) { Set-DemoEnv $s.Key $s.Value }
@@ -140,7 +150,7 @@ try {
             $initial=Invoke-RestMethod "$monitor/audit" -Headers $headers -TimeoutSec 3
             $page=Invoke-WebRequest 'http://127.0.0.1:5173/' -UseBasicParsing -TimeoutSec 3
         } catch { Start-Sleep 1; continue }
-        if (!$health.releases.optimizer.verified -or !$health.releases.forest.verified) { throw 'Model release verification failed.' }
+        if (!$health.releases.optimizer.verified -or $health.releases.optimizer.input_dim -ne 12 -or !$health.releases.forest.verified) { throw 'Expected a verified 12-feature policy and forest.' }
         if ($page.Content -notmatch '/src/main.jsx' -or $status.mode -ne 'observe' -or $status.warmup -ne 2 -or $status.threshold -ne 1 -or $status.profiles.Count -ne 0 -or $initial.records.Count -ne 0) { throw 'Unexpected initial demonstration state.' }
         $initial | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 "$dir\initial.json"
         Invoke-Python $verify verify --snapshot "$dir\initial.json" --public-key "$dir\audit-keys\audit-public.pem"

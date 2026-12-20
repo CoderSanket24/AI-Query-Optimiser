@@ -91,13 +91,14 @@ record PlanProfile(String key, String measuredAt, Plans plans, int timeoutMs, Li
         """;
 
     record Estimate(String hash, double cost) {}
+    static final String EXPLAIN = "EXPLAIN (FORMAT JSON, VERBOSE) ";
 
     static Estimate estimate(Probe db, String sql) throws Exception {
         return estimate(db, sql, null);
     }
 
     static Estimate estimate(Probe db, String sql, java.util.Map<String,Double> scanRows) throws Exception {
-        var plan = JSON.readTree(db.query("EXPLAIN (FORMAT JSON, VERBOSE) " + sql)).get(0).get("Plan");
+        var plan = JSON.readTree(db.query(EXPLAIN + sql)).get(0).get("Plan");
         if (scanRows != null) BeamSearch.scanRows(plan, scanRows);
         double cost = plan.get("Total Cost").asDouble();
         if (!(cost > 0 && Double.isFinite(cost))) throw new IllegalStateException("Invalid planner cost");

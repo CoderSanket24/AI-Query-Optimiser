@@ -2,6 +2,44 @@
 
 The workload parameter values were chosen by calibrating the default plan only.
 
+## Serving the measured JOB plans
+
+The demo installs `results/job_live_profiles.json` once with `job_profiles.py`.
+The installer checks the feedback checkpoint digest and all 152 candidate/default
+pairs against the archived CSVs. Only the 28 Phase 4B selections and the ten
+Phase 5 improvements are included. The other 75 JOB inputs have no measured
+alternative in this release. The live guard independently validates each plan.
+The bundle is for the measured IMDb database. Recreating a schema or reloading
+data may change its fingerprint and invalidate the evidence.
+
+Each `.choice` file is named by the exact statement and the greedy 12-feature
+policy's proposed hint. A `.beam` file stores positions in the parsed SQL.
+A `.rows` file can also contain a `basis` permutation into the new proposal.
+This recovers the alias sequence used when the original measurement was made.
+Java recreates the hint from the admitted query and checks the original
+measurement digest. The installer never rewrites timings or resumes a suspended
+plan. Treat the installation directory as trusted local service state.
+
+To reproduce the bundle from the original experiment directories, capture a
+JSON object keyed by JOB ID. For each admitted query use the exact trimmed
+`query`, Java's `aliases` in parsed order, and `chosen_order` from the signed
+12-feature greedy model using the live filter estimates. Run from the repository root.
+
+```powershell
+python ai_engine/eval/job_profiles.py --pack <beam-run> <feedback-run> <live-inputs.json> > candidate.json
+```
+
+Keep freshly generated candidates separate until the measured plans have been
+rechecked against their database. For a live check send each canonical SQL
+file from `ai_engine/benchmarks/job/queries` to `POST /api/query/execute`
+in the supervised demo. Check `optimizer_features`, `plan_method`,
+`guard_reason`, `profile_pairs` and `profile_suspended`. Compare the digest
+of the trimmed SQL, a NUL byte and the actual trimmed `executed_sql` with
+the recorded profile key. A matching alternative requires four pairs.
+For a fallback the executed statement must equal the admitted SQL.
+These checks measure integration coverage. Reusing the original plans
+under a new proposal provides no new evidence of PPO speedup.
+
 ## Rank candidates on held-out JOB structures
 
 This optional experiment ranks changed plans offline. Live requests still use

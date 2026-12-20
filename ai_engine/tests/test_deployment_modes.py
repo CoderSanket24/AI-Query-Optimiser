@@ -32,6 +32,25 @@ class DeploymentModeTests(unittest.TestCase):
         self.enterContext(patch.dict(feedback.optimizer_release, {"verified": True}))
         self.enterContext(patch.dict(feedback.forest_release, {"verified": True}))
 
+    def test_job_policy_uses_its_training_columns_in_inference_feedback_and_xai(self):
+        from models.model import QueryState
+        model = ExplainableJoinOptimizer(12, 32)
+        policy = PPOTrainer(model)
+        state = QueryState(tables=["t", "ci"], join_conditions=["t,ci"], original_sql="SELECT 1")
+        features = torch.arange(28, dtype=torch.float32).reshape(2, 14) / 28
+        with patch.dict(os.environ, JOINSENSE_POLICY_MODE="greedy", JOINSENSE_TRAINING="off"), \
+                patch.object(queryOptimizer, "trainer", policy), \
+                patch.object(queryOptimizer, "build_state_tensor", return_value=features):
+            result = run_sync_endpoint(queryOptimizer.optimize_query(state))
+        pending = pop_pending(result["query_id"])
+        expected = torch.cat((features[:, :9], features[:, 11:]), dim=1)
+        torch.testing.assert_close(pending["state_tensor"], expected)
+        self.assertEqual(result["optimizer_features"], 12)
+        explain = result["xai_details"]["feature_attribution"]
+        self.assertIn("Integrated Gradients", explain["method"])
+        self.assertTrue(explain["effects"])
+        self.assertFalse({"is_in_query", "row_growth_rate"} & {e["feature"] for e in explain["effects"]})
+
     def test_unverified_optimizer_falls_back_before_feature_extraction(self):
         from models.model import QueryState
         state = QueryState(tables=["t", "ci"], join_conditions=["t,ci"], original_sql="SELECT 1")

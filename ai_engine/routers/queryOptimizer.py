@@ -38,13 +38,13 @@ import math
 from fastapi import APIRouter
 from models.model import QueryState
 from agent.trainer_instance import trainer, release_status
+from agent.project_checkpoint_14_to_12 import FEATURE_NAMES as JOB_FEATURES, KEEP
 from agent.runtime_config import policy_mode
 from agent.experience_buffer import store_pending
 from vectorizer.schema_vectorizer import build_state_tensor, FEATURE_NAMES
 from analytics.analytics_store import new_record
 
 router   = APIRouter()
-ai_model = trainer.model
 
 # Same whitelist as QueryController.java — validated again server-side for
 # defence in depth (the Java value could be misconfigured).
@@ -157,8 +157,9 @@ def _live_feature_attributions(state_tensor, aliases, order, join_conditions, ac
             gradient_total += gradient.detach() * (0.5 if step in (0, steps) else 1.0)
     attributions = delta * (gradient_total / steps)
     effects = []
+    names = JOB_FEATURES if state_tensor.shape[1] == len(JOB_FEATURES) else FEATURE_NAMES
     for table_index, alias in enumerate(aliases):
-        for feature_index, feature_name in enumerate(FEATURE_NAMES):
+        for feature_index, feature_name in enumerate(names):
             value = float(attributions[table_index, feature_index].item())
             effects.append({
                 "table": alias,
@@ -210,6 +211,8 @@ async def optimize_query(state: QueryState):
     # 1. Build state tensor using REAL table names (accurate schema stats)
     _t0 = time.perf_counter()
     state_tensor = build_state_tensor(stat_names, aligned_filtered_rows)
+    if trainer.model.feature_layer.in_features == len(JOB_FEATURES):
+        state_tensor = state_tensor[:, KEEP]
     vectorize_ms = (time.perf_counter() - _t0) * 1000.0
 
     # 2. Graph-aware sampling or greedy decode, selected by runtime config.
@@ -229,7 +232,7 @@ async def optimize_query(state: QueryState):
     with trainer.lock:
         _attention_t0 = time.perf_counter()
         with torch.no_grad():
-            _, attention_weights = ai_model(state_tensor)
+            _, attention_weights = trainer.model(state_tensor)
         attention_ms = (time.perf_counter() - _attention_t0) * 1000.0
         decision_steps = _decision_steps(
             aliases, join_conditions, optimized_order, attention_weights
@@ -303,6 +306,7 @@ async def optimize_query(state: QueryState):
 
     return {
         "status":          "success",
+        "optimizer_features": state_tensor.shape[1],
         "execution_id":    execution_id,
         "optimized_query": final_sql,
         "chosen_order":    optimized_order,

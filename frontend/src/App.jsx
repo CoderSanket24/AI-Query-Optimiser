@@ -21,6 +21,10 @@ import {
 } from './api/api'
 import BenchmarkTab from './BenchmarkTab'
 import SecurityConsole from './SecurityConsole'
+import job11a from '../../ai_engine/benchmarks/job/queries/11a.sql?raw'
+import job11c from '../../ai_engine/benchmarks/job/queries/11c.sql?raw'
+import job2c from '../../ai_engine/benchmarks/job/queries/2c.sql?raw'
+import job1a from '../../ai_engine/benchmarks/job/queries/1a.sql?raw'
 import './App.css'
 
 const NAV = ['Optimizer + XAI', 'Carbon & Analytics', 'Security & Audit', 'Benchmarks']
@@ -36,6 +40,10 @@ const GUARD_REASONS = {
   no_hint: 'The optimizer did not propose a hint.',
 }
 const SAMPLE_QUERIES = [
+  { label: 'JOB 11a · PPO', detail: '8 tables · Measured policy order', query: job11a.trim() },
+  { label: 'JOB 11c · Search', detail: '8 tables · Measured alternative order', query: job11c.trim() },
+  { label: 'JOB 2c · Cardinality feedback', detail: '5 tables · Intermediate row correction', query: job2c.trim() },
+  { label: 'JOB 1a · PostgreSQL', detail: '5 tables · No confirmed alternative', query: job1a.trim() },
   {
     label: 'T13-2 · 3 tables',
     detail: 'B2 A/B median · PostgreSQL 1,844.2 → PPO 601.3 ms · 3.07×',
@@ -92,7 +100,7 @@ function QueryRunner() {
           {error && <div className="notice-card notice-error" role="alert">{error}</div>}
           <div className="sample-query-list">
             <span className="eyebrow">PREPARED EXAMPLES</span>
-            <small className="source-note">These timings come from an earlier benchmark. Live plan selection uses the current database and guard settings.</small>
+            <small className="source-note">JOB labels describe the measured plans. Each run checks the current database. B2 timings are from an earlier benchmark.</small>
             {SAMPLE_QUERIES.map(({ label, detail, query }) => <button className="sample-query" key={label} onClick={() => setSql(query)}><span className="sample-query-copy"><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">↗</span></button>)}
           </div>
           <div className="pipeline-strip"><span>Middleware</span><i>→</i><span>PPO</span><i>→</i><span>Plan guard</span><i>→</i><span>PostgreSQL</span></div>
@@ -117,7 +125,7 @@ function QueryRunner() {
                 <span>Estimated cost ratio <b>{result.cost_ratio == null ? '—' : number(result.cost_ratio, 3)}</b></span>
               </div>
               {result.plan_source === 'search' ? <>
-                <p><b>Executed join order</b> {result.executed_order.join(' → ')}</p>
+                <p><b>{result.plan_method === 'cardinality' ? 'Scan order after cardinality feedback' : 'Executed join order'}</b> {result.executed_order.join(' → ')}</p>
                 <p className="source-note">This alternative beat PostgreSQL in four paired measurements. The policy explanation below describes the original PPO proposal.</p>
               </> : GUARD_REASONS[result.guard_reason] && <p className="source-note">{GUARD_REASONS[result.guard_reason]}</p>}
               {result.profile_suspended && <p className="source-note">This execution triggered a fallback to PostgreSQL for future requests.</p>}
