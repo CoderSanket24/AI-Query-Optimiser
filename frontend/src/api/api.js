@@ -6,17 +6,19 @@
 
 const BASE = '/api';  // Vite proxy forwards to http://localhost:8080/api
 
-export const executeQuery = async (sql) => {
+export const executeQuery = async (sql, mode = 'optimized') => {
+  const started = performance.now();
   const res = await fetch(`${BASE}/query/execute`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query: sql }),
+    body: JSON.stringify({ query: sql, mode }),
   });
   if (!res.ok) {
     const err = await res.text();
     throw new Error(err);
   }
-  return res.json();
+  const data = await res.json();
+  return { ...data, browser_ms: performance.now() - started };
 };
 
 export const fetchSummary = async () => {

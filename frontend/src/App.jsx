@@ -21,6 +21,7 @@ import {
 } from './api/api'
 import BenchmarkTab from './BenchmarkTab'
 import SecurityConsole from './SecurityConsole'
+import QueryOutput from './QueryOutput'
 import job11a from '../../ai_engine/benchmarks/job/queries/11a.sql?raw'
 import job11c from '../../ai_engine/benchmarks/job/queries/11c.sql?raw'
 import job2c from '../../ai_engine/benchmarks/job/queries/2c.sql?raw'
@@ -41,6 +42,19 @@ const GUARD_REASONS = {
 }
 const SAMPLE_QUERIES = [
   { label: 'JOB 11a · PPO', detail: '8 tables · Measured policy order', query: job11a.trim() },
+  {
+    label: 'Movie titles & companies',
+    detail: '3 tables · Up to 20 titles from Marvel or Warner Bros.',
+    query: `SELECT DISTINCT t.title AS movie_name, t.production_year, cn.name AS production_company
+FROM title t
+JOIN movie_companies mc ON t.id = mc.movie_id
+JOIN company_name cn ON mc.company_id = cn.id
+WHERE t.production_year BETWEEN 2000 AND 2020
+  AND t.kind_id = 1
+  AND (cn.name ILIKE '%Marvel%' OR cn.name ILIKE '%Warner Bros%')
+ORDER BY t.production_year, movie_name, production_company
+LIMIT 20`,
+  },
   { label: 'JOB 11c · Search', detail: '8 tables · Measured alternative order', query: job11c.trim() },
   { label: 'JOB 2c · Cardinality feedback', detail: '5 tables · Intermediate row correction', query: job2c.trim() },
   { label: 'JOB 1a · PostgreSQL', detail: '5 tables · No confirmed alternative', query: job1a.trim() },
@@ -68,14 +82,37 @@ function Metric({ label, value, detail, tone = '' }) {
 function QueryRunner() {
   const [sql, setSql] = useState(SAMPLE_QUERIES[0].query)
   const [result, setResult] = useState(null)
-  const [loading, setLoading] = useState(false)
+  const [baseline, setBaseline] = useState(null)
+  const [lastFirst, setLastFirst] = useState(null)
+  const [progress, setProgress] = useState('')
+  const loading = Boolean(progress)
   const [error, setError] = useState('')
 
-  const run = async () => {
-    setLoading(true); setError(''); setResult(null)
-    try { setResult(await executeQuery(sql)) }
+  const editQuery = value => {
+    setSql(value)
+    setResult(null)
+    setBaseline(null)
+    setError('')
+  }
+
+  const run = async compare => {
+    editQuery(sql)
+    const order = lastFirst === 'postgres' ? ['optimized', 'postgres'] : ['postgres', 'optimized']
+    const modes = compare ? order : ['optimized']
+    if (compare) setLastFirst(order[0])
+    const runs = {}
+    try {
+      // Keep the two reads sequential so they do not compete for database resources.
+      for (const [index, mode] of modes.entries()) {
+        const name = mode === 'postgres' ? 'PostgreSQL baseline' : 'Guarded optimizer'
+        setProgress(`${index + 1} of ${modes.length} · ${name} running…`)
+        runs[mode] = await executeQuery(sql, mode)
+      }
+      setBaseline(runs.postgres ?? null)
+      setResult(runs.optimized)
+    }
     catch (err) { setError(err.message) }
-    finally { setLoading(false) }
+    finally { setProgress('') }
   }
 
   const xai = result?.xai_explanation || {}
@@ -95,27 +132,27 @@ function QueryRunner() {
       <div className="runner-grid">
         <section className="section runner-left">
           <div><p className="eyebrow">INPUT</p><h2>SQL query</h2></div>
-          <textarea className="query-input" value={sql} onChange={event => setSql(event.target.value)} placeholder="Enter a reviewed IMDb query…" />
-          <button className="primary-btn" onClick={run} disabled={loading || !sql.trim()}>{loading ? 'Running query…' : 'Run optimization'}</button>
+          <textarea className="query-input" aria-label="SQL query" readOnly={loading} value={sql} onChange={event => editQuery(event.target.value)} placeholder="Enter a read-only IMDb query…" />
+          <div className="run-actions">
+            <button className="primary-btn" onClick={() => run(false)} disabled={loading || !sql.trim()}>Run optimization</button>
+            <button className="secondary-btn" onClick={() => run(true)} disabled={loading || !sql.trim()}>Compare with PostgreSQL</button>
+          </div>
+          <small className="source-note">Returns up to 100 rows. Compare runs the query twice. Both requests count toward CUSUM and the audit log.</small>
           {error && <div className="notice-card notice-error" role="alert">{error}</div>}
           <div className="sample-query-list">
             <span className="eyebrow">PREPARED EXAMPLES</span>
             <small className="source-note">JOB labels describe the measured plans. Each run checks the current database. B2 timings are from an earlier benchmark.</small>
-            {SAMPLE_QUERIES.map(({ label, detail, query }) => <button className="sample-query" key={label} onClick={() => setSql(query)}><span className="sample-query-copy"><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">↗</span></button>)}
+            {SAMPLE_QUERIES.map(({ label, detail, query }) => <button className="sample-query" disabled={loading} key={label} onClick={() => editQuery(query)}><span className="sample-query-copy"><strong>{label}</strong><small>{detail}</small></span><span aria-hidden="true">↗</span></button>)}
           </div>
           <div className="pipeline-strip"><span>Middleware</span><i>→</i><span>PPO</span><i>→</i><span>Plan guard</span><i>→</i><span>PostgreSQL</span></div>
         </section>
 
         <section className="section result-panel">
           <div className="section-heading"><div><p className="eyebrow">OUTPUT</p><h2>Optimization result</h2></div>{result && <span className={result.hint_applied ? 'status-pill pill-positive' : 'status-pill'}>{result.hint_applied ? 'Hint applied' : 'Default plan used'}</span>}</div>
-          {!result && !loading && <div className="empty-state">Run one prepared query to see its chosen join order, explanation, timing, and carbon estimate.</div>}
-          {loading && <div className="empty-state">The query is being checked and executed…</div>}
+          {!result && !loading && <div className="empty-state">Run a query for rows, timings and an explanation of the chosen plan. Compare to check the same output against PostgreSQL.</div>}
+          {loading && <div className="empty-state" role="status">{progress}</div>}
           {result && <>
-            <div className="metric-grid compact-metrics">
-              <Metric label="Execution" value={result.exec_time_ms < 0 ? 'Failed or cancelled' : timing(result.exec_time_ms)} />
-              <Metric label="DB wait" value={`${number(result.wait_time_ms)} ms`} />
-              <Metric label="Active connections" value={number(result.active_connections, 0)} />
-            </div>
+            <QueryOutput result={result} baseline={baseline} first={lastFirst} />
             <div className="result-section">
               <div className="section-heading"><div><p className="eyebrow">JOIN ORDER</p><h3>Model proposal and guard</h3></div></div>
               <div className="order-pills">{chosenOrder.length ? chosenOrder.map((table, index) => <span className={`order-pill ${PILL_CLASSES[index % PILL_CLASSES.length]}`} key={`${table}-${index}`}>{index + 1}. {table}</span>) : <span className="muted-copy">No join order returned for this query.</span>}</div>
@@ -179,7 +216,7 @@ function HistoryTable({ records }) {
   return (
     <div className="table-scroll">
       <table className="data-table history-table">
-        <thead><tr><th>ID</th><th>Tables</th><th>Execution</th><th>Wait</th><th>Reward</th><th>PPO step</th><th>Anomaly</th></tr></thead>
+        <thead><tr><th>ID</th><th>Tables</th><th>JDBC total</th><th>Wait</th><th>Reward</th><th>PPO step</th><th>Anomaly</th></tr></thead>
         <tbody>
           {[...records].reverse().slice(0, 12).map((record, index) => <tr key={`${record.query_id}-${index}`}>
             <td>{record.query_id ?? '—'}</td><td>{Array.isArray(record.tables) ? record.tables.join(', ') : '—'}</td>

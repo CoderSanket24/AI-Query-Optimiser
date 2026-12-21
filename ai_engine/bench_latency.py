@@ -29,8 +29,8 @@ Statistics printed:
 Stages collected from latency_breakdown_ms in the response:
     Java-side  : firewall_ms, extract_ms, filter_estimate_ms, guard_ms,
                  optimize_http_ms, active_conn_query_ms, pool_wait_ms,
-                 blks_before_query_ms, set_timeout_ms, explain_call_ms,
-                 exec_time_ms_gap, blks_after_query_ms, reset_ms, feedback_http_ms,
+                 blks_before_query_ms, set_timeout_ms, execute_ms,
+                 fetch_ms, blks_after_query_ms, reset_ms, feedback_http_ms,
                  total_ms
     /optimize  : opt_vectorize, opt_sample, opt_attention, opt_hint_build,
                  opt_optimize_total
@@ -65,8 +65,8 @@ STAGES = [
     "pool_wait_ms",
     "blks_before_query_ms",
     "set_timeout_ms",
-    "explain_call_ms",
-    "exec_time_ms_gap",
+    "execute_ms",
+    "fetch_ms",
     "blks_after_query_ms",
     "reset_ms",
     "feedback_http_ms",
@@ -166,6 +166,9 @@ def run_benchmark(n: int = 200) -> None:
         try:
             with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_SEC) as resp:
                 body      = json.loads(resp.read())
+                status    = body.get("query_status", "ok")
+                if status == "ok" and (body.get("result_set") or {}).get("truncated"):
+                    status = "preview"
                 breakdown = body.get("latency_breakdown_ms") or {}
         except urllib.error.HTTPError as exc:
             status = f"http_{exc.code}"
@@ -207,7 +210,7 @@ def run_benchmark(n: int = 200) -> None:
     n_fail  = len(all_rows) - n_ok
 
     print("=" * 70)
-    print(f"Results (excl. warm-up):  {n_ok} ok  |  {n_fail} failed/timeout")
+    print(f"Results (excl. warm-up):  {n_ok} ok  |  {n_fail} failed/timeout/preview")
     print("=" * 70)
 
     print("\n── Overall P50 / P95 per stage ──────────────────────────────────────")

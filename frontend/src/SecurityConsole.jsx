@@ -250,6 +250,7 @@ export default function SecurityConsole() {
         const outcome = await pending
         if (outcome.error) throw outcome.error
         const response = outcome.response
+        if (response.query_status !== 'ok') throw new Error('The database could not complete the CUSUM query.')
         await refreshDemoProgress(index)
         updateStep(index, {
           state: 'done',
@@ -359,7 +360,7 @@ export default function SecurityConsole() {
                 {step.profile && <strong className={alerted ? 'cusum-score score-alert' : 'cusum-score'}>CUSUM {Number(step.profile.score || 0).toFixed(2)} / {Number(step.threshold ?? monitor?.threshold ?? 1).toFixed(2)}</strong>}
               </div>
               <p className="cusum-range">Cast ID interval <code>{step.bounds}</code> · {decision}</p>
-              {step.profile && <div className="cusum-step-metrics"><span>Baseline <b>{step.profile.low}–{step.profile.high}</b></span><span>Samples <b>{step.profile.samples}</b></span><span>Alert <b>{alerted ? 'Yes' : 'No'}</b></span>{step.requestMs != null && <span>Full UI request <b>{formatMilliseconds(step.requestMs)}</b></span>}{step.middlewareMs != null && <span>Middleware total <b>{formatMilliseconds(step.middlewareMs)}</b></span>}{step.latencyMs != null && <span>DB wait + EXPLAIN ANALYZE <b>{formatMilliseconds(step.latencyMs)}</b></span>}</div>}
+              {step.profile && <div className="cusum-step-metrics"><span>Baseline <b>{step.profile.low}–{step.profile.high}</b></span><span>Samples <b>{step.profile.samples}</b></span><span>Alert <b>{alerted ? 'Yes' : 'No'}</b></span>{step.requestMs != null && <span>Full UI request <b>{formatMilliseconds(step.requestMs)}</b></span>}{step.middlewareMs != null && <span>Middleware total <b>{formatMilliseconds(step.middlewareMs)}</b></span>}{step.latencyMs != null && <span>DB wait + JDBC <b>{formatMilliseconds(step.latencyMs)}</b></span>}</div>}
               {step.state === 'running' && !step.profile && <p className="cusum-wait">Waiting for the middleware’s CUSUM decision…</p>}
               <details className="cusum-sql"><summary>Show SQL for this step</summary><code>{step.sql}</code></details>
             </article>
