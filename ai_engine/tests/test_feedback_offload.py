@@ -94,6 +94,18 @@ class FeedbackOffloadTests(unittest.TestCase):
         with feedback_mod._forest_lock:
             feedback_mod._forest_samples.clear()
 
+    def test_preview_never_rewards_incomplete_execution(self):
+        aliases = ["a", "b"]
+        store_pending(query_id=812, state_tensor=_make_state_tensor(), log_prob_old=0.0,
+                      aliases=aliases, stat_names=aliases, join_conditions=["a,b"])
+        payload = _make_payload(812, aliases, aliases)
+        payload = FeedbackPayload(**{**payload.model_dump(), "preview_only": True})
+        size = len(feedback_mod._replay_buffer)
+        result = asyncio.run(receive_feedback(payload))
+        self.assertEqual(result["training"]["mode"], "skipped_preview")
+        self.assertFalse(result["hint_vetoed"])
+        self.assertEqual(len(feedback_mod._replay_buffer), size)
+
     # ── 20 fast payloads → offloaded, then fully drained ─────────────
     def test_a_twenty_payloads_offloaded_and_drained(self):
         aliases = ["a", "b"]

@@ -118,8 +118,50 @@ execution suspends its profile for later requests. No candidate search runs on
 the request path. The guard allows eight seconds for the candidate's plain
 `EXPLAIN` on measured 12–17 table orders with GEQO disabled. Other plan checks
 keep their two-second limit, and execution keeps its 50-second timeout.
-This stage measures execution through `EXPLAIN ANALYZE`.
-Returning result rows and measuring fetch time are separate work.
+
+### Live result rows and end-to-end comparison
+
+In **Optimizer + XAI**, select **Movie titles & companies** and **Run optimization**
+for a multi-row example. Select **JOB 11a** and **Compare with PostgreSQL** to
+compare the default planner with the guarded optimizer on identical SQL.
+Expand **View PostgreSQL results and SQL** to check the baseline output.
+
+Each `POST /api/query/execute` accepts `query` and an optional `mode`.
+`optimized` is the default. `postgres` takes the same admission, CUSUM,
+audit and read-only JDBC path and skips model inference, plan selection and
+feedback. Only the optimizer request appears in AI feedback history. Each
+request executes one SELECT. Planning checks can still use plain `EXPLAIN`.
+The supervised free-form demo supports simple SELECTs over the IMDb tables
+and a limited set of functions. Use reviewed templates and a least-privilege
+database role for normal operation.
+
+The response includes `query_status` (`ok`, `timeout` or `failed`) and
+`result_set`. Columns carry labels and PostgreSQL types. Each row is a
+positional array of text values and JSON nulls to preserve duplicate column
+names and large integers. Failed requests discard partial rows. Data stays
+out of feedback and audit records. The response is marked `no-store`.
+
+| Measurement | Scope |
+|---|---|
+| First batch (`execute_ms`) | JDBC call through the first batch of up to 32 rows, including planning and transport |
+| Fetch & decode (`fetch_ms`) | Further cursor reads, conversion of all displayed values and result-set close |
+| JDBC total (`jdbc_ms`) | Sum of the two intervals. The compatibility field `exec_time_ms` rounds this value or returns -1 on failure |
+| Connection wait | Time to borrow the execution connection. Legacy `latency_ms` adds whole-millisecond wait and execution |
+| Middleware total (`handler_ms`) | Request handler through response construction, including validation, database access, and optimizer work when enabled |
+| Browser round trip (`browser_ms`) | Browser fetch through JSON decoding, including the proxy, server and network. Excludes painting the table |
+
+These intervals overlap. The live measurements use raw SQL and differ from the
+server execution statistics in the saved `EXPLAIN ANALYZE` benchmarks.
+The runner reads up to 100 rows plus one lookahead and shows up to 64 columns,
+4,096 characters per cell and 262,144 characters of cell text in total.
+A capped response sets `truncated`. Preview timing cannot represent fetching
+the full dataset. Preview runs receive no PPO training credit.
+
+Compare sends two sequential requests, alternating the order on repeat.
+Only matching complete columns, ordered rows and an applied alternative
+qualify for a time difference. Use deterministic ordering for multi-row
+results. Separate reads can observe different data and a warmer cache.
+Repeat both orders before drawing conclusions from a single pair.
 
 ### 1. Database — PostgreSQL 18 + pg_hint_plan
 
@@ -232,7 +274,7 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 7. **CarbonEstimator** computes CPU + I/O energy and CO₂.
 8. **Spring Boot** sends signed telemetry to `POST /feedback`. Training is off
    for the demo. Substituted plans never earn credit for PPO's proposed action.
-9. Response (optimized SQL, timing, carbon, anomaly status) returns to the UI.
+9. Result rows, executed SQL, timings, carbon and plan details return to the UI.
 
 ---
 

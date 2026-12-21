@@ -11,8 +11,8 @@ class FeedbackPayload(BaseModel):
 
     # Timing (split by QueryTelemetryService.java using System.nanoTime())
     latency_ms:         float           # total = wait + exec (kept for compatibility)
-    exec_time_ms:       float = -1.0    # PostgreSQL execution time → PPO reward signal
-                                        # -1.0 = EXEC_MISSING sentinel (nanoTime failed)
+    exec_time_ms:       float = -1.0    # Raw JDBC time including reads, -1 for failed runs
+    preview_only:       bool = False    # A capped result cannot provide a full-query reward
     wait_time_ms:       float = 0.0     # HikariCP pool wait       → Isolation Forest signal
 
     active_connections: int

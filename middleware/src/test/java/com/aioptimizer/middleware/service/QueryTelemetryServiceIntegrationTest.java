@@ -149,9 +149,47 @@ class QueryTelemetryServiceIntegrationTest {
             String actual = rs.getString(1);
             System.out.println("[IT] statement_timeout after pool recycle: '" + actual + "'");
             assertEquals(initialTimeout, actual,
-                "RESET statement_timeout must restore the server default. "
+                "Rolling back the transaction must restore the server default. "
                 + "Expected '" + initialTimeout + "', got '" + actual + "'.");
         }
+    }
+
+    @Test
+    void returnsTheActualRowsNullsDuplicateLabelsAndExactNumbers() throws Exception {
+        var r = svc.executeAndTrack("SELECT NULL::text AS x, 9007199254740993::bigint AS x, "
+            + "current_setting('transaction_read_only') AS mode, 'पुणे' AS city");
+        var tree = PlanProfile.JSON.valueToTree(r);
+        var data = tree.path("resultSet");
+        assertEquals("x", data.path("columns").path(0).path("label").asString());
+        assertEquals("x", data.path("columns").path(1).path("label").asString());
+        var row = data.path("rows").path(0);
+        assertTrue(row.path(0).isNull());
+        assertEquals("9007199254740993", row.path(1).asString());
+        assertEquals("on", row.path(2).asString());
+        assertEquals("पुणे", row.path(3).asString());
+        assertTrue(tree.path("executeMs").asDouble() > 0);
+        assertTrue(tree.path("fetchMs").asDouble() > 0);
+    }
+
+    @Test
+    void distinguishesEmptyExactAndOverLimitResults() throws Exception {
+        for (int n : new int[]{0, 100, 101, 10000}) {
+            var r = svc.executeAndTrack("SELECT i FROM generate_series(1," + n + ") AS g(i)");
+            var data = PlanProfile.JSON.valueToTree(r).path("resultSet");
+            assertEquals(1, data.path("columns").size());
+            assertEquals(Math.min(n, 100), data.path("rows").size());
+            assertEquals(n > 100, data.path("truncated").asBoolean());
+        }
+    }
+
+    @Test
+    void capsLongValuesAndDiscardsPartialOutputOnFetchFailure() throws Exception {
+        var longRow = svc.executeAndTrack("SELECT repeat('a',20000) AS text");
+        assertTrue(PlanProfile.JSON.valueToTree(longRow).path("resultSet").path("truncated").asBoolean());
+        var failed = svc.executeAndTrack("SELECT 1/(i-60) FROM generate_series(1,80) AS g(i)");
+        assertEquals(-1, failed.execTimeMs);
+        assertFalse(PlanProfile.JSON.valueToTree(failed).path("resultSet").isObject());
+        assertNotEquals(-1, svc.executeAndTrack("SELECT 1").execTimeMs);
     }
 
     @AfterAll

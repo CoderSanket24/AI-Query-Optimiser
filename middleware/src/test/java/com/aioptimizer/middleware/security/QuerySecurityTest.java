@@ -57,6 +57,53 @@ class QuerySecurityTest {
         assertEquals(403, response.getStatusCode().value());
     }
 
+    @Test void baselineUsesTheSameAdmissionAndNeverAsksForAPolicy() {
+        var executed = new java.util.ArrayList<String>();
+        var service = new QueryTelemetryService() {
+            @Override public TelemetryResult executeAndTrack(String sql) {
+                executed.add(sql);
+                return new TelemetryResult(8, 7, 1, 1, 0, 0);
+            }
+        };
+        var controller = new QueryController(service, firewall, null, new CarbonEstimator(new CarbonProperties()), null, null);
+        var audit = org.mockito.Mockito.mock(MerkleAudit.class);
+        ReflectionTestUtils.setField(controller, "audit", audit);
+        assertEquals(403, controller.executeQuery(Map.of("query", "SELECT 42", "mode", "postgres")).getStatusCode().value());
+        assertEquals(400, controller.executeQuery(Map.of("query", approved, "mode", "unknown")).getStatusCode().value());
+        var response = controller.executeQuery(Map.of("query", approved, "mode", "postgres"));
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(List.of(approved), executed);
+        var body = (Map<?,?>) response.getBody();
+        assertEquals("postgres", body.get("request_mode"));
+        assertEquals(false, body.get("hint_applied"));
+        assertEquals(approved, body.get("executed_sql"));
+        org.mockito.Mockito.verify(audit).append(org.mockito.ArgumentMatchers.eq("execution_completed"), org.mockito.ArgumentMatchers.anyMap());
+    }
+
+    @Test void demoRejectsNonMovieSourcesAndCallerHintsBeforeExecution() {
+        ReflectionTestUtils.setField(firewall, "reviewedTemplatesOnly", false);
+        for (String sql : List.of("SELECT * FROM pg_catalog.pg_tables", "SELECT * FROM private_data",
+                "SELECT t.id INTO other FROM title t", "SELECT t.id FROM title t FOR UPDATE",
+                "SELECT t.id FROM title t; SELECT t.id FROM title t", "SELECT /*+ fake */ t.id FROM title t",
+                "SELECT (SELECT count(*) FROM pg_tables) FROM title t", "SELECT random() FROM title t")) {
+            assertThrows(SecurityException.class, () -> firewall.prepareQuery(sql), sql);
+        }
+        String sql = "SELECT DISTINCT t.title FROM title t WHERE t.title ILIKE '%Marvel%' ORDER BY t.title LIMIT 20";
+        assertEquals(sql, firewall.prepareQuery(sql));
+    }
+
+    @Test void demoPreservesAllJobQueriesForMeasuredProfileMatching() throws Exception {
+        ReflectionTestUtils.setField(firewall, "reviewedTemplatesOnly", false);
+        try (var paths = java.nio.file.Files.list(java.nio.file.Path.of("../ai_engine/benchmarks/job/queries"))) {
+            var queries = paths.filter(path -> path.toString().endsWith(".sql")).toList();
+            assertEquals(113, queries.size());
+            for (var path : queries) {
+                String sql = java.nio.file.Files.readString(path).trim();
+                assertEquals(sql, assertDoesNotThrow(() -> firewall.prepareQuery(sql), path.toString()));
+            }
+        }
+    }
+
     @Test void measuredHintsMatchPostgresUnquotedAliasesWithoutChangingSql() {
         var sql = "SELECT AT.id FROM aka_title AT, title T WHERE AT.movie_id=T.id";
         assertEquals("/*+ Leading((at t)) */ " + sql,
@@ -74,9 +121,10 @@ class QuerySecurityTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"accepted", "no_hint", "unprofiled"})
+    @ValueSource(strings = {"accepted", "no_hint", "unprofiled", "preview"})
     void routeExecutesOnlyLocallyConstructedSql(String outcome) throws Exception {
-        boolean hinted = outcome.equals("accepted");
+        boolean preview = outcome.equals("preview");
+        boolean hinted = outcome.equals("accepted") || preview;
         boolean proposed = !outcome.equals("no_hint");
         String proposal = proposed ? "/*+ Leading((ci t)) */ " + approved : approved;
         String expected = hinted ? proposal : approved;
@@ -84,7 +132,10 @@ class QuerySecurityTest {
         var executor = new QueryTelemetryService() {
             @Override public TelemetryResult executeAndTrack(String sql) {
                 executions.add(sql);
-                return new TelemetryResult(4, 3, 1, 1, 0, 0);
+                var result = new TelemetryResult(4, 3, 1, 1, 0, 0);
+                result.resultSet = new ResultSetData(List.of(new Column("title", "text")),
+                    List.of(List.of("local film result")), 100, preview);
+                return result;
             }
         };
         var guard = new PlanCostGuard(null, new com.aioptimizer.middleware.config.GuardProperties()) {
@@ -122,12 +173,19 @@ class QuerySecurityTest {
         server.expect(requestTo("http://localhost:8000/optimize"))
                 .andRespond(withSuccess(reply, MediaType.APPLICATION_JSON));
         server.expect(requestTo("http://localhost:8000/feedback"))
+                .andExpect(request -> {
+                    String body = ((org.springframework.mock.http.client.MockClientHttpRequest) request).getBodyAsString();
+                    assertTrue(body.contains("\"preview_only\":" + preview));
+                    assertFalse(body.contains("local film result"));
+                })
                 .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
         var response = controller.executeQuery(Map.of("query", approved));
         assertEquals(200, response.getStatusCode().value());
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("executed_sql"));
         assertEquals(hinted ? List.of("ci","t") : List.of(), ((Map<?, ?>) response.getBody()).get("executed_order"));
         assertEquals(expected, ((Map<?, ?>) response.getBody()).get("optimized_query"));
+        assertEquals("optimized", ((Map<?, ?>) response.getBody()).get("request_mode"));
+        assertTrue(((Map<?, ?>) response.getBody()).containsKey("result_set"));
         assertEquals(proposal, ((Map<?, ?>) response.getBody()).get("proposed_sql"));
         assertEquals(hinted ? "leading" : "postgres", ((Map<?, ?>) response.getBody()).get("plan_method"));
         assertEquals(List.of(expected), executions);

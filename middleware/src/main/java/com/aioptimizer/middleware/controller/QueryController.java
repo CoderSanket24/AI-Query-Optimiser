@@ -69,12 +69,17 @@ public class QueryController {
     @PostMapping("/execute")
     public ResponseEntity<?> executeQuery(@RequestBody Map<String, String> payload) {
         String requestId = java.util.UUID.randomUUID().toString();
+        long _totalStart = System.nanoTime();
         try {
             if (payload == null || !payload.containsKey("query")) {
                 return ResponseEntity.badRequest().body("ERROR: JSON body must contain a 'query' key.");
             }
 
             String sql = payload.get("query");
+            String mode = payload.getOrDefault("mode", "optimized");
+            if (!"optimized".equals(mode) && !"postgres".equals(mode)) {
+                return ResponseEntity.badRequest().body("Expected mode optimized or postgres.");
+            }
 
             if (sql == null || sql.trim().isEmpty()) {
                 return ResponseEntity.badRequest().body("ERROR: SQL query cannot be empty.");
@@ -82,9 +87,6 @@ public class QueryController {
 
             recordAudit("query_received", Map.of("request_id", requestId, "query_hash",
                 com.aioptimizer.middleware.security.MerkleAudit.fingerprint(sql)));
-
-            // Total-latency timer — starts after input validation, covers all business logic.
-            long _totalStart = System.nanoTime();
 
             // Step 3: Firewall check on the ORIGINAL SQL
             System.out.println("3. Sending to Firewall...");
@@ -101,6 +103,23 @@ public class QueryController {
                         .body(Map.of("status", "throttled", "profile_id", admission.profileId(),
                             "retry_after_seconds", admission.retryAfterSeconds()));
                 }
+            }
+
+            if ("postgres".equals(mode)) {
+                recordAudit("execution_authorized", Map.of("request_id", requestId,
+                    "hint_applied", false, "plan_source", mode,
+                    "executed_query_hash", com.aioptimizer.middleware.security.MerkleAudit.fingerprint(sql)));
+                var metrics = queryTelemetryService.executeAndTrack(sql);
+                recordAudit("execution_completed", Map.of("request_id", requestId,
+                    "exec_time_ms", metrics.execTimeMs, "status", metrics.status));
+                Map<String, Object> body = new HashMap<>();
+                body.put("hint_applied", false);
+                body.put("plan_source", mode);
+                body.put("executed_sql", sql);
+                body.put("audit_request_id", requestId);
+                Map<String, Object> breakdown = databaseTimings(metrics);
+                breakdown.put("firewall_ms", firewallMs);
+                return resultResponse(body, mode, metrics, carbonEstimator.estimate(metrics), breakdown, _totalStart);
             }
 
             // Step 4: Extract alias→realName pairs AND join edges from AST.
@@ -209,7 +228,7 @@ public class QueryController {
             boolean profileSuspended = planCostGuard.observe(guardDecision, metrics.execTimeMs);
 
             recordAudit("execution_completed", Map.of("request_id", requestId, "exec_time_ms", metrics.execTimeMs,
-                "profile_suspended", profileSuspended));
+                "profile_suspended", profileSuspended, "status", metrics.status));
 
             System.out.println("Wait Time:    " + metrics.waitTimeMs  + " ms");
             System.out.println("Exec Time:    " + (metrics.execTimeMs == QueryTelemetryService.EXEC_TIME_MISSING
@@ -236,6 +255,7 @@ public class QueryController {
                 feedbackPayload.put("chosen_order",       chosenOrder);
                 feedbackPayload.put("latency_ms",         metrics.latencyMs);
                 feedbackPayload.put("exec_time_ms",       metrics.execTimeMs);
+                feedbackPayload.put("preview_only", metrics.resultSet != null && metrics.resultSet.truncated());
                 feedbackPayload.put("wait_time_ms",       metrics.waitTimeMs);
                 feedbackPayload.put("active_connections", metrics.activeConnections);
                 // The receipt must match PPO's original action. Exclude substitutions
@@ -279,7 +299,7 @@ public class QueryController {
             double totalMs = (System.nanoTime() - _totalStart) / 1e6;
 
             // LinkedHashMap preserves insertion order in JSON for readability.
-            Map<String, Object> breakdown = new LinkedHashMap<>();
+            Map<String, Object> breakdown = databaseTimings(metrics);
 
             // ── Java-side stages ──────────────────────────────────────────────
             breakdown.put("firewall_ms",           firewallMs);
@@ -289,21 +309,7 @@ public class QueryController {
             breakdown.put("hint_vetoed",           hintVetoed);
             breakdown.put("cost_ratio",            costRatio);
             breakdown.put("optimize_http_ms",      optimizeHttpMs);
-            breakdown.put("active_conn_query_ms",  metrics.activeConnQueryMs);
-            breakdown.put("pool_wait_ms",          (double) metrics.waitTimeMs);
-            breakdown.put("blks_before_query_ms",  metrics.blksBeforeQueryMs);
-            breakdown.put("set_timeout_ms",        metrics.setTimeoutMs);
-            breakdown.put("explain_call_ms",       metrics.explainCallMs);
-            // exec_time_ms_gap = how much execTimeMs overshoots explain_call_ms
-            // (i.e. the cost of SET + blks_before that fall inside execStart's window).
-            double execGap = (metrics.execTimeMs == QueryTelemetryService.EXEC_TIME_MISSING)
-                ? -1.0
-                : ((double) metrics.execTimeMs - metrics.explainCallMs);
-            breakdown.put("exec_time_ms_gap",      execGap);
-            breakdown.put("blks_after_query_ms",   metrics.blksAfterQueryMs);
-            breakdown.put("reset_ms",              metrics.resetMs);
             breakdown.put("feedback_http_ms",      feedbackHttpMs);
-            breakdown.put("total_ms",              totalMs);
 
             // ── /optimize server timings (prefixed "opt_") ────────────────────
             if (optimizeTimings != null) {
@@ -322,10 +328,9 @@ public class QueryController {
             // ── Derived fields ────────────────────────────────────────────────
             // unaccounted_ms = total - sum of all named stage timers.
             // Captures: JSON parsing, Spring overhead, response building, etc.
-            // NOTE: explain_call_ms is used, NOT exec_time_ms, to avoid double-counting.
             double sumStages = firewallMs + extractMs + filterEstimateMs + guardMs + optimizeHttpMs
-                + metrics.activeConnQueryMs + (double) metrics.waitTimeMs
-                + metrics.blksBeforeQueryMs + metrics.setTimeoutMs + metrics.explainCallMs
+                + metrics.activeConnQueryMs + metrics.poolWaitMs
+                + metrics.blksBeforeQueryMs + metrics.setTimeoutMs + metrics.jdbcMs()
                 + metrics.blksAfterQueryMs + metrics.resetMs + feedbackHttpMs;
             breakdown.put("unaccounted_ms", totalMs - sumStages);
 
@@ -352,10 +357,6 @@ public class QueryController {
             finalResponse.put("proposed_sql", proposedSql);
             finalResponse.put("optimized_query", executedSql);
             finalResponse.put("plan_method", selection.method());
-            finalResponse.put("latency_ms",            metrics.latencyMs);
-            finalResponse.put("exec_time_ms",          metrics.execTimeMs);
-            finalResponse.put("wait_time_ms",          metrics.waitTimeMs);
-            finalResponse.put("active_connections",    metrics.activeConnections);
             finalResponse.put("aliases_safe",          aliasesAreSafe);
             finalResponse.put("hint_applied",          hintApplied);
             finalResponse.put("plan_source",           planSource);
@@ -368,16 +369,8 @@ public class QueryController {
             finalResponse.put("guard_ms",              guardMs);
             finalResponse.put("filter_estimate_ms",    filterEstimateMs);
             finalResponse.put("executed_sql",          executedSql);
-            // Carbon pillar fields
-            finalResponse.put("co2_grams",             carbon.co2Grams);
-            finalResponse.put("energy_kwh",            carbon.energyKwh);
-            finalResponse.put("cpu_energy_kwh",        carbon.cpuEnergyKwh);
-            finalResponse.put("io_energy_kwh",         carbon.ioEnergyKwh);
-            // Latency breakdown (all stages + server timings + derived)
-            finalResponse.put("latency_breakdown_ms",  breakdown);
-
             finalResponse.put("audit_request_id", requestId);
-            return ResponseEntity.ok(finalResponse);
+            return resultResponse(finalResponse, mode, metrics, carbon, breakdown, _totalStart);
 
         } catch (com.aioptimizer.middleware.security.MerkleAudit.AuditFailure failure) {
             return ResponseEntity.status(503).body("Audit persistence or verification failed");
@@ -385,8 +378,43 @@ public class QueryController {
             recordAudit("query_denied", Map.of("request_id", requestId));
             return ResponseEntity.status(403).body(denied.getMessage());
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.badRequest().body("ERROR: " + e.getMessage());
+            return ResponseEntity.internalServerError().body("Query processing failed. Check the database and optimizer services.");
         }
+    }
+
+    private static Map<String, Object> databaseTimings(QueryTelemetryService.TelemetryResult m) {
+        Map<String, Object> timings = new LinkedHashMap<>();
+        timings.put("active_conn_query_ms", m.activeConnQueryMs);
+        timings.put("pool_wait_ms", m.poolWaitMs);
+        timings.put("blks_before_query_ms", m.blksBeforeQueryMs);
+        timings.put("set_timeout_ms", m.setTimeoutMs);
+        timings.put("execute_ms", m.executeMs);
+        timings.put("fetch_ms", m.fetchMs);
+        timings.put("blks_after_query_ms", m.blksAfterQueryMs);
+        timings.put("reset_ms", m.resetMs);
+        return timings;
+    }
+
+    private static ResponseEntity<?> resultResponse(Map<String, Object> body, String mode,
+            QueryTelemetryService.TelemetryResult m, CarbonResult carbon, Map<String, Object> breakdown, long start) {
+        body.put("request_mode", mode);
+        body.put("query_status", m.status);
+        body.put("result_set", m.resultSet);
+        body.put("latency_ms", m.latencyMs);
+        body.put("exec_time_ms", m.execTimeMs);
+        body.put("wait_time_ms", m.waitTimeMs);
+        body.put("active_connections", m.activeConnections);
+        body.put("execute_ms", m.executeMs);
+        body.put("fetch_ms", m.fetchMs);
+        body.put("jdbc_ms", m.jdbcMs());
+        body.put("co2_grams", carbon.co2Grams);
+        body.put("energy_kwh", carbon.energyKwh);
+        body.put("cpu_energy_kwh", carbon.cpuEnergyKwh);
+        body.put("io_energy_kwh", carbon.ioEnergyKwh);
+        body.put("latency_breakdown_ms", breakdown);
+        double handlerMs = (System.nanoTime() - start) / 1e6;
+        breakdown.put("total_ms", handlerMs);
+        body.put("handler_ms", handlerMs);
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(body);
     }
 }

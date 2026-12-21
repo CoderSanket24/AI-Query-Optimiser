@@ -293,7 +293,7 @@ async def receive_feedback(payload: FeedbackPayload):
             },
         }
 
-    if payload.hint_vetoed:
+    if payload.hint_vetoed or payload.preview_only:
         if payload.query_id is not None:
             _t0 = time.perf_counter()
             complete_record(
@@ -308,7 +308,7 @@ async def receive_feedback(payload: FeedbackPayload):
                 ppo_baseline       = trainer.baseline,
                 is_anomalous       = False,
                 anomaly_score      = anomaly_score,
-                hint_vetoed        = True,
+                hint_vetoed        = payload.hint_vetoed,
                 cost_ratio         = payload.cost_ratio,
             )
             analytics_ms = (time.perf_counter() - _t0) * 1000.0
@@ -321,10 +321,10 @@ async def receive_feedback(payload: FeedbackPayload):
             "anomaly_score": anomaly_score,
             "reward": 0.0,
             "buffer_size": buf_size,
-            "training": {"mode": "skipped_guard_veto"},
+            "training": {"mode": "skipped_preview" if payload.preview_only else "skipped_guard_veto"},
             "ppo_batch_fired": False,
             "forest_retrained": False,
-            "hint_vetoed": True,
+            "hint_vetoed": payload.hint_vetoed,
             "cost_ratio": payload.cost_ratio,
             "server_timings_ms": {
                 "anomaly_predict": round(anomaly_predict_ms, 3),
