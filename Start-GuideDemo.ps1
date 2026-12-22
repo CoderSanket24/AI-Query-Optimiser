@@ -36,7 +36,7 @@ $session = if (Test-Path $sessionFile) { Get-Content $sessionFile -Raw | Convert
 if ($Action -ne 'Start' -and !$session) { throw 'Start the demo first.' }
 switch ($Action) {
     'Status' { Show-Status; return }
-    'Token' { Set-Clipboard -Value (Get-DemoToken); Write-Host 'Administrator token copied. Paste it in Query Monitoring.'; return }
+    'Token' { Set-Clipboard -Value (Get-DemoToken); Write-Host 'Administrator token copied. Paste it in Security & Audit and load protected status.'; return }
     'Stop' {
         foreach ($entry in $session.services) {
             $proc = Get-DemoProcess $entry
@@ -84,12 +84,26 @@ $engine = Join-Path $PSScriptRoot 'ai_engine'
 $middle = Join-Path $PSScriptRoot 'middleware'
 $front = Join-Path $PSScriptRoot 'frontend'
 $jar = Join-Path $middle 'target\middleware-0.0.1-SNAPSHOT.jar'
-if (!(Test-Path $jar) -or !(Test-Path $python)) { throw 'This machine needs the built middleware JAR and the project Conda venv.' }
+if (!(Test-Path -LiteralPath $python)) { throw 'Set up the Anaconda environment named venv first.' }
+if (!(Test-Path -LiteralPath (Join-Path $front 'node_modules\vite\package.json'))) {
+    throw 'Install the dashboard dependencies with npm ci --prefix frontend.'
+}
+# Avoid serving an older EXPLAIN-only JAR after pulling new Java sources.
+$built = Get-Item -LiteralPath $jar -ErrorAction SilentlyContinue
+$inputs = @(Get-Item -LiteralPath (Join-Path $middle 'pom.xml')) + @(Get-ChildItem -LiteralPath (Join-Path $middle 'src\main') -Recurse -File)
+if (!$built -or ($inputs | Where-Object { $_.LastWriteTimeUtc -gt $built.LastWriteTimeUtc } | Select-Object -First 1)) {
+    Write-Host 'Building the middleware with the local Maven cache...'
+    Push-Location $middle
+    try {
+        & .\mvnw.cmd -o -DskipTests package
+        if ($LASTEXITCODE -ne 0) { throw 'Run .\mvnw.cmd package in middleware once to prepare the Maven cache.' }
+    } finally { Pop-Location }
+}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($jar)
 try {
     if (!$archive.GetEntry('BOOT-INF/classes/com/aioptimizer/middleware/service/CardinalitySearch.class') -or
-        (Get-Item $jar).LastWriteTimeUtc -lt (Get-Item (Join-Path $middle 'src/main/java/com/aioptimizer/middleware/service/CardinalitySearch.java')).LastWriteTimeUtc) {
+        !$archive.GetEntry('BOOT-INF/classes/com/aioptimizer/middleware/service/QueryTelemetryService$ResultSetData.class')) {
         throw 'Rebuild the middleware JAR with .\mvnw.cmd package in middleware first.'
     }
 } finally { $archive.Dispose() }

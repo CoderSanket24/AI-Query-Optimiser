@@ -8,7 +8,7 @@ import {
   verifyAuditSnapshot,
 } from './api/api'
 
-const FIREWALL_PROBE = 'SELECT t.title FROM title t JOIN cast_info ci ON t.id=ci.movie_id WHERE t.production_year=1980 LIMIT 20'
+const POLICY_PROBE = 'SELECT t.title FROM title t WHERE 1 = 1 LIMIT 1'
 const CUSUM_FAMILY = 'SELECT MIN(n.name) FROM cast_info ci JOIN name n ON ci.person_id=n.id WHERE ci.id ?'
 const CUSUM_SEQUENCE = [
   { label: 'Baseline interval 1', bounds: '[2,000,000,000, 2,000,000,010)', lower: 2000000000, upper: 2000000010 },
@@ -183,10 +183,10 @@ export default function SecurityConsole() {
       const response = await fetch('/api/query/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: FIREWALL_PROBE }),
+        body: JSON.stringify({ query: POLICY_PROBE }),
       })
-      const detail = await response.text()
-      setFirewallResult({ blocked: !response.ok, status: response.status, detail })
+      const blocked = response.status === 403
+      setFirewallResult({ blocked, status: response.status, detail: blocked ? await response.text() : '' })
     } catch (error) {
       setFirewallResult({ error: error.message })
     }
@@ -316,7 +316,7 @@ export default function SecurityConsole() {
       </section>
 
       <div className="security-status-grid">
-        <article className="security-status-card"><span className="eyebrow">QUERY GATE</span><strong>AST + reviewed policy</strong><p>Only approved SELECT patterns proceed to planning and execution.</p></article>
+        <article className="security-status-card"><span className="eyebrow">QUERY GATE</span><strong>SQL syntax and policy</strong><p>The demo accepts restricted IMDb reads. Standard deployments also check reviewed templates.</p></article>
         <article className="security-status-card"><span className="eyebrow">ANOMALY FILTER</span><strong className={forest?.is_fitted ? 'text-good' : 'text-warning'}>{forest ? (forest.is_fitted ? 'Forest fitted' : 'Forest not fitted') : 'Checking…'}</strong><p>{forest ? `${forest.n_samples_trained} model samples · features: ${(forest.feature_vector || []).join(', ')}` : 'Isolation Forest status is loading.'}</p></article>
         <article className="security-status-card"><span className="eyebrow">SIGNED MODEL RELEASES</span><strong>{engine ? `${statusLabel(engine.releases?.optimizer?.verified)} · ${statusLabel(engine.releases?.forest?.verified)}` : 'Checking…'}</strong><p>Optimizer and anomaly model artifacts are checked by the AI service.</p></article>
       </div>
@@ -331,11 +331,11 @@ export default function SecurityConsole() {
       </section>
 
       <section className="section">
-        <div className="section-heading"><div><p className="eyebrow">SQL VALIDATION</p><h2>Reviewed-query policy check</h2></div><span className="data-badge">Read-only probe</span></div>
-        <p className="muted-copy">This probe changes only the requested LIMIT on a known SELECT template. The middleware should reject this unreviewed variation before database execution.</p>
-        <div className="probe-row"><code>{FIREWALL_PROBE}</code><button className="secondary-btn" onClick={runFirewallProbe}>Run policy check</button></div>
+        <div className="section-heading"><div><p className="eyebrow">SQL VALIDATION</p><h2>Always-true condition</h2></div><span className="data-badge">Read-only probe</span></div>
+        <p className="muted-copy">The condition 1 = 1 always evaluates to true. The middleware should reject this example before execution. Only HTTP 403 counts as a policy rejection.</p>
+        <div className="probe-row"><code>{POLICY_PROBE}</code><button className="secondary-btn" onClick={runFirewallProbe} disabled={firewallResult?.state === 'running'}>Run policy check</button></div>
         {firewallResult && <div className={`notice-card ${firewallResult.blocked ? 'notice-good' : firewallResult.error ? 'notice-error' : 'notice-warning'}`}>
-          {firewallResult.state === 'running' ? 'Submitting policy check…' : firewallResult.blocked ? `Rejected before execution · HTTP ${firewallResult.status}` : firewallResult.error ? `Request error · ${firewallResult.error}` : `Policy check returned HTTP ${firewallResult.status}; inspect the server response`}
+          {firewallResult.state === 'running' ? 'Submitting policy check…' : firewallResult.blocked ? 'Rejected before execution · HTTP 403' : firewallResult.error ? `Request error · ${firewallResult.error}` : `Rejection unconfirmed · HTTP ${firewallResult.status}`}
           {firewallResult.detail && <pre className="compact-pre">{firewallResult.detail}</pre>}
         </div>}
       </section>

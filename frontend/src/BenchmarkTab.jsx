@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { explainabilityChecks, liveAb, nestedEvaluation } from './benchmarkData'
+import JobBenchmark from './JobBenchmark'
 
 const fmt = (n, digits = 4) => Number(n).toFixed(digits)
 
@@ -104,21 +106,35 @@ function ExplainabilityEvidence() {
   )
 }
 
-export default function BenchmarkTab() {
-  const methods = nestedEvaluation.methods
+export default function BenchmarkTab({ openQuery, busy }) {
+  const [showJob, setShowJob] = useState(true)
   return (
     <div className="page-stack">
       <section className="page-intro">
         <div>
-          <p className="eyebrow">RECORDED EVALUATIONS</p>
-          <h2>Benchmark results</h2>
-          <p>Saved PostgreSQL experiments, clearly separated from metrics collected in the current demo session.</p>
+          <p className="eyebrow">SAVED EVALUATIONS</p>
+          <h2>{showJob ? 'Join Order Benchmark' : 'Earlier experiments'}</h2>
+          <p>{showJob
+            ? 'One pair per query across 33 IMDb templates. Each path includes the same local proxy, SQL validation and database read.'
+            : 'The earlier experiments use separate workloads and timing methods. Compare results within each study.'}</p>
         </div>
-        <span className="data-badge">Offline benchmark data</span>
+        <span className="data-badge">Saved results · independent of this session</span>
       </section>
+      <div className="benchmark-switch" role="group" aria-label="Benchmark experiment">
+        <button aria-pressed={showJob} onClick={() => setShowJob(true)}>JOB · 113 queries</button>
+        <button aria-pressed={!showJob} onClick={() => setShowJob(false)}>Earlier studies · 56 queries</button>
+      </div>
+      {showJob ? <JobBenchmark openQuery={openQuery} busy={busy} /> : <EarlierStudies />}
+    </div>
+  )
+}
 
+function EarlierStudies() {
+  const methods = nestedEvaluation.methods
+  return (
+    <div className="page-stack">
       <div className="notice-card notice-neutral">
-        <strong>How to read speedup:</strong> values above 1.0× favor the evaluated method. Both proposed-model confidence intervals shown below include 1.0×, so the current evidence does not establish a consistent overall speedup.
+        Values above 1.0× favor the evaluated method. Both confidence intervals below include 1.0×, so these studies do not establish a consistent overall speedup.
       </div>
 
       <section className="section">

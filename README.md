@@ -1,14 +1,21 @@
 # AI Query Optimizer
 
-A research project that uses **PPO reinforcement learning** to choose the optimal
-**join order** for SQL queries on PostgreSQL, protects the database from
-**Denial-of-Service (DoS) attacks** with an **Isolation Forest** anomaly detector,
-and estimates the **carbon footprint** of every query it runs.
+This research middleware proposes PostgreSQL join orders with a 12-feature
+PPO policy. A guard can apply a previously measured proposal, substitute a
+measured alternative or keep the PostgreSQL plan. The dashboard shows the
+actual rows, plan decision, explanation, timings and estimated energy use.
+
+- [Final evaluation of all 113 JOB queries](ai_engine/eval/results/job_final_report.md)
+- [Reproduce the live benchmark](ai_engine/eval/README.md#final-job-benchmark)
+- [Run a five-minute project demonstration](docs/final-demo.md)
+- [Replay training and inspect workload provenance](ai_engine/benchmarks/job/README.md)
 
 It ships as a three-tier system wired together on a single host:
 
 ```
-React (Vite, :5173)  →  Spring Boot (Java, :8080)  →  FastAPI (Python, :8000)  →  PostgreSQL (:5432)
+React / Vite :5173  →  Spring Boot :8080  →  PostgreSQL :5432
+                             ↕                         ↑
+                       FastAPI :8000  ──── statistics ─┘
 ```
 
 The browser talks **only** to Spring Boot. FastAPI is the AI engine and is never
@@ -21,7 +28,7 @@ exposed to the frontend; Spring Boot proxies the analytics endpoints to it.
 | Pillar | Component | What it does |
 |---|---|---|
 | **Join-order optimization** | `ai_engine/agent/ppo_agent.py`, `ai_engine/vectorizer/schema_vectorizer.py` | A 3-layer attention network samples a join permutation, which is emitted as a `pg_hint_plan` `Leading(...)` hint. Trained with clipped-PPO2 batches from verified execution feedback. |
-| **DoS detection** | `ai_engine/anomaly/isolation_forest.py`, `middleware/.../security/AstFirewall.java` | An sklearn Isolation Forest learns the normal `(wait_time_ms, active_connections)` relationship and flags the "high wait + low connections" victim pattern. An AST firewall blocks non-SELECT SQL and obvious tautologies. |
+| **Security and audit** | `ai_engine/anomaly/isolation_forest.py`, `middleware/.../security/` | SQL admission and CUSUM check requests. Isolation Forest flags abnormal load before learning. Signed execution receipts bind feedback to a decision. The Merkle log supports integrity checks. |
 | **Carbon tracking** | `middleware/.../service/CarbonEstimator.java` | Converts exec time + disk-block reads into energy (kWh) and CO₂ (grams) per query, with session totals. |
 
 ---
@@ -42,19 +49,21 @@ ai query optimizer/
 │   ├── main.py                 # app entrypoint; mounts all routers
 │   ├── routers/                # queryOptimizer, feedback, analytics_router, anomaly_router
 │   ├── agent/                  # PPO model + trainer, experience buffer, singleton
-│   ├── vectorizer/             # table stats → 11-dim feature tensor
+│   ├── vectorizer/             # table stats and filter estimates → 12 demo features
+│   ├── benchmarks/job/         # 113 queries, source, training and offline data
+│   ├── eval/                   # experiments, final benchmark and reports
 │   ├── anomaly/                # Isolation Forest wrapper + singleton
 │   ├── analytics/              # in-memory query history store
 │   ├── models/                 # Pydantic request/response models
 │   ├── run_queries.py          # fires ~60 benchmark queries
 │   └── requirements.txt
 ├── frontend/                   # React 18 + Vite + Recharts
-│   ├── src/App.jsx             # 4 tabs: Query Runner, Dashboard, History, Security
+│   ├── src/App.jsx             # Optimizer + XAI, Carbon, Security, Benchmarks
 │   └── src/api/api.js          # all calls to /api (proxied to :8080)
 ├── Dockerfile                  # PostgreSQL 18 + pg_hint_plan
 └── README.md
 
-imdb_data/                      # IMDb relational dataset (21 CSV tables + schematext.sql)
+../imdb_data/                   # local dataset, 21 CSVs + schematext.sql (separate download)
 ```
 
 ---
@@ -76,8 +85,8 @@ imdb_data/                      # IMDb relational dataset (21 CSV tables + schem
 ### Windows demo with the measured JOB plans
 
 Use the existing IMDb container, Docker Desktop and the Anaconda environment
-named `venv`. From the repository root, prepare a checkout once and rebuild
-the JAR after Java changes.
+named `venv`. From the repository root, prepare a checkout once. The launcher
+rebuilds a missing or outdated JAR from the local Maven cache.
 
 ```powershell
 conda activate venv
@@ -169,37 +178,42 @@ Build/run the bundled image (installs `pg_hint_plan` and preloads it):
 
 ```bash
 docker build -t imdb-pg18 .
-docker run -d --name imdb-pg -p 5432:5432 \
-  -e POSTGRES_PASSWORD=password -e POSTGRES_DB=ai_optimizer imdb-pg18
+docker run -d --name ai_optimizer_db -p 127.0.0.1:5432:5432 \
+  -e POSTGRES_PASSWORD -e POSTGRES_DB=ai_optimizer imdb-pg18
 ```
 
-Then load the IMDb schema and data:
+Set `POSTGRES_PASSWORD` in the shell before creating a new container. Skip
+creation and import when using an existing loaded container. From the
+repository root, load the schema and data from the adjacent dataset folder.
 
 ```bash
-psql -h localhost -U postgres -d ai_optimizer -f imdb_data/schematext.sql
+psql -h localhost -U postgres -d ai_optimizer -f ../imdb_data/schematext.sql
 # load each CSV into its matching table, e.g.:
-#   \copy title FROM 'imdb_data/title.csv' (FORMAT csv)
+#   \copy title FROM '../imdb_data/title.csv' (FORMAT csv)
 ```
 
 > The column order in each CSV matches the `CREATE TABLE` order in
-> [`imdb_data/schematext.sql`](<imdb_data/schematext.sql>). Add `HEADER` only if
+> `../imdb_data/schematext.sql`. Add `HEADER` only if
 > your CSV files include a header row.
 
 ### 2. AI Engine — FastAPI (:8000)
 
 ```bash
-cd "ai query optimizer/ai_engine"
-python -m venv .venv && .\.venv\Scripts\activate        # optional
+cd ai_engine
+conda activate venv
 pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-Health check: `GET http://localhost:8000/` → `{"message": "server is running successfully."}`
+For manual startup, configure signed releases, feedback and database settings
+before starting the processes. The [launcher](Start-GuideDemo.ps1) handles those
+settings for a supervised demo. Check `GET http://localhost:8000/` for both
+verified releases and the policy input dimension.
 
 ### 3. Middleware — Spring Boot (:8080)
 
 ```bash
-cd "ai query optimizer/middleware"
+cd middleware
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -218,7 +232,7 @@ SELECT-only AST validation. Use the standard profile for normal operation.
 ### 4. Frontend — Vite (:5173)
 
 ```bash
-cd "ai query optimizer/frontend"
+cd frontend
 npm ci
 npm run dev
 ```
@@ -258,8 +272,10 @@ Open http://localhost:5173. The Vite dev server proxies `/api` → `http://local
 ## How a query flows
 
 1. **Frontend** → `POST /api/query/execute` to Spring Boot.
-2. **AstFirewall** matches the submitted SQL to a reviewed template, rebuilds it
-   with validated integer values, and checks its SELECT syntax.
+2. **AstFirewall** applies the active SELECT policy. CUSUM checks supported
+   ranges and the audit log records admission. The default deployment
+   rebuilds SQL from reviewed templates. Demo mode admits restricted IMDb
+   reads. A baseline request skips proposal, selection and feedback.
 3. **QueryFeatureExtractor** (JSQLParser AST walk) collects `(alias, realName)`
    pairs and join edges.
 4. **Spring Boot** → `POST /optimize` to FastAPI with tables, real names, join
@@ -536,7 +552,7 @@ Run calibration again to replace a stale or suspended profile.
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/api/query/execute` | run + optimize a query |
+| POST | `/api/query/execute` | execute one read with mode `optimized` or `postgres` |
 | GET | `/api/analytics/summary` | aggregate stats |
 | GET | `/api/analytics/history` | paginated query log |
 | GET | `/api/analytics/improvement?n=` | reward trend |
@@ -563,10 +579,12 @@ Run calibration again to replace a stale or suspended profile.
 
 ## Running the benchmark
 
-With all three services up, fire the built-in workload:
+For final results use the [113-query evaluation](ai_engine/eval/README.md#final-job-benchmark).
+The dashboard keeps the earlier 56-query experiments in their own view.
+The following legacy workload is a separate feedback exercise.
 
 ```bash
-cd "ai query optimizer/ai_engine"
+cd ai_engine
 python run_queries.py
 ```
 
@@ -578,8 +596,9 @@ you at `GET http://localhost:8000/feedback/stats` to inspect learning progress.
 ## Security notes
 
 The Java query runner starts in reviewed-template mode. The deployed policy in
-`middleware/src/main/resources/reviewed-queries.sql` enrolls the evaluation,
-training-driver and interface examples. Each line fixes the SQL structure and
+`middleware/src/main/resources/reviewed-queries.sql` contains 23 standard
+templates. The supervised JOB demonstration uses the separate restricted
+IMDb policy. Each reviewed template fixes the SQL structure and
 any LIMIT. A question mark accepts a nonnegative 32-bit integer filter value.
 The runner rebuilds accepted SQL from that file before any estimate or database
 access. Review new shapes before adding them. For trusted interactive research
