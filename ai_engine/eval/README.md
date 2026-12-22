@@ -1,6 +1,105 @@
-# Offline evaluation
+# Evaluation
 
-The workload parameter values were chosen by calibrating the default plan only.
+## Final JOB benchmark
+
+The [final report](results/job_final_report.md) covers all 113 SQL variants
+from [33 JOB structures](../benchmarks/job/SOURCE.md). The
+[saved measurements](results/job_final.json) power the Benchmarks tab. The
+experiment tests the deployed optimizer, including the PostgreSQL fallback,
+on a known workload. The earlier training and calibration steps used JOB.
+Do not describe these measurements as a held-out test.
+
+### Reproduce the run
+
+Use a dedicated local IMDb database and a new demo profile directory. The
+guard persists profile suspensions. Do not remove shared profile state to
+reproduce the experiment. The example assumes a loaded container named
+`ai_optimizer_db` on 5432, Docker Desktop, and the
+[one-time Windows setup](../../README.md#windows-demo-with-the-measured-job-plans).
+Run from the project root with no other demo services active.
+
+```powershell
+conda activate venv
+$run = Join-Path $env:TEMP ("job-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $run | Out-Null
+$original = $env:LOCALAPPDATA
+try {
+    $env:LOCALAPPDATA = $run
+    .\Start-GuideDemo.ps1 -MiddlewarePort 18080
+    try {
+        python ai_engine/eval/job_final.py "$run/raw.json"
+        $captureExit = $LASTEXITCODE
+        python ai_engine/eval/job_final_report.py "$run/raw.json" "$run/report"
+        if ($LASTEXITCODE) { throw "Incomplete or invalid capture. Check raw.json." }
+        .\Start-GuideDemo.ps1 -Action Merkle
+        if ($captureExit) { Write-Warning "Inspect incomplete or different rows in the report." }
+    } finally {
+        .\Start-GuideDemo.ps1 -Action Stop
+    }
+} finally {
+    $env:LOCALAPPDATA = $original
+}
+Get-ChildItem "$run/report"
+```
+
+The launcher leaves the database running. With a different container, supply
+`-DatabaseContainer` and `-DatabasePort` together. Keep the run directory
+private because it contains temporary demo keys. Publish only the validated
+JSON and Markdown files. To check the analysis without PostgreSQL, use
+
+```powershell
+python ai_engine/eval/job_final_report.py ai_engine/eval/results/job_final.json "$env:TEMP/job-recheck"
+python -m unittest discover -s ai_engine/eval -p test_job_final.py
+```
+
+### Measurement protocol
+
+1. The saved run used a temporary copy of the stopped IMDb database
+   (7,047 MB) with PostgreSQL 18.4, pg_hint_plan 1.8.0 and a 64 MB Docker
+   shared-memory allocation. Shared buffers were 128 MB, work memory 4 MB,
+   effective cache size 4 GB, random page cost 4 and the GEQO threshold 12.
+   JIT was on and the parallel worker limit per gather was two.
+2. The demo loaded the signed greedy 12-feature checkpoint, disabled online
+   training, installed the 38 measured profiles and used CUSUM observe mode.
+   The benchmark calls the same local Vite proxy on 5173 as the browser.
+   Spring Boot used 18080 for this run. FastAPI used 8000.
+3. A small read outside JOB warms each path. A fixed shuffle (seed 1331)
+   schedules the SQL files. Each pair runs sequentially, PostgreSQL first
+   for 57 and the optimizer first for 56. Every completed pair is saved
+   before the next starts. Reusing an existing output path is rejected.
+4. Both paths issue read-only SQL with a 50-second PostgreSQL statement
+   timeout and the same limits on returned rows. The HTTP timeout is 100
+   seconds. The client timer includes request encoding, network and proxy,
+   handler work, JDBC and JSON decoding. It excludes drawing the screen.
+5. The script compares SHA-256 digests of ordered column metadata and
+   values for two complete outputs. Preview, timeout and failed requests
+   remain in the report. Only matched pairs enter the timing statistics.
+   The CLI exits nonzero if any pair is unverified. The report generator
+   rejects an unfinished schedule, different SQL, inconsistent timings
+   or a different profile bundle.
+6. Repeatability depends on cache state, disk and CPU load, the statistics
+   snapshot and profile suspensions. Run additional independent, balanced
+   repetitions before using these timings to claim a stable speedup.
+
+### Follow-up on incomplete pairs
+
+A fresh demo session repeated only the four incomplete pairs on the same
+running database, reversing the order within each pair. The warm-up, SQL,
+plan method and 50-second statement limit were unchanged. Each timeout
+recurred on the same path. Each completed read reproduced its original
+output digest. These checks do not establish equality between the two
+paths and are excluded from the primary statistics.
+
+| JOB | First request on retry | PostgreSQL client time | Optimizer client time |
+|---|---|---:|---:|
+| 19d | Optimizer | 17.40 s | Timeout |
+| 26c | Optimizer | Timeout | 11.69 s |
+| 28a | PostgreSQL | Timeout | 5.30 s |
+| 29c | PostgreSQL | Timeout | 29.34 s |
+
+## Earlier offline experiments
+
+The earlier workload parameter values were chosen by calibrating the default plan only.
 
 ## Serving the measured JOB plans
 

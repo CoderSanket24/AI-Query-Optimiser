@@ -47,9 +47,18 @@ function Verdict({ postgres, optimized }) {
   </div>
 }
 
+const selectionMs = run => {
+  if (run.request_mode === 'postgres') return null
+  const parts = ['extract_ms', 'filter_estimate_ms', 'optimize_http_ms', 'guard_ms']
+    .map(key => run.latency_breakdown_ms?.[key])
+  return parts.every(Number.isFinite) ? parts.reduce((total, ms) => total + ms, 0) : null
+}
+
 const stages = [
   ['Browser round trip', run => run.browser_ms],
   ['Middleware total', run => run.handler_ms],
+  ['Plan selection', selectionMs],
+  ['Feedback', run => run.latency_breakdown_ms?.feedback_http_ms],
   ['Connection wait', run => run.latency_breakdown_ms?.pool_wait_ms],
   ['First batch', run => run.execute_ms],
   ['Fetch & decode', run => run.fetch_ms],
@@ -59,12 +68,15 @@ const stages = [
 export default function QueryOutput({ result, baseline, first }) {
   return <div className="query-output">
     {baseline && <Verdict postgres={baseline} optimized={result} />}
+    {baseline && baseline.query_status !== 'ok' && <div className="notice-card notice-warning" role="alert">
+      PostgreSQL baseline {baseline.query_status === 'timeout' ? 'timed out or was cancelled' : 'failed'}. {result.query_status === 'ok' && 'The displayed rows belong to the optimizer request.'}
+    </div>}
     <OutputRows run={result} />
     {baseline && <details className="sql-details"><summary>View PostgreSQL results and SQL</summary>
       <OutputRows run={baseline} /><pre className="compact-pre">{baseline.executed_sql}</pre>
     </details>}
     <div className="section-heading"><h3>{baseline ? 'Live comparison' : 'Live timings'}</h3>
-      <span className="status-pill">{result.active_connections} active connections</span>
+      <span className="status-pill">{result.active_connections} active connection{result.active_connections === 1 ? '' : 's'}</span>
     </div>
     <div className="table-scroll">
       <table className="data-table run-timings">
@@ -75,6 +87,6 @@ export default function QueryOutput({ result, baseline, first }) {
       </table>
     </div>
     {baseline && <p className="source-note">{first === 'postgres' ? 'PostgreSQL' : 'Optimizer'} ran first. Separate requests can see different data and cache conditions. Repeat to reverse the order.</p>}
-    <p className="source-note">JDBC total includes the first batch and remaining reads. Middleware total includes JDBC. Browser time includes the full response through JSON decoding.</p>
+    <p className="source-note">Plan selection includes feature extraction, row estimates, AI and guard checks. JDBC covers the first batch and remaining reads. The browser round trip includes the middleware and JSON decoding.</p>
   </div>
 }
