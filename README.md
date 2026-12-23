@@ -6,6 +6,7 @@ measured alternative or keep the PostgreSQL plan. The dashboard shows the
 actual rows, plan decision, explanation, timings and estimated energy use.
 
 - [Final evaluation of all 113 JOB queries](ai_engine/eval/results/job_final_report.md)
+- [Experiment 1 · PPO on held-out JOB templates](ai_engine/eval/results/job_unseen_report.md)
 - [Reproduce the live benchmark](ai_engine/eval/README.md#final-job-benchmark)
 - [Run a five-minute project demonstration](docs/final-demo.md)
 - [Replay training and inspect workload provenance](ai_engine/benchmarks/job/README.md)

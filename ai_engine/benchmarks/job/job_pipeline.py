@@ -597,18 +597,12 @@ def collect(args) -> None:
     print(f"Measurements written to {args.output}")
 
 
-def train(args) -> None:
-    output = Path(args.output)
-    if output.exists():
-        raise FileExistsError(f"Refusing to overwrite checkpoint: {output}")
-    source = Path(args.measurements)
-    with source.open(newline="", encoding="utf-8") as stream:
-        records = list(csv.DictReader(stream))
-    expected = {q["query_id"]: q["sha256"] for q in load_workload()}
+def training_examples(records: list[dict], expected: dict[str, str]) -> dict[str, dict]:
+    """Build one experience per usable ID, rejecting records outside the training split."""
     baseline_by_key = {}
     sample_rows = []
     for row in records:
-        if expected.get(row["query_id"]) != row["query_sha256"]:
+        if row["query_id"] not in expected or expected[row["query_id"]] != row["query_sha256"]:
             raise ValueError(f"Measurement does not match bundled SQL for {row['query_id']}")
         key = (row["query_id"], row["repeat"])
         if row["arm"] == "postgres_default":
@@ -618,7 +612,9 @@ def train(args) -> None:
     sample_by_query: dict[str, list[dict]] = {}
     for row in sample_rows:
         sample_by_query.setdefault(row["query_id"], []).append(row)
-    experiences = []
+    if set(sample_by_query) != set(expected):
+        raise RuntimeError("Need a measured policy-sample record for each training query")
+    experiences = {}
     for query_id, query_rows in sample_by_query.items():
         paired = []
         for row in query_rows:
@@ -645,18 +641,28 @@ def train(args) -> None:
                 or any(pair[0]["hint_used"].lower() != "true" for pair in paired)):
             reward = 0.0
         reward = max(-3.0, min(3.0, reward))
-        experiences.append({
+        experiences[query_id] = {
             "state_tensor": torch.tensor(json.loads(representative["state_json"]), dtype=torch.float32),
             "aliases": json.loads(representative["aliases_json"]),
             "chosen_order": representative["order"].split(),
             "join_conditions": [f"{edge[0]},{edge[1]}" for edge in json.loads(representative["edges_json"])],
             "log_prob_old": float(representative["sample_log_prob"]),
             "reward": reward,
-        })
+        }
     if not experiences:
         raise ValueError("Training requires at least one paired observation")
-    if len({row["query_id"] for row in sample_rows}) < 113:
-        raise RuntimeError("Need a measured policy-sample record for each of the 113 JOB queries")
+    return experiences
+
+
+def train(args) -> None:
+    output = Path(args.output)
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite checkpoint: {output}")
+    source = Path(args.measurements)
+    with source.open(newline="", encoding="utf-8") as stream:
+        records = list(csv.DictReader(stream))
+    expected = {q["query_id"]: q["sha256"] for q in load_workload()}
+    experiences = list(training_examples(records, expected).values())
     model, trainer = load_model(Path(args.bootstrap))
     trainer.train_batch(experiences)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -667,14 +673,14 @@ def train(args) -> None:
                    "seed": args.seed, "guard_ratio": GUARD_RATIO},
         "feature_schema": FEATURE_NAMES,
         "training_workload": "Join Order Benchmark (JOB), 113 query variants",
-        "training_query_count": len({row["query_id"] for row in sample_rows}),
+        "training_query_count": len(expected),
         "training_experience_count": len(experiences),
         "source_measurements_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
     }
     with output.open("xb") as stream:
         torch.save(payload, stream)
     print(f"Trained on {len(experiences)} measured PPO experiences from "
-          f"{len({row['query_id'] for row in sample_rows})} JOB queries; saved {output}")
+          f"{len(expected)} JOB queries; saved {output}")
 
 
 def summarize(rows: list[dict]) -> dict:

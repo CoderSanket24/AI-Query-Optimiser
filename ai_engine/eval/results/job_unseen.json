@@ -1,0 +1,5997 @@
+{
+  "seed": 1331,
+  "server": {
+    "postgres": "18.4 (Debian 18.4-1.pgdg13+1)",
+    "pg_hint_plan": "1.8.0",
+    "timeout": "50s",
+    "jit": "on",
+    "parallel": "2",
+    "geqo": "12"
+  },
+  "torch": "2.14.0+cpu",
+  "guard": 1.24,
+  "sources": {
+    "ppo_checkpoint_retrained_B2_median.pt": "b74b1cceffec3c665720c1e1e4554756497c66e113c2c0a894448c8b7be696d9",
+    "ppo_checkpoint_B2_12f_bootstrap.pt": "59ba485ef4e8f551d4c77ee63a70cfa1f47722dacf4d19cb00a1f907a54c0e97",
+    "job_initial.csv": "03553595a4934e9abc20973d056549781917cc6b49418f54d413920a0da0bc1a"
+  },
+  "folds": [
+    {
+      "fold": 1,
+      "test_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "12a",
+        "12b",
+        "12c",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "25a",
+        "25b",
+        "25c",
+        "26a",
+        "26b",
+        "26c",
+        "9a",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "training_ids": [
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14a",
+        "14b",
+        "14c",
+        "15a",
+        "15b",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "18a",
+        "18b",
+        "18c",
+        "19a",
+        "19b",
+        "19c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21a",
+        "21b",
+        "21c",
+        "22a",
+        "22b",
+        "22c",
+        "22d",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "24b",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28b",
+        "28c",
+        "29a",
+        "29b",
+        "29c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30a",
+        "30b",
+        "30c",
+        "31a",
+        "31b",
+        "31c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7a",
+        "7b",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d"
+      ],
+      "experience_ids": [
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14b",
+        "15a",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "18a",
+        "18b",
+        "18c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21c",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d"
+      ],
+      "nonzero_rewards": 18,
+      "epochs": 3,
+      "weights_sha256": "432993bcc5700be21fe0ac532af1c2441d4f281ca0d508cc04888da408590f66"
+    },
+    {
+      "fold": 2,
+      "test_ids": [
+        "20a",
+        "20b",
+        "20c",
+        "21a",
+        "21b",
+        "21c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30a",
+        "30b",
+        "30c",
+        "3a",
+        "3b",
+        "3c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f"
+      ],
+      "training_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12a",
+        "12b",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14a",
+        "14b",
+        "14c",
+        "15a",
+        "15b",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "19a",
+        "19b",
+        "19c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "22a",
+        "22b",
+        "22c",
+        "22d",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "24b",
+        "25a",
+        "25b",
+        "25c",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28b",
+        "28c",
+        "29a",
+        "29b",
+        "29c",
+        "31a",
+        "31b",
+        "31c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "7a",
+        "7b",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9a",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "experience_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14b",
+        "15a",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "nonzero_rewards": 23,
+      "epochs": 3,
+      "weights_sha256": "8ba97fa8e0337cfda81985627bd6a4f7df7d8327a22ab74fa77bd0a8a8687fd0"
+    },
+    {
+      "fold": 3,
+      "test_ids": [
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "15a",
+        "15b",
+        "15c",
+        "15d",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "24b",
+        "31a",
+        "31b",
+        "31c",
+        "7a",
+        "7b",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d"
+      ],
+      "training_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "12a",
+        "12b",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14a",
+        "14b",
+        "14c",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "19a",
+        "19b",
+        "19c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21a",
+        "21b",
+        "21c",
+        "22a",
+        "22b",
+        "22c",
+        "22d",
+        "25a",
+        "25b",
+        "25c",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28b",
+        "28c",
+        "29a",
+        "29b",
+        "29c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30a",
+        "30b",
+        "30c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "9a",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "experience_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14b",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21c",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30c",
+        "32a",
+        "32b",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "nonzero_rewards": 15,
+      "epochs": 3,
+      "weights_sha256": "26851b478ae780b34e58b04afe7539d8dfe898912bed25f5d652feb67e36b24e"
+    },
+    {
+      "fold": 4,
+      "test_ids": [
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14a",
+        "14b",
+        "14c",
+        "19a",
+        "19b",
+        "19c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28b",
+        "28c",
+        "32a",
+        "32b"
+      ],
+      "training_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12a",
+        "12b",
+        "12c",
+        "15a",
+        "15b",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "20a",
+        "20b",
+        "20c",
+        "21a",
+        "21b",
+        "21c",
+        "22a",
+        "22b",
+        "22c",
+        "22d",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "24b",
+        "25a",
+        "25b",
+        "25c",
+        "26a",
+        "26b",
+        "26c",
+        "29a",
+        "29b",
+        "29c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30a",
+        "30b",
+        "30c",
+        "31a",
+        "31b",
+        "31c",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7a",
+        "7b",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9a",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "experience_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12c",
+        "15a",
+        "15c",
+        "15d",
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "18a",
+        "18b",
+        "18c",
+        "20a",
+        "20b",
+        "20c",
+        "21c",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "26a",
+        "26b",
+        "26c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30c",
+        "33a",
+        "33b",
+        "33c",
+        "3a",
+        "3b",
+        "3c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "nonzero_rewards": 21,
+      "epochs": 3,
+      "weights_sha256": "10c397fafa8e2b2ae6ad2d2e7f403ba09232ada72717697769948c1aa9924f23"
+    },
+    {
+      "fold": 5,
+      "test_ids": [
+        "16a",
+        "16b",
+        "16c",
+        "16d",
+        "18a",
+        "18b",
+        "18c",
+        "22a",
+        "22b",
+        "22c",
+        "22d",
+        "29a",
+        "29b",
+        "29c",
+        "33a",
+        "33b",
+        "33c",
+        "4a",
+        "4b",
+        "4c",
+        "5a",
+        "5b",
+        "5c"
+      ],
+      "training_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12a",
+        "12b",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14a",
+        "14b",
+        "14c",
+        "15a",
+        "15b",
+        "15c",
+        "15d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "19a",
+        "19b",
+        "19c",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21a",
+        "21b",
+        "21c",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "24b",
+        "25a",
+        "25b",
+        "25c",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28b",
+        "28c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30a",
+        "30b",
+        "30c",
+        "31a",
+        "31b",
+        "31c",
+        "32a",
+        "32b",
+        "3a",
+        "3b",
+        "3c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7a",
+        "7b",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9a",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "experience_ids": [
+        "10a",
+        "10b",
+        "10c",
+        "11a",
+        "11b",
+        "11c",
+        "11d",
+        "12c",
+        "13a",
+        "13b",
+        "13c",
+        "13d",
+        "14b",
+        "15a",
+        "15c",
+        "15d",
+        "17a",
+        "17b",
+        "17c",
+        "17d",
+        "17e",
+        "17f",
+        "19d",
+        "1a",
+        "1b",
+        "1c",
+        "1d",
+        "20a",
+        "20b",
+        "20c",
+        "21c",
+        "23a",
+        "23b",
+        "23c",
+        "24a",
+        "26a",
+        "26b",
+        "26c",
+        "27a",
+        "27b",
+        "27c",
+        "28a",
+        "28c",
+        "2a",
+        "2b",
+        "2c",
+        "2d",
+        "30c",
+        "32a",
+        "32b",
+        "3a",
+        "3b",
+        "3c",
+        "6a",
+        "6b",
+        "6c",
+        "6d",
+        "6e",
+        "6f",
+        "7c",
+        "8a",
+        "8b",
+        "8c",
+        "8d",
+        "9b",
+        "9c",
+        "9d"
+      ],
+      "nonzero_rewards": 15,
+      "epochs": 3,
+      "weights_sha256": "904909d39a65e8e99c02fe039dea78235ad16a124d2f8431e842d672d7287b54"
+    }
+  ],
+  "plans": {
+    "10a": {
+      "id": "10a",
+      "fold": 1,
+      "sql_sha256": "eca0994e842d619e6d1a3fb01d39b9b512d2a8903bab91c8f99e75cf069a38cb",
+      "order": [
+        "ci",
+        "mc",
+        "cn",
+        "chn",
+        "t",
+        "rt",
+        "ct"
+      ],
+      "cost_ratio": 1.0486836655606808,
+      "choice": "ppo"
+    },
+    "10b": {
+      "id": "10b",
+      "fold": 1,
+      "sql_sha256": "e7a83019d346964b7a3da4b0baa3905af03405073a0c64ec941e0f2a3e476ced",
+      "order": [
+        "ci",
+        "mc",
+        "cn",
+        "t",
+        "chn",
+        "rt",
+        "ct"
+      ],
+      "cost_ratio": 1.0923291503371415,
+      "choice": "ppo"
+    },
+    "10c": {
+      "id": "10c",
+      "fold": 1,
+      "sql_sha256": "2d81b4a11c0f532ebbf56d6f78257cff485eb2fe021a3fa7d9f5d7ca30ca24ce",
+      "order": [
+        "ci",
+        "mc",
+        "chn",
+        "cn",
+        "t",
+        "rt",
+        "ct"
+      ],
+      "cost_ratio": 1.0966816592938355,
+      "choice": "ppo"
+    },
+    "12a": {
+      "id": "12a",
+      "fold": 1,
+      "sql_sha256": "3a1636cd4a053f54506a6e58b3afc9ae1c07a6f1cdf6906f8b447484c7d99d0f",
+      "order": [
+        "mi",
+        "mi_idx",
+        "mc",
+        "t",
+        "cn",
+        "it1",
+        "it2",
+        "ct"
+      ],
+      "cost_ratio": 1.2427840771972438,
+      "choice": "cost_veto"
+    },
+    "12b": {
+      "id": "12b",
+      "fold": 1,
+      "sql_sha256": "d49ff679ae875786bfae4740662bbfb2cc13767532cc1f869966603179e6b9d7",
+      "order": [
+        "mi",
+        "mi_idx",
+        "t",
+        "mc",
+        "cn",
+        "it1",
+        "it2",
+        "ct"
+      ],
+      "cost_ratio": 2.160683458648412,
+      "choice": "cost_veto"
+    },
+    "12c": {
+      "id": "12c",
+      "fold": 1,
+      "sql_sha256": "487912d4e7ece95706caccc78856cd3dcb140b924a5638b301cef150e31ce7dd",
+      "order": [
+        "mi",
+        "mi_idx",
+        "mc",
+        "t",
+        "cn",
+        "it1",
+        "it2",
+        "ct"
+      ],
+      "cost_ratio": 1.3591555688114565,
+      "choice": "cost_veto"
+    },
+    "17a": {
+      "id": "17a",
+      "fold": 1,
+      "sql_sha256": "f07e14d2b48661e36b47dcb119cf16411338e1fb24b64964771b60340463212b",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "mc",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 2.4998842112267,
+      "choice": "cost_veto"
+    },
+    "17b": {
+      "id": "17b",
+      "fold": 1,
+      "sql_sha256": "58e527b7087709703ab19b12e82636c357abf1ccc6c51eb1098c219fbf8710da",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cn"
+      ],
+      "cost_ratio": 2.499924806984299,
+      "choice": "cost_veto"
+    },
+    "17c": {
+      "id": "17c",
+      "fold": 1,
+      "sql_sha256": "85100afacffca33d217c9eae686bc97d3203c609cf35a84f93aa34805d51bcc6",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cn"
+      ],
+      "cost_ratio": 2.499924806984299,
+      "choice": "cost_veto"
+    },
+    "17d": {
+      "id": "17d",
+      "fold": 1,
+      "sql_sha256": "e392f318161277aad33cf5d8506618b8040374818407f5c2a6e6f2087f20807e",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cn"
+      ],
+      "cost_ratio": 2.499924806984299,
+      "choice": "cost_veto"
+    },
+    "17e": {
+      "id": "17e",
+      "fold": 1,
+      "sql_sha256": "3bceb09958a875daa8594c435a646fccf8c2fee8ca1a0fb156f04916d595de74",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "mc",
+        "n",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 2.5023052571684,
+      "choice": "cost_veto"
+    },
+    "17f": {
+      "id": "17f",
+      "fold": 1,
+      "sql_sha256": "5a02eedebfef7b62093d92b23cea639055af000c0dd79ee98787bc0317866da6",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cn"
+      ],
+      "cost_ratio": 2.4998265887487734,
+      "choice": "cost_veto"
+    },
+    "25a": {
+      "id": "25a",
+      "fold": 1,
+      "sql_sha256": "840aadca008d725e37c01d3fc84328e33b2b86e956e94605a8b36d7adf3aab38",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.280204088974398,
+      "choice": "cost_veto"
+    },
+    "25b": {
+      "id": "25b",
+      "fold": 1,
+      "sql_sha256": "a8275389f2ed65b0d5548e52eed6d6679df990d15505efe6d22175fbbfc3f887",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "t",
+        "n",
+        "it1",
+        "it2"
+      ],
+      "cost_ratio": 1.2802181269413047,
+      "choice": "cost_veto"
+    },
+    "25c": {
+      "id": "25c",
+      "fold": 1,
+      "sql_sha256": "43509dafab280a40b2c57fd74bfd2abf57ff07466de20c945546470f2c404fa0",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.4311698715901366,
+      "choice": "cost_veto"
+    },
+    "26a": {
+      "id": "26a",
+      "fold": 1,
+      "sql_sha256": "63c2701daaac3ea981ec58cb1546cd3da96c9db29bb3efebc5e900e67d9424e6",
+      "order": [
+        "mk",
+        "ci",
+        "mi_idx",
+        "k",
+        "chn",
+        "cc",
+        "n",
+        "it2",
+        "t",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "26b": {
+      "id": "26b",
+      "fold": 1,
+      "sql_sha256": "35f21d0969e9540534644c06a99af687ed71ac0c788bed72164c44e31e8873f0",
+      "order": [
+        "mk",
+        "mi_idx",
+        "ci",
+        "k",
+        "chn",
+        "cc",
+        "n",
+        "t",
+        "it2",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "26c": {
+      "id": "26c",
+      "fold": 1,
+      "sql_sha256": "73168baacf72b00eeaf9c8f12fe19e6c832068f0c4abb26bf01aad79d25d478b",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "chn",
+        "mi_idx",
+        "cc",
+        "n",
+        "it2",
+        "t",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "9a": {
+      "id": "9a",
+      "fold": 1,
+      "sql_sha256": "5bdc22495c9d353ae4a112dda60d847d8bba96ffa7eec30ba61d5f95ee4b5598",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "chn",
+        "t",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.1106002241993915,
+      "choice": "ppo"
+    },
+    "9b": {
+      "id": "9b",
+      "fold": 1,
+      "sql_sha256": "2a0ef2b79d1cb1ee6c1250dac9c5e69c74385c5080f604f81f577c2cce401b6a",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "t",
+        "chn",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.0706829887282834,
+      "choice": "ppo"
+    },
+    "9c": {
+      "id": "9c",
+      "fold": 1,
+      "sql_sha256": "f0bdb355bb35fc9edd42b38ec64a8bd4748f9920242e357609e27a4d64945df7",
+      "order": [
+        "ci",
+        "n",
+        "mc",
+        "chn",
+        "cn",
+        "an",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 1.1266932557938336,
+      "choice": "ppo"
+    },
+    "9d": {
+      "id": "9d",
+      "fold": 1,
+      "sql_sha256": "7fc7c2100730990ee1755cbf2d3bc19c514f31b8798d1196b972b05db065cadc",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "chn",
+        "cn",
+        "an",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 1.3297385596163058,
+      "choice": "cost_veto"
+    },
+    "20a": {
+      "id": "20a",
+      "fold": 2,
+      "sql_sha256": "4775603e06051045f63c62ae9124c6baf063e737288e59793209bd8a789965a1",
+      "order": [
+        "mk",
+        "ci",
+        "chn",
+        "k",
+        "cc",
+        "n",
+        "t",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 2.7240030470427907,
+      "choice": "cost_veto"
+    },
+    "20b": {
+      "id": "20b",
+      "fold": 2,
+      "sql_sha256": "143478e4767dc8562682354b43905e3de5f5c03466c6ef8098d8cd0bf7f76cbf",
+      "order": [
+        "mk",
+        "ci",
+        "chn",
+        "k",
+        "n",
+        "cc",
+        "t",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 2.7240155711512415,
+      "choice": "cost_veto"
+    },
+    "20c": {
+      "id": "20c",
+      "fold": 2,
+      "sql_sha256": "5c5570f1174b40111cf7b9c5e4aee331a0c6f9d2480d1f0e0b71387f871238d2",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "chn",
+        "cc",
+        "n",
+        "t",
+        "kt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 2.6197037751661516,
+      "choice": "cost_veto"
+    },
+    "21a": {
+      "id": "21a",
+      "fold": 2,
+      "sql_sha256": "f2f2b4d5ac78034c4427cb555475b3e24fc3b8196e8a72ce2f6ca11236b82fcb",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t",
+        "ml",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 1.2228253596495442,
+      "choice": "ppo"
+    },
+    "21b": {
+      "id": "21b",
+      "fold": 2,
+      "sql_sha256": "5a251ffaeae4c343fe6a36f6c83141795289f255776c29ed0d6c50c8df1be4be",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "ml",
+        "t",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 1.2298691780533257,
+      "choice": "ppo"
+    },
+    "21c": {
+      "id": "21c",
+      "fold": 2,
+      "sql_sha256": "408d6790ef7986bdc917d50a91f14280778027517db5a78c74f4f8ba4e7260a4",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "mc",
+        "cn",
+        "ml",
+        "t",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 2.624076035108242,
+      "choice": "cost_veto"
+    },
+    "2a": {
+      "id": "2a",
+      "fold": 2,
+      "sql_sha256": "964ad3677ffc6af18b9b5eb05dd2694506fa2f27bab7c173690b09d813c3a337",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 1.209962166038044,
+      "choice": "ppo"
+    },
+    "2b": {
+      "id": "2b",
+      "fold": 2,
+      "sql_sha256": "0a91cc3e5487e041fa27a0ada67975f007fab8586dda3348012e91e85a2dadc9",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 1.2099645219357364,
+      "choice": "ppo"
+    },
+    "2c": {
+      "id": "2c",
+      "fold": 2,
+      "sql_sha256": "7eb18aeea3cfc93985f2d58b08a1f40552df181ae8b6f30c4c61840dc200ad05",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 1.209964766739821,
+      "choice": "ppo"
+    },
+    "2d": {
+      "id": "2d",
+      "fold": 2,
+      "sql_sha256": "3a8ba5a85ad12557c1d15d459e7a5183e464187faef7250c2635f39a89316f99",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t"
+      ],
+      "cost_ratio": 1.210018485650304,
+      "choice": "ppo"
+    },
+    "30a": {
+      "id": "30a",
+      "fold": 2,
+      "sql_sha256": "3c4e8bdc1253d897e7423183f60bf80caecef07161d7c0708393e4dbe100bd59",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "cc",
+        "n",
+        "it1",
+        "it2",
+        "t",
+        "cct2",
+        "cct1"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "30b": {
+      "id": "30b",
+      "fold": 2,
+      "sql_sha256": "509ff56d4e8e0994458ef922b9d27ba53de503d4fe917de1e48dd570fc9d5da0",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "t",
+        "cc",
+        "n",
+        "it1",
+        "it2",
+        "cct2",
+        "cct1"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "30c": {
+      "id": "30c",
+      "fold": 2,
+      "sql_sha256": "69dafb4564fb9e4a651996e19922e8394bc5930420638ce100d84d79054972d9",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "cc",
+        "n",
+        "it1",
+        "it2",
+        "t",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "3a": {
+      "id": "3a",
+      "fold": 2,
+      "sql_sha256": "3cc0853f3305f1f342abb9714898b2fc744b2c582aedc2bec3d7eb8786b4cfba",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "t"
+      ],
+      "cost_ratio": 1.2140015452636035,
+      "choice": "ppo"
+    },
+    "3b": {
+      "id": "3b",
+      "fold": 2,
+      "sql_sha256": "9bb173c6dc8e7f0f3a995574d1aa452225be8966eecf8312849eb0083824f219",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "t"
+      ],
+      "cost_ratio": 1.1094780789586858,
+      "choice": "ppo"
+    },
+    "3c": {
+      "id": "3c",
+      "fold": 2,
+      "sql_sha256": "88e6ffb1bfc05a476eb03ad4cf0ce527373d1f2bf7f1c0740e84326653b8cba3",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "t"
+      ],
+      "cost_ratio": 1.789143566500203,
+      "choice": "cost_veto"
+    },
+    "6a": {
+      "id": "6a",
+      "fold": 2,
+      "sql_sha256": "04b8ad6dd36af6f0e0f0e6213b0bdc1549d3c7e465dea8ae32c34dd88a0039f7",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.5646871540545915,
+      "choice": "cost_veto"
+    },
+    "6b": {
+      "id": "6b",
+      "fold": 2,
+      "sql_sha256": "d70534ee3124317263712e30ff7d25091fbfed20f192d491231224cf2d2f9329",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.5649916930897136,
+      "choice": "cost_veto"
+    },
+    "6c": {
+      "id": "6c",
+      "fold": 2,
+      "sql_sha256": "f51e98449f94528da722ea61d68b3146666f9706ab5e008ccfedf195e4bd1add",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.5648800657110415,
+      "choice": "cost_veto"
+    },
+    "6d": {
+      "id": "6d",
+      "fold": 2,
+      "sql_sha256": "0bff07316e07cc851a8ea73cd398d5a54c5e703ece0cb685267c12946b78a7e8",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.5594716252772107,
+      "choice": "cost_veto"
+    },
+    "6e": {
+      "id": "6e",
+      "fold": 2,
+      "sql_sha256": "bcafd83ae0152462d850125605b861d8f0c58ea3e5cc2dd9973f4f811e65ca9a",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.5641898843252453,
+      "choice": "cost_veto"
+    },
+    "6f": {
+      "id": "6f",
+      "fold": 2,
+      "sql_sha256": "02390bcf5d938a5abd3b8ae1e763cf30cd7bb9464a664d86b2f24b3f7b3a0fab",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "n",
+        "t"
+      ],
+      "cost_ratio": 2.563407416743688,
+      "choice": "cost_veto"
+    },
+    "11a": {
+      "id": "11a",
+      "fold": 3,
+      "sql_sha256": "976ee61867853d29c85bbfbed7eaba0c5a8e8381d890e59f67a0233aaeea8b13",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "t",
+        "ml",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 1.120340576458774,
+      "choice": "ppo"
+    },
+    "11b": {
+      "id": "11b",
+      "fold": 3,
+      "sql_sha256": "a01cce6097bbc0cf941f3551f99f0df794d5b28390e75bb19a2da5e71fa65681",
+      "order": [
+        "mk",
+        "k",
+        "t",
+        "mc",
+        "cn",
+        "ml",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 3.1604953114937144,
+      "choice": "cost_veto"
+    },
+    "11c": {
+      "id": "11c",
+      "fold": 3,
+      "sql_sha256": "96b331d940033a2a5b4c23d0c640223a9042af07838470c16bb93ede01eedae5",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "cn",
+        "ml",
+        "t",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 1.1595261549842517,
+      "choice": "ppo"
+    },
+    "11d": {
+      "id": "11d",
+      "fold": 3,
+      "sql_sha256": "f1768876cdc3262f179ddb8334e3a14e0a7d324003768eaae060910f2782107a",
+      "order": [
+        "mk",
+        "k",
+        "mc",
+        "ml",
+        "t",
+        "cn",
+        "lt",
+        "ct"
+      ],
+      "cost_ratio": 1.1601220238351462,
+      "choice": "ppo"
+    },
+    "15a": {
+      "id": "15a",
+      "fold": 3,
+      "sql_sha256": "e7727fc2ffc13ab2df21e48647e464f47ee2498615118d275d25d30760f96011",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "k",
+        "it1",
+        "cn",
+        "t",
+        "AT",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "15b": {
+      "id": "15b",
+      "fold": 3,
+      "sql_sha256": "02bdf1ead760b501d0caaf24e4fc6bab82f7c7bdabeb54858c5f62fe55b9cf8b",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "cn",
+        "k",
+        "t",
+        "it1",
+        "AT",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "15c": {
+      "id": "15c",
+      "fold": 3,
+      "sql_sha256": "38009aab2de9a35acdbb6b87052a93387e1fab24d67fc7f9fd8b0074508ca84e",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "k",
+        "it1",
+        "cn",
+        "t",
+        "AT",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "15d": {
+      "id": "15d",
+      "fold": 3,
+      "sql_sha256": "50ba26cc85a959190915c57a859ccdcfc62ec9cd6c23e3de058355acf3fcbd9b",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "k",
+        "it1",
+        "cn",
+        "t",
+        "AT",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "23a": {
+      "id": "23a",
+      "fold": 3,
+      "sql_sha256": "487c917446d5ecc6f20fa90c231a1a65ec31cb6f9401d26b5ff84739a25ba4e6",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "cc",
+        "k",
+        "it1",
+        "cn",
+        "t",
+        "kt",
+        "cct1",
+        "ct"
+      ],
+      "cost_ratio": 1.150308978563491,
+      "choice": "ppo"
+    },
+    "23b": {
+      "id": "23b",
+      "fold": 3,
+      "sql_sha256": "762e0e10b72febbce66f4d703f221f4ee79ed034d10674ce302b5952b4e7736a",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "mc",
+        "cc",
+        "it1",
+        "cn",
+        "t",
+        "kt",
+        "cct1",
+        "ct"
+      ],
+      "cost_ratio": 1.1546089180242907,
+      "choice": "ppo"
+    },
+    "23c": {
+      "id": "23c",
+      "fold": 3,
+      "sql_sha256": "9f1856a62dd26cc564722bfe7855e42dd5a701f400df21e87707e8ac27e723c1",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "cc",
+        "k",
+        "it1",
+        "cn",
+        "t",
+        "cct1",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 1.150305706335195,
+      "choice": "ppo"
+    },
+    "24a": {
+      "id": "24a",
+      "fold": 3,
+      "sql_sha256": "ff4fbfc609a2693cc0e12241c099a3ec6920dee52722018b2e99303f03df96c5",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "chn",
+        "it",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "24b": {
+      "id": "24b",
+      "fold": 3,
+      "sql_sha256": "fa44e9c17b26f760cac6d8b093ef8c88ac74e7fa271e31f9a41328fc8c91497d",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "n",
+        "t",
+        "mc",
+        "cn",
+        "chn",
+        "it",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "31a": {
+      "id": "31a",
+      "fold": 3,
+      "sql_sha256": "df9f52f1fa2c11e371730b3c8337e01750c64e561f0a3ba0c8fc6fb7b80b2240",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "mc",
+        "cn",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.3233627112450563,
+      "choice": "cost_veto"
+    },
+    "31b": {
+      "id": "31b",
+      "fold": 3,
+      "sql_sha256": "957f858883e3dec9630fe416ac63f712db9f56c1005ab879251a7de6cb30840c",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "mc",
+        "k",
+        "mi_idx",
+        "t",
+        "cn",
+        "n",
+        "it1",
+        "it2"
+      ],
+      "cost_ratio": 1.303722654181446,
+      "choice": "cost_veto"
+    },
+    "31c": {
+      "id": "31c",
+      "fold": 3,
+      "sql_sha256": "4246ea2aa69e49d682b0807c92f3f67e62654d4608bd61322f35acc26b78f711",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "mi_idx",
+        "mc",
+        "cn",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.4356367862012183,
+      "choice": "cost_veto"
+    },
+    "7a": {
+      "id": "7a",
+      "fold": 3,
+      "sql_sha256": "96bc3b0913923e8d7c2afae56d092516de2c3ad1e9d4c73f29d44e8ece4891c2",
+      "order": [
+        "ci",
+        "pi",
+        "n",
+        "t",
+        "ml",
+        "it",
+        "an",
+        "lt"
+      ],
+      "cost_ratio": 1.3896915326823114,
+      "choice": "cost_veto"
+    },
+    "7b": {
+      "id": "7b",
+      "fold": 3,
+      "sql_sha256": "cc61b534e2b9eeec260935eb7c23a667c6c9abd3645fdc4b87bfe56277938277",
+      "order": [
+        "ci",
+        "pi",
+        "n",
+        "t",
+        "ml",
+        "it",
+        "an",
+        "lt"
+      ],
+      "cost_ratio": 1.3896821270226454,
+      "choice": "cost_veto"
+    },
+    "7c": {
+      "id": "7c",
+      "fold": 3,
+      "sql_sha256": "2e82a15ec0fa7754b86cfbdd6d8ecf281510468489f2decd236f96fc594da339",
+      "order": [
+        "ci",
+        "pi",
+        "n",
+        "ml",
+        "it",
+        "t",
+        "an",
+        "lt"
+      ],
+      "cost_ratio": 5.909924718408025,
+      "choice": "cost_veto"
+    },
+    "8a": {
+      "id": "8a",
+      "fold": 3,
+      "sql_sha256": "ac305eff7cb7d6bc8cc96c7a2300d5bdb022293b7d8a9d8e3eab82bb442cab9b",
+      "order": [
+        "ci",
+        "mc",
+        "n1",
+        "cn",
+        "an1",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 1.02056598420423,
+      "choice": "ppo"
+    },
+    "8b": {
+      "id": "8b",
+      "fold": 3,
+      "sql_sha256": "f9b9968855bf8bb65b4687beee100ed8e1a10ddab9cc015550a230135e3a8e53",
+      "order": [
+        "ci",
+        "mc",
+        "n",
+        "t",
+        "cn",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.0156949287699564,
+      "choice": "ppo"
+    },
+    "8c": {
+      "id": "8c",
+      "fold": 3,
+      "sql_sha256": "c96eecbedf3d92a0aeda47aff13190fde357a1275b68075bc95cd18bee97c1f9",
+      "order": [
+        "ci",
+        "mc",
+        "n1",
+        "cn",
+        "a1",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 3.8579570990402483,
+      "choice": "cost_veto"
+    },
+    "8d": {
+      "id": "8d",
+      "fold": 3,
+      "sql_sha256": "b49f71d6ebfbaf0c7784ea244f1ce8ee115bed99b67f45b6873e155384796c9f",
+      "order": [
+        "ci",
+        "mc",
+        "n1",
+        "cn",
+        "an1",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 3.8579570990402483,
+      "choice": "cost_veto"
+    },
+    "13a": {
+      "id": "13a",
+      "fold": 4,
+      "sql_sha256": "0782ad098ed7d034d92bc787b8fea989000c9f860af5881b87d9816f3c57e81a",
+      "order": [
+        "mi",
+        "miidx",
+        "mc",
+        "cn",
+        "it",
+        "it2",
+        "t",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 5.686768201018134,
+      "choice": "cost_veto"
+    },
+    "13b": {
+      "id": "13b",
+      "fold": 4,
+      "sql_sha256": "654b80a3a2b10f63151b2c9163f54948f06b7380fa099155ecda4888009b7319",
+      "order": [
+        "mi",
+        "miidx",
+        "mc",
+        "t",
+        "cn",
+        "it",
+        "it2",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 4.993600081610674,
+      "choice": "cost_veto"
+    },
+    "13c": {
+      "id": "13c",
+      "fold": 4,
+      "sql_sha256": "57fd59a0b6659ac553cc8507d9d651257fc3d36ae589127aa2b52991855ddcd3",
+      "order": [
+        "mi",
+        "miidx",
+        "mc",
+        "t",
+        "cn",
+        "it",
+        "it2",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 4.982474588189209,
+      "choice": "cost_veto"
+    },
+    "13d": {
+      "id": "13d",
+      "fold": 4,
+      "sql_sha256": "416c52b0c4353ed6bb24f7b4791a8469ee9145e48e99f2663c1b319b30fc7086",
+      "order": [
+        "mi",
+        "miidx",
+        "mc",
+        "cn",
+        "it",
+        "it2",
+        "t",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 5.109649784257628,
+      "choice": "cost_veto"
+    },
+    "14a": {
+      "id": "14a",
+      "fold": 4,
+      "sql_sha256": "e76efd58d1d49c21bc7f1a89bd0ee8adc9b0b9c54c0660de64fe7c9b51c1408b",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "kt"
+      ],
+      "cost_ratio": 2.572871314945391,
+      "choice": "cost_veto"
+    },
+    "14b": {
+      "id": "14b",
+      "fold": 4,
+      "sql_sha256": "1275798cf12881bbdb719da13b11d0c1eea938e7dec179bbec91071577787ec3",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "mi_idx",
+        "t",
+        "it1",
+        "it2",
+        "kt"
+      ],
+      "cost_ratio": 2.54832405857275,
+      "choice": "cost_veto"
+    },
+    "14c": {
+      "id": "14c",
+      "fold": 4,
+      "sql_sha256": "44342ce26dc83c41225da25abaa3014d8e28ab4f4b8b91b9ebc97f683e738da5",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "kt"
+      ],
+      "cost_ratio": 2.579188855375258,
+      "choice": "cost_veto"
+    },
+    "19a": {
+      "id": "19a",
+      "fold": 4,
+      "sql_sha256": "5d2a99ac0d9c5a64a6061d817bdab95c8c7da2e0098b4efb97b3ef082115282e",
+      "order": [
+        "ci",
+        "mi",
+        "mc",
+        "n",
+        "t",
+        "chn",
+        "cn",
+        "it",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.3815110593976048,
+      "choice": "cost_veto"
+    },
+    "19b": {
+      "id": "19b",
+      "fold": 4,
+      "sql_sha256": "68ea8b6a238f498e1173363fbdac8f4ecb686b0a0193d30b1df53e2342097628",
+      "order": [
+        "ci",
+        "mi",
+        "mc",
+        "n",
+        "t",
+        "chn",
+        "cn",
+        "it",
+        "an",
+        "rt"
+      ],
+      "cost_ratio": 1.241673250270705,
+      "choice": "cost_veto"
+    },
+    "19c": {
+      "id": "19c",
+      "fold": 4,
+      "sql_sha256": "6e86664bd49dbdef71c549b70b65b0986adec151f37ed1d8081210cdf308f3bd",
+      "order": [
+        "ci",
+        "mi",
+        "n",
+        "mc",
+        "chn",
+        "cn",
+        "it",
+        "an",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 1.409121701873081,
+      "choice": "cost_veto"
+    },
+    "19d": {
+      "id": "19d",
+      "fold": 4,
+      "sql_sha256": "d2199b4dec58e975d25aa9b44969ef76c63b6e22319e3a7aa3eff9f69c32bcc7",
+      "order": [
+        "ci",
+        "mi",
+        "mc",
+        "n",
+        "chn",
+        "cn",
+        "it",
+        "an",
+        "t",
+        "rt"
+      ],
+      "cost_ratio": 3.3022743394868463,
+      "choice": "cost_veto"
+    },
+    "1a": {
+      "id": "1a",
+      "fold": 4,
+      "sql_sha256": "3325a0b04638475c587d5aee5dcc4c4501a144a09b4a2514b44cc169ade8daf4",
+      "order": [
+        "mc",
+        "mi_idx",
+        "it",
+        "t",
+        "ct"
+      ],
+      "cost_ratio": 1.19143122802671,
+      "choice": "ppo"
+    },
+    "1b": {
+      "id": "1b",
+      "fold": 4,
+      "sql_sha256": "14559d43230f9b7d4c84861994689e681a26fe104fde3b8b81684c80bda9cf15",
+      "order": [
+        "mi_idx",
+        "mc",
+        "t",
+        "it",
+        "ct"
+      ],
+      "cost_ratio": 5.048375536422279,
+      "choice": "cost_veto"
+    },
+    "1c": {
+      "id": "1c",
+      "fold": 4,
+      "sql_sha256": "4e5ab3e46b3ce94f9306939518e322a5b83c8c9898ced61ed2e362be19de38be",
+      "order": [
+        "mc",
+        "mi_idx",
+        "t",
+        "it",
+        "ct"
+      ],
+      "cost_ratio": 1.321049620896853,
+      "choice": "cost_veto"
+    },
+    "1d": {
+      "id": "1d",
+      "fold": 4,
+      "sql_sha256": "07ef9bb756b948a126dafaba7a925dcfbc60a60301f6a27d61f03aa9d683d93e",
+      "order": [
+        "mi_idx",
+        "mc",
+        "it",
+        "t",
+        "ct"
+      ],
+      "cost_ratio": 1.6782019478167771,
+      "choice": "cost_veto"
+    },
+    "27a": {
+      "id": "27a",
+      "fold": 4,
+      "sql_sha256": "9ad44aa3efc854c1a4f61c2cf515e62695c1e07dd3f48e38e68353f0b2c6a910",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "mc",
+        "cc",
+        "cn",
+        "t",
+        "ml",
+        "lt",
+        "cct2",
+        "ct",
+        "cct1"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "27b": {
+      "id": "27b",
+      "fold": 4,
+      "sql_sha256": "7e3549430fc594c69bae334c7a0ce0d9620c077e36027b85d46dc773ae6b714c",
+      "order": [
+        "mi",
+        "mk",
+        "k",
+        "t",
+        "mc",
+        "cc",
+        "cn",
+        "ml",
+        "lt",
+        "cct2",
+        "ct",
+        "cct1"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "27c": {
+      "id": "27c",
+      "fold": 4,
+      "sql_sha256": "4a304c0d126fe5780871c7713cb2735991029fed76f87b912100f56a642f0208",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "mc",
+        "cc",
+        "cn",
+        "ml",
+        "t",
+        "lt",
+        "cct1",
+        "cct2",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "28a": {
+      "id": "28a",
+      "fold": 4,
+      "sql_sha256": "812da8887410c101f062391d1b4cffa07a19f4688806d0f5cb11f2a2dea3c6de",
+      "order": [
+        "mk",
+        "mi",
+        "mc",
+        "k",
+        "cc",
+        "it1",
+        "t",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "cct1",
+        "ct",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "28b": {
+      "id": "28b",
+      "fold": 4,
+      "sql_sha256": "279611294642d6153b4a21fa58426d6f804b783c60a2bceb591b8c21686f7359",
+      "order": [
+        "mi",
+        "mk",
+        "mc",
+        "k",
+        "mi_idx",
+        "cc",
+        "t",
+        "it1",
+        "it2",
+        "cn",
+        "kt",
+        "cct1",
+        "ct",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "28c": {
+      "id": "28c",
+      "fold": 4,
+      "sql_sha256": "947177d111a52a8b0c5a1f9ee232a91b428777174abab8b9ba6d53657b31667b",
+      "order": [
+        "mk",
+        "mi",
+        "mc",
+        "k",
+        "cc",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "cct1",
+        "cct2",
+        "ct"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "32a": {
+      "id": "32a",
+      "fold": 4,
+      "sql_sha256": "aabfa97ccda844742270b923fab6eaf9428426df7583fc4985ea1a45c95dda10",
+      "order": [
+        "mk",
+        "k",
+        "t1",
+        "ml",
+        "t2",
+        "lt"
+      ],
+      "cost_ratio": 1.0000825181511543,
+      "choice": "ppo"
+    },
+    "32b": {
+      "id": "32b",
+      "fold": 4,
+      "sql_sha256": "8817122a198f54921bc291b4b8177a514c00c63704f59a928d6181900b7ca96d",
+      "order": [
+        "mk",
+        "k",
+        "t1",
+        "ml",
+        "t2",
+        "lt"
+      ],
+      "cost_ratio": 1.0000825181511543,
+      "choice": "ppo"
+    },
+    "16a": {
+      "id": "16a",
+      "fold": 5,
+      "sql_sha256": "dd9bda75d51a874b65b8043505a89f15779a6dc7affc5cc5c5e19a36b41b7a1a",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "mc",
+        "t",
+        "n",
+        "cn",
+        "an"
+      ],
+      "cost_ratio": 2.4713429110932563,
+      "choice": "cost_veto"
+    },
+    "16b": {
+      "id": "16b",
+      "fold": 5,
+      "sql_sha256": "d61dab69f96d814873212e6517fa73751c9218fdcc39eaa4360c7213834d9440",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "mc",
+        "n",
+        "cn",
+        "an",
+        "t"
+      ],
+      "cost_ratio": 2.472317685342432,
+      "choice": "cost_veto"
+    },
+    "16c": {
+      "id": "16c",
+      "fold": 5,
+      "sql_sha256": "bac3fc481b4231f1d30e71e83f926b3653e458ba99419dbb91d492de14e7ba4e",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "mc",
+        "n",
+        "t",
+        "cn",
+        "an"
+      ],
+      "cost_ratio": 2.472512047090046,
+      "choice": "cost_veto"
+    },
+    "16d": {
+      "id": "16d",
+      "fold": 5,
+      "sql_sha256": "7135c993978e23e09760f5c5f75504ec67e720161e6aa5602921d7369e5b1aa8",
+      "order": [
+        "mk",
+        "ci",
+        "k",
+        "mc",
+        "t",
+        "n",
+        "cn",
+        "an"
+      ],
+      "cost_ratio": 2.471636911971412,
+      "choice": "cost_veto"
+    },
+    "18a": {
+      "id": "18a",
+      "fold": 5,
+      "sql_sha256": "b659fd1bd1f6810ddad5bb06768e3fe1a58cc4a4c30ca97efd9ad0b27bd4463c",
+      "order": [
+        "ci",
+        "n",
+        "mi",
+        "mi_idx",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.3724110596704748,
+      "choice": "cost_veto"
+    },
+    "18b": {
+      "id": "18b",
+      "fold": 5,
+      "sql_sha256": "bcd52b6b942eb16e3ab269696995d2998a500a2c33bd0f6bf779d49eac0fcc73",
+      "order": [
+        "ci",
+        "mi",
+        "mi_idx",
+        "n",
+        "t",
+        "it1",
+        "it2"
+      ],
+      "cost_ratio": 1.2362792750288616,
+      "choice": "ppo"
+    },
+    "18c": {
+      "id": "18c",
+      "fold": 5,
+      "sql_sha256": "27df2a65e3f32a0a6aa25ed90f70b966dc0bcef4c082631b3a845da9187031ed",
+      "order": [
+        "ci",
+        "mi",
+        "mi_idx",
+        "n",
+        "it1",
+        "it2",
+        "t"
+      ],
+      "cost_ratio": 1.4377321222374173,
+      "choice": "cost_veto"
+    },
+    "22a": {
+      "id": "22a",
+      "fold": 5,
+      "sql_sha256": "c1ace18087a603caecec5ea7075886b8fa9602395af34624af834e9a303336e1",
+      "order": [
+        "mk",
+        "mi",
+        "mc",
+        "k",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 2.4388368179712296,
+      "choice": "cost_veto"
+    },
+    "22b": {
+      "id": "22b",
+      "fold": 5,
+      "sql_sha256": "8c9978e43fb9cfccb8c02070648f800dc735eb6d2e40dc5ddc3dd686437b8841",
+      "order": [
+        "mk",
+        "mi",
+        "mc",
+        "k",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 2.4388429525292463,
+      "choice": "cost_veto"
+    },
+    "22c": {
+      "id": "22c",
+      "fold": 5,
+      "sql_sha256": "5c5ddf3731f96a88252740ca0c0405627244e990cfec097847e2ac08dd5a7f70",
+      "order": [
+        "mk",
+        "mi",
+        "mc",
+        "k",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 2.4651041631548547,
+      "choice": "cost_veto"
+    },
+    "22d": {
+      "id": "22d",
+      "fold": 5,
+      "sql_sha256": "dcf6be33c9f1c9730aae34d3321e16679d2c9d3904e6c781fcc8bbd9dfc68eee",
+      "order": [
+        "mk",
+        "mi",
+        "k",
+        "mc",
+        "t",
+        "it1",
+        "mi_idx",
+        "it2",
+        "cn",
+        "kt",
+        "ct"
+      ],
+      "cost_ratio": 2.486146905789491,
+      "choice": "cost_veto"
+    },
+    "29a": {
+      "id": "29a",
+      "fold": 5,
+      "sql_sha256": "bfa63c3e683a4210a8a6c4a4dc059c5135bdcbb4c808d7c0253d85719e1110a0",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "chn",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cc",
+        "pi",
+        "it",
+        "it3",
+        "cn",
+        "an",
+        "rt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "29b": {
+      "id": "29b",
+      "fold": 5,
+      "sql_sha256": "e16216d1f4532071d2b0fadbd134ec0afb369379a8118489f8969a1a07640188",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "chn",
+        "k",
+        "n",
+        "mc",
+        "t",
+        "cc",
+        "pi",
+        "it",
+        "it3",
+        "cn",
+        "an",
+        "rt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "29c": {
+      "id": "29c",
+      "fold": 5,
+      "sql_sha256": "de0d70e46368d87e1a8d1114d0ab9720d7ef23e61bd38b8b50e50e3e98887c37",
+      "order": [
+        "ci",
+        "mi",
+        "mk",
+        "k",
+        "n",
+        "mc",
+        "cc",
+        "pi",
+        "chn",
+        "t",
+        "it",
+        "it3",
+        "cn",
+        "an",
+        "rt",
+        "cct1",
+        "cct2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "33a": {
+      "id": "33a",
+      "fold": 5,
+      "sql_sha256": "0e2e4a3942f72cba97d0007f0e32f0a1aca72d6c8da020d498a26d2d4a046778",
+      "order": [
+        "mi_idx1",
+        "mc1",
+        "ml",
+        "mc2",
+        "mi_idx2",
+        "t2",
+        "it1",
+        "it2",
+        "cn1",
+        "t1",
+        "cn2",
+        "lt",
+        "kt1",
+        "kt2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "33b": {
+      "id": "33b",
+      "fold": 5,
+      "sql_sha256": "909d2ae2dc3a935f0bfc6f58c3b0db4c6feea523092cc01f5e46dbe55e520f89",
+      "order": [
+        "mi_idx1",
+        "mc1",
+        "cn1",
+        "ml",
+        "mc2",
+        "t2",
+        "mi_idx2",
+        "it1",
+        "it2",
+        "t1",
+        "cn2",
+        "lt",
+        "kt1",
+        "kt2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "33c": {
+      "id": "33c",
+      "fold": 5,
+      "sql_sha256": "8bf48b43f06808add74c8b7e3227b7fe26efa1e1c1057a50a903a0e2876ad14a",
+      "order": [
+        "mi_idx1",
+        "mc1",
+        "ml",
+        "mc2",
+        "mi_idx2",
+        "t2",
+        "it1",
+        "it2",
+        "t1",
+        "cn1",
+        "cn2",
+        "lt",
+        "kt1",
+        "kt2"
+      ],
+      "cost_ratio": 1.0,
+      "choice": "same_plan"
+    },
+    "4a": {
+      "id": "4a",
+      "fold": 5,
+      "sql_sha256": "15e7ae68029781a7a9359895720319becea5e7088f282b90efeeb663dcf3d9c0",
+      "order": [
+        "mk",
+        "k",
+        "mi_idx",
+        "t",
+        "it"
+      ],
+      "cost_ratio": 1.0643675645697774,
+      "choice": "ppo"
+    },
+    "4b": {
+      "id": "4b",
+      "fold": 5,
+      "sql_sha256": "b828adddcbcf773f4edb9bfb4fd090f443dff5ac2fd5f30179fb793b6433d7d4",
+      "order": [
+        "mk",
+        "mi_idx",
+        "k",
+        "t",
+        "it"
+      ],
+      "cost_ratio": 1.0417382716671593,
+      "choice": "ppo"
+    },
+    "4c": {
+      "id": "4c",
+      "fold": 5,
+      "sql_sha256": "c77e3dec5c8cd0952ef8b57788586a0c7d964afba471b2c9ac9749e2c2d54eae",
+      "order": [
+        "mk",
+        "k",
+        "mi_idx",
+        "it",
+        "t"
+      ],
+      "cost_ratio": 1.1027267762290534,
+      "choice": "ppo"
+    },
+    "5a": {
+      "id": "5a",
+      "fold": 5,
+      "sql_sha256": "6a83130b7bd5b13b7fb5ed29913c46d14ebdb3f2ca70676ab3a77c3948202388",
+      "order": [
+        "mi",
+        "mc",
+        "t",
+        "it",
+        "ct"
+      ],
+      "cost_ratio": 1.0015424903760168,
+      "choice": "ppo"
+    },
+    "5b": {
+      "id": "5b",
+      "fold": 5,
+      "sql_sha256": "9c60fd391f491ce0275a298324fa14a4bd348af888e5360d4dbfc771ecd55490",
+      "order": [
+        "mi",
+        "mc",
+        "t",
+        "it",
+        "ct"
+      ],
+      "cost_ratio": 1.0011496442919368,
+      "choice": "ppo"
+    },
+    "5c": {
+      "id": "5c",
+      "fold": 5,
+      "sql_sha256": "9631c377a4e9280b0e9d33b1ddf5531aa347d96675fa18b1b7580d6d0f541434",
+      "order": [
+        "mi",
+        "mc",
+        "t",
+        "it",
+        "ct"
+      ],
+      "cost_ratio": 1.2247887654356593,
+      "choice": "ppo"
+    }
+  },
+  "started": "2026-12-23T05:41:16.834690+00:00",
+  "trials": [
+    {
+      "id": "17f",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 7333.585,
+          "output": "ac6443164d6ee7176604fadb8e6063a7a381afcece09c2c3d5add2ce4faab65c"
+        }
+      ]
+    },
+    {
+      "id": "33a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 518.136,
+          "output": "80aabbbec86ce557c97b5f55562d643d408e921aa356e09b4ce2babc2fa736c0"
+        }
+      ]
+    },
+    {
+      "id": "3b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2101.875,
+          "output": "a6f07a7c64013cf7a38e883880b9e28042f1a4d12b6c331768984a801ab3b87a"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1336.311,
+          "output": "a6f07a7c64013cf7a38e883880b9e28042f1a4d12b6c331768984a801ab3b87a"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1019.065,
+          "output": "a6f07a7c64013cf7a38e883880b9e28042f1a4d12b6c331768984a801ab3b87a"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 607.426,
+          "output": "a6f07a7c64013cf7a38e883880b9e28042f1a4d12b6c331768984a801ab3b87a"
+        }
+      ]
+    },
+    {
+      "id": "12b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 636.372,
+          "output": "a66a6cd2e4ca67f2fbc159c97d02236d7da86694ef3685c359cab527cd1656ee"
+        }
+      ]
+    },
+    {
+      "id": "18c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4115.216,
+          "output": "fc805b6d419080570d8ad0068079b488ec77931835173e75c1425f6fa09d5130"
+        }
+      ]
+    },
+    {
+      "id": "17a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5162.325,
+          "output": "a4fc484ea473efe389e47523d11f2a88691df39422ac70fb2790316f0c84631c"
+        }
+      ]
+    },
+    {
+      "id": "1d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 209.577,
+          "output": "4b6f858bd055d4d98e4003461e17dfa12c9f36ace27bed65e9a9090d6fcab7aa"
+        }
+      ]
+    },
+    {
+      "id": "13d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5848.607,
+          "output": "cad64b10cbb8a2f2f65b207710b582a95a4aaf576ec5cda109b2a907b5118f86"
+        }
+      ]
+    },
+    {
+      "id": "11d",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 550.145,
+          "output": "888b23f4770788e85b0c0e00fddfbea9aeaf5b4e4cb2d9e48c14f5a9504e8816"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 291.888,
+          "output": "888b23f4770788e85b0c0e00fddfbea9aeaf5b4e4cb2d9e48c14f5a9504e8816"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 324.657,
+          "output": "888b23f4770788e85b0c0e00fddfbea9aeaf5b4e4cb2d9e48c14f5a9504e8816"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 525.094,
+          "output": "888b23f4770788e85b0c0e00fddfbea9aeaf5b4e4cb2d9e48c14f5a9504e8816"
+        }
+      ]
+    },
+    {
+      "id": "28a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "timeout"
+        }
+      ]
+    },
+    {
+      "id": "7b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2845.944,
+          "output": "da2dfafcc6e79798af089c86cd8e8b70c21b2f16cb645fbf6592c404492c7e34"
+        }
+      ]
+    },
+    {
+      "id": "25b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2786.883,
+          "output": "16c4eb9cba7477a7d962119bdf06a61f3eeacad7f3c806feeb7374d7082bcbee"
+        }
+      ]
+    },
+    {
+      "id": "31a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3434.444,
+          "output": "e75a583d47fc39a20fbcde8d5e0bef0afa73bf7d1f9942d7dd80ad828cd7a97d"
+        }
+      ]
+    },
+    {
+      "id": "17d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4115.967,
+          "output": "f0a23928a437594681187ff5d2b2c251e4ddc5392ba56f0552dd6eb160473480"
+        }
+      ]
+    },
+    {
+      "id": "27a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4773.05,
+          "output": "c89eee7ed6702e62f86076143c681336d600c66bceb7f382f10ae76786c04f69"
+        }
+      ]
+    },
+    {
+      "id": "24b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3076.884,
+          "output": "12f5757168e751f61fc9e3083849cabdef34dba0331b76349b037d8133799ffe"
+        }
+      ]
+    },
+    {
+      "id": "1b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 188.393,
+          "output": "311d41cf86be681427d775ccc3d0c682fd373760bbfd57d8d482117e5e94e3e5"
+        }
+      ]
+    },
+    {
+      "id": "21c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1021.095,
+          "output": "4af42a657854d695cccc308529a39f3607cea53f479a41b1c8984abcabe963c9"
+        }
+      ]
+    },
+    {
+      "id": "13a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3849.338,
+          "output": "4fcdf0f55191c08fa0cd5ec2faa3635e48bd4fc74eb0f498f1cf7a8b72012bf6"
+        }
+      ]
+    },
+    {
+      "id": "29b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2553.336,
+          "output": "b20959c6505373066ac602b352c3a46574ffb6338707f76fae619cb7e58efe92"
+        }
+      ]
+    },
+    {
+      "id": "6c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1194.785,
+          "output": "0a8fd107797fc807e16f62cb87efb70df9bf758ca58b1f0260d60d4ab3e0e5ef"
+        }
+      ]
+    },
+    {
+      "id": "29c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "timeout"
+        }
+      ]
+    },
+    {
+      "id": "13c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2094.927,
+          "output": "7cb57391650206e64bc800ef1ce64abb1d7b48826af2354f2db8fcc454174eb2"
+        }
+      ]
+    },
+    {
+      "id": "9a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1972.796,
+          "output": "d9c7a678e657024d8bf7e4a0e52c681b5d5929d8e832ec4d8bb7a31a50f36f09"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2294.969,
+          "output": "d9c7a678e657024d8bf7e4a0e52c681b5d5929d8e832ec4d8bb7a31a50f36f09"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2165.902,
+          "output": "d9c7a678e657024d8bf7e4a0e52c681b5d5929d8e832ec4d8bb7a31a50f36f09"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1885.834,
+          "output": "d9c7a678e657024d8bf7e4a0e52c681b5d5929d8e832ec4d8bb7a31a50f36f09"
+        }
+      ]
+    },
+    {
+      "id": "25a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2547.293,
+          "output": "fdcc9d717f57ebf27338a7193816a7ca913708a90eff9c17dcdc4779be479622"
+        }
+      ]
+    },
+    {
+      "id": "11c",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 6779.07,
+          "output": "719c4f1a55d74da9fa467aa196da6deae1eabd4b1a1320163667b4490c13a021"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5713.087,
+          "output": "719c4f1a55d74da9fa467aa196da6deae1eabd4b1a1320163667b4490c13a021"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5705.839,
+          "output": "719c4f1a55d74da9fa467aa196da6deae1eabd4b1a1320163667b4490c13a021"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 6738.834,
+          "output": "719c4f1a55d74da9fa467aa196da6deae1eabd4b1a1320163667b4490c13a021"
+        }
+      ]
+    },
+    {
+      "id": "3a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1321.546,
+          "output": "14f311d4af7a529c96802a8de9ec1d514cefe2756824c89e16019827fbebe12d"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1824.961,
+          "output": "14f311d4af7a529c96802a8de9ec1d514cefe2756824c89e16019827fbebe12d"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1691.932,
+          "output": "14f311d4af7a529c96802a8de9ec1d514cefe2756824c89e16019827fbebe12d"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1282.767,
+          "output": "14f311d4af7a529c96802a8de9ec1d514cefe2756824c89e16019827fbebe12d"
+        }
+      ]
+    },
+    {
+      "id": "9c",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2553.649,
+          "output": "99e2e9ad2e72bdb79f3f351f4dfe337769d95cba76c71542ad690c34324918bd"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2286.755,
+          "output": "99e2e9ad2e72bdb79f3f351f4dfe337769d95cba76c71542ad690c34324918bd"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2178.934,
+          "output": "99e2e9ad2e72bdb79f3f351f4dfe337769d95cba76c71542ad690c34324918bd"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2283.395,
+          "output": "99e2e9ad2e72bdb79f3f351f4dfe337769d95cba76c71542ad690c34324918bd"
+        }
+      ]
+    },
+    {
+      "id": "16a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1878.111,
+          "output": "45a0f73e79df4b020b49e2cbdfc9b1651b71597d6425741bf57da1e784d083c3"
+        }
+      ]
+    },
+    {
+      "id": "33b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 409.818,
+          "output": "5e429c6677601cfaeb9d6d3c4710ddfedc775e25b17123a30318d1b7a2f11853"
+        }
+      ]
+    },
+    {
+      "id": "11a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2406.302,
+          "output": "de8bf5ca9a09507451eb8d23e31a749e93b64134be279f17b4751b983ad3afb7"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 421.069,
+          "output": "de8bf5ca9a09507451eb8d23e31a749e93b64134be279f17b4751b983ad3afb7"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 402.496,
+          "output": "de8bf5ca9a09507451eb8d23e31a749e93b64134be279f17b4751b983ad3afb7"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2571.103,
+          "output": "de8bf5ca9a09507451eb8d23e31a749e93b64134be279f17b4751b983ad3afb7"
+        }
+      ]
+    },
+    {
+      "id": "3c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 955.423,
+          "output": "925f614b96fa70aa2a9bb681889fa42ca9163fb229f56ba99a62769965a33282"
+        }
+      ]
+    },
+    {
+      "id": "22d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2139.42,
+          "output": "8439042c87121af712c50769bf58e332d8b8733593cbb77c7daacc574d7ccbda"
+        }
+      ]
+    },
+    {
+      "id": "8c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4403.254,
+          "output": "71f8fc4aee901685bdcacada028c0b6072313635e24cdc78e3e92259d2cc8416"
+        }
+      ]
+    },
+    {
+      "id": "22b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1533.484,
+          "output": "cb7239193eb937b535fddf5a32d15644937b1d527bc42045547c2e16e0159583"
+        }
+      ]
+    },
+    {
+      "id": "20a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5965.07,
+          "output": "0fc9775206572a409fb0df94f588ec4c37e8be0bae837f0a4627d5997b7c8fb2"
+        }
+      ]
+    },
+    {
+      "id": "19d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 6605.167,
+          "output": "18051735b4ff5d13c9be3409ae97a8a9c894e444a1c3a480dbadb83b5ba69981"
+        }
+      ]
+    },
+    {
+      "id": "8d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2686.401,
+          "output": "02a57b0ac2d35f830e763e87aaabdd288cdf71ccdf2f55153c939d400471d2fe"
+        }
+      ]
+    },
+    {
+      "id": "12a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 906.749,
+          "output": "ce7a43c3c877b021f009b03b3fd1c978c936d346116c01efdf8d7a18ab93a1a9"
+        }
+      ]
+    },
+    {
+      "id": "1a",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 418.1,
+          "output": "39c36d68358a8f8cc7b7242b62e38bb1726192fd4f8b43c7ffb05bca9824548a"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 254.013,
+          "output": "39c36d68358a8f8cc7b7242b62e38bb1726192fd4f8b43c7ffb05bca9824548a"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 253.779,
+          "output": "39c36d68358a8f8cc7b7242b62e38bb1726192fd4f8b43c7ffb05bca9824548a"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 447.45,
+          "output": "39c36d68358a8f8cc7b7242b62e38bb1726192fd4f8b43c7ffb05bca9824548a"
+        }
+      ]
+    },
+    {
+      "id": "15a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 901.205,
+          "output": "0e9d97db25c5ae881a62bfc6d60e085fc895f917eab9a1e83f89e81cf46ffb45"
+        }
+      ]
+    },
+    {
+      "id": "4a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 305.065,
+          "output": "415ab1db295ea1b61e0cba29f6088f8d3ef0220a18f6c6fac25717881c529eb5"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 322.807,
+          "output": "415ab1db295ea1b61e0cba29f6088f8d3ef0220a18f6c6fac25717881c529eb5"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 326.182,
+          "output": "415ab1db295ea1b61e0cba29f6088f8d3ef0220a18f6c6fac25717881c529eb5"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 303.897,
+          "output": "415ab1db295ea1b61e0cba29f6088f8d3ef0220a18f6c6fac25717881c529eb5"
+        }
+      ]
+    },
+    {
+      "id": "10a",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1795.156,
+          "output": "c3c3535ee106a7b28b81c7fb8535d4cf0c3c7614a75409cbcf9f5e5c8a00f41f"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1587.252,
+          "output": "c3c3535ee106a7b28b81c7fb8535d4cf0c3c7614a75409cbcf9f5e5c8a00f41f"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1565.972,
+          "output": "c3c3535ee106a7b28b81c7fb8535d4cf0c3c7614a75409cbcf9f5e5c8a00f41f"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1661.255,
+          "output": "c3c3535ee106a7b28b81c7fb8535d4cf0c3c7614a75409cbcf9f5e5c8a00f41f"
+        }
+      ]
+    },
+    {
+      "id": "18a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2342.683,
+          "output": "5e0ff9f2e89488d3753950ed62fed0e181eeaf5b683a944f4e70b3cff26d5d6a"
+        }
+      ]
+    },
+    {
+      "id": "16d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2570.164,
+          "output": "cbac9e95b4ad45408d574f30d96b9a117aaed326e4e21ad9f11cbe64fc93f79a"
+        }
+      ]
+    },
+    {
+      "id": "1c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 238.213,
+          "output": "07f6a2549628c9c2fe06cdb9a376a4a1f7c71703f82cdd3bd9dab2318098b636"
+        }
+      ]
+    },
+    {
+      "id": "26a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 9965.66,
+          "output": "ce9b97258253dc9b8d6fade23eebcbead5101694141b0cb5aeda301b57831ed7"
+        }
+      ]
+    },
+    {
+      "id": "6a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1417.878,
+          "output": "af7b6e57fa77b0810ec06ba9b892de4620b4b410cde3390c30f8648d1cd7d591"
+        }
+      ]
+    },
+    {
+      "id": "7a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 6306.077,
+          "output": "3cea0784db7271204b1d02c7b29918bb2b10ae3ffe003945f515221e8375e5e8"
+        }
+      ]
+    },
+    {
+      "id": "26b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2605.05,
+          "output": "7c1666c37cd7fe4156d928725eb7314ed5119078670be850eea249b1354f2b71"
+        }
+      ]
+    },
+    {
+      "id": "10c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2291.151,
+          "output": "2e5080287bd0a122522e754170893c19d2cda5638f7754f365971240cbfa17a3"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2547.943,
+          "output": "2e5080287bd0a122522e754170893c19d2cda5638f7754f365971240cbfa17a3"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2305.89,
+          "output": "2e5080287bd0a122522e754170893c19d2cda5638f7754f365971240cbfa17a3"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2138.039,
+          "output": "2e5080287bd0a122522e754170893c19d2cda5638f7754f365971240cbfa17a3"
+        }
+      ]
+    },
+    {
+      "id": "28c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1869.171,
+          "output": "fec16bdd7075126163789d661b2c6d2f4b40c1fa7cb4f465822eb31cc0081999"
+        }
+      ]
+    },
+    {
+      "id": "5c",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1317.578,
+          "output": "8547903b0abea8f577764fadf3ccaccf5668fb5e3737f8abae79085f5d007dae"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 840.582,
+          "output": "8547903b0abea8f577764fadf3ccaccf5668fb5e3737f8abae79085f5d007dae"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 782.048,
+          "output": "8547903b0abea8f577764fadf3ccaccf5668fb5e3737f8abae79085f5d007dae"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1322.004,
+          "output": "8547903b0abea8f577764fadf3ccaccf5668fb5e3737f8abae79085f5d007dae"
+        }
+      ]
+    },
+    {
+      "id": "4b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 260.264,
+          "output": "42f27367451364ed51c6e4eaf2633848616185fd01bd9c8cacba813f51f7b810"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 253.281,
+          "output": "42f27367451364ed51c6e4eaf2633848616185fd01bd9c8cacba813f51f7b810"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 276.204,
+          "output": "42f27367451364ed51c6e4eaf2633848616185fd01bd9c8cacba813f51f7b810"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 232.457,
+          "output": "42f27367451364ed51c6e4eaf2633848616185fd01bd9c8cacba813f51f7b810"
+        }
+      ]
+    },
+    {
+      "id": "2a",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 655.039,
+          "output": "e6a6e6043d1becdabc20d399b6723d13194befe63c7338d11dd125fa156623aa"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 397.221,
+          "output": "e6a6e6043d1becdabc20d399b6723d13194befe63c7338d11dd125fa156623aa"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 383.769,
+          "output": "e6a6e6043d1becdabc20d399b6723d13194befe63c7338d11dd125fa156623aa"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 576.951,
+          "output": "e6a6e6043d1becdabc20d399b6723d13194befe63c7338d11dd125fa156623aa"
+        }
+      ]
+    },
+    {
+      "id": "8b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1092.235,
+          "output": "f4cb9802026fccb91871e95ea6e3cafdbc998e08979f7344158f614605becf94"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1290.959,
+          "output": "f4cb9802026fccb91871e95ea6e3cafdbc998e08979f7344158f614605becf94"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1270.111,
+          "output": "f4cb9802026fccb91871e95ea6e3cafdbc998e08979f7344158f614605becf94"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1065.223,
+          "output": "f4cb9802026fccb91871e95ea6e3cafdbc998e08979f7344158f614605becf94"
+        }
+      ]
+    },
+    {
+      "id": "2c",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 619.637,
+          "output": "85bf95a4104540af6a4ea7911ca49c2506b34fd2f914d16e5fe8b097e83095fc"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 407.526,
+          "output": "85bf95a4104540af6a4ea7911ca49c2506b34fd2f914d16e5fe8b097e83095fc"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 400.727,
+          "output": "85bf95a4104540af6a4ea7911ca49c2506b34fd2f914d16e5fe8b097e83095fc"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 620.526,
+          "output": "85bf95a4104540af6a4ea7911ca49c2506b34fd2f914d16e5fe8b097e83095fc"
+        }
+      ]
+    },
+    {
+      "id": "13b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2085.351,
+          "output": "67541bdeccc431083f550a54f8f5f06ff49ca8ef758b7ce87fcf89648407c743"
+        }
+      ]
+    },
+    {
+      "id": "27b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 7426.803,
+          "output": "1bc51290aaaf43de59be2bb3a67c94e42696f8c87c3fffae67bda6fa5a22f846"
+        }
+      ]
+    },
+    {
+      "id": "6e",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1485.781,
+          "output": "af7b6e57fa77b0810ec06ba9b892de4620b4b410cde3390c30f8648d1cd7d591"
+        }
+      ]
+    },
+    {
+      "id": "19c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3164.931,
+          "output": "5cf063967babceb4ea836005aad70fa8b2b09548199b64b42b72b423100ea55f"
+        }
+      ]
+    },
+    {
+      "id": "18b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2280.001,
+          "output": "f06578af4cec37af0b434948549e480f194d9e6e773b7b1ffd24ac47490c9436"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 3303.075,
+          "output": "f06578af4cec37af0b434948549e480f194d9e6e773b7b1ffd24ac47490c9436"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 3539.035,
+          "output": "f06578af4cec37af0b434948549e480f194d9e6e773b7b1ffd24ac47490c9436"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2404.075,
+          "output": "f06578af4cec37af0b434948549e480f194d9e6e773b7b1ffd24ac47490c9436"
+        }
+      ]
+    },
+    {
+      "id": "16b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5438.023,
+          "output": "5697893340786b1d3f8b5b6f780b956ea4cf9698e417435eca40ff049bc4774d"
+        }
+      ]
+    },
+    {
+      "id": "10b",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2096.642,
+          "output": "c35ddf5d454bff46583b22427c9666bcd4db51286cdd5c79513bc61966503d0f"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1223.907,
+          "output": "c35ddf5d454bff46583b22427c9666bcd4db51286cdd5c79513bc61966503d0f"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1170.96,
+          "output": "c35ddf5d454bff46583b22427c9666bcd4db51286cdd5c79513bc61966503d0f"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1810.06,
+          "output": "c35ddf5d454bff46583b22427c9666bcd4db51286cdd5c79513bc61966503d0f"
+        }
+      ]
+    },
+    {
+      "id": "15c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 906.666,
+          "output": "180d8667adfd303752921c0b762a7a2910048334b0f95b639d2131dcbd89c33a"
+        }
+      ]
+    },
+    {
+      "id": "25c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3666.641,
+          "output": "cc11f935aea593d5a4ad1108cff86ee8efba0ca8e6cdaedb0515c8a9d6f47ecc"
+        }
+      ]
+    },
+    {
+      "id": "31b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2732.092,
+          "output": "765fea46f915a8dbc89c623e80c7d305a822b2b02c87758e361dc7762438a826"
+        }
+      ]
+    },
+    {
+      "id": "32b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 183.418,
+          "output": "e890c4faa782c9630dd5886eeb5ff59a531316c24504937dea3168116ccc144e"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 287.508,
+          "output": "e890c4faa782c9630dd5886eeb5ff59a531316c24504937dea3168116ccc144e"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 306.319,
+          "output": "e890c4faa782c9630dd5886eeb5ff59a531316c24504937dea3168116ccc144e"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 183.755,
+          "output": "e890c4faa782c9630dd5886eeb5ff59a531316c24504937dea3168116ccc144e"
+        }
+      ]
+    },
+    {
+      "id": "17b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4854.841,
+          "output": "00aa5132de1615bd777a303c970184cd3abca0e4c2e2997d6487ebfa4cf3dd40"
+        }
+      ]
+    },
+    {
+      "id": "21b",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1445.521,
+          "output": "0d9825f5a6c57c4b3cbd2b035f70598f018348053352662b2af142938839c324"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1134.844,
+          "output": "0d9825f5a6c57c4b3cbd2b035f70598f018348053352662b2af142938839c324"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1164.545,
+          "output": "0d9825f5a6c57c4b3cbd2b035f70598f018348053352662b2af142938839c324"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1475.309,
+          "output": "0d9825f5a6c57c4b3cbd2b035f70598f018348053352662b2af142938839c324"
+        }
+      ]
+    },
+    {
+      "id": "31c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3575.884,
+          "output": "4bc7e248b12f054a235fe055b5c9f0873d13f796965ad174a3bc2a89a4323d92"
+        }
+      ]
+    },
+    {
+      "id": "15b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 835.898,
+          "output": "4a60adf577c5548cd4d22da344b22cdc5b77fe40fbafd2e31c2235d4b02997de"
+        }
+      ]
+    },
+    {
+      "id": "33c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 559.987,
+          "output": "2d75a274a3cb32f8bf3aa11acb4660550b9ff101871fa711e4f02bc17b83baaa"
+        }
+      ]
+    },
+    {
+      "id": "9d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3818.462,
+          "output": "f9a78c7885f09003b190f0ce622e95b534c9dcf892f9f72ba3fc9ce9ddea6de8"
+        }
+      ]
+    },
+    {
+      "id": "14c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1787.487,
+          "output": "40bfae109b77544ee874cd3fb09714bd188c390105fdfaf9b81654af6dfa7f8c"
+        }
+      ]
+    },
+    {
+      "id": "23b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 811.526,
+          "output": "7499cc4bdb01b5ed31cf6d9b565d1c81a3e7f6cdfc9db9824df144d287476509"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1395.403,
+          "output": "7499cc4bdb01b5ed31cf6d9b565d1c81a3e7f6cdfc9db9824df144d287476509"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1362.187,
+          "output": "7499cc4bdb01b5ed31cf6d9b565d1c81a3e7f6cdfc9db9824df144d287476509"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 790.88,
+          "output": "7499cc4bdb01b5ed31cf6d9b565d1c81a3e7f6cdfc9db9824df144d287476509"
+        }
+      ]
+    },
+    {
+      "id": "6f",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3241.634,
+          "output": "98c4a593b726728df02416e2ddb440c48b6de9cba5156c2a7b2781651f03e44f"
+        }
+      ]
+    },
+    {
+      "id": "11b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5427.873,
+          "output": "03c0e77f854b11ef57a15e7043efbd0a60968bb9b32eb8d000850e43686a3974"
+        }
+      ]
+    },
+    {
+      "id": "23a",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1458.258,
+          "output": "e74f76d3bbaacc97c9a0e53611ad2b9574bd25d3d5512a720e4b22596fe46020"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 869.349,
+          "output": "e74f76d3bbaacc97c9a0e53611ad2b9574bd25d3d5512a720e4b22596fe46020"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 768.543,
+          "output": "e74f76d3bbaacc97c9a0e53611ad2b9574bd25d3d5512a720e4b22596fe46020"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1426.063,
+          "output": "e74f76d3bbaacc97c9a0e53611ad2b9574bd25d3d5512a720e4b22596fe46020"
+        }
+      ]
+    },
+    {
+      "id": "19a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2925.332,
+          "output": "dceeaa3b71243c1b77ba38de5aa48002f0653df26b7715d94efc1643202a6134"
+        }
+      ]
+    },
+    {
+      "id": "14a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1591.999,
+          "output": "88f520a614beb74b8a7075643e1e5adc5dd885f86ea4d24034a278bf99d15d29"
+        }
+      ]
+    },
+    {
+      "id": "22c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3216.127,
+          "output": "f14712eebaef49c1203d8b97daffe643639d04fbbe55d536a501ed009460ea6e"
+        }
+      ]
+    },
+    {
+      "id": "5b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 167.901,
+          "output": "8ffed4734b1d6dd5158183dfe8c1641e3543da42688393d75442f2920fec26f8"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 759.78,
+          "output": "8ffed4734b1d6dd5158183dfe8c1641e3543da42688393d75442f2920fec26f8"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 970.159,
+          "output": "8ffed4734b1d6dd5158183dfe8c1641e3543da42688393d75442f2920fec26f8"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 129.047,
+          "output": "8ffed4734b1d6dd5158183dfe8c1641e3543da42688393d75442f2920fec26f8"
+        }
+      ]
+    },
+    {
+      "id": "16c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2576.75,
+          "output": "cbac9e95b4ad45408d574f30d96b9a117aaed326e4e21ad9f11cbe64fc93f79a"
+        }
+      ]
+    },
+    {
+      "id": "20c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2585.503,
+          "output": "1850fdc9bcc85f1cb5e811ee64bac1b0fae5ef95049d9474fa79a7709ba6b815"
+        }
+      ]
+    },
+    {
+      "id": "30c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3026.013,
+          "output": "6e8f39bd95c28a4fa3551c903f343ceb1d72975cd0d1f5f02fcbcbd9bd36c180"
+        }
+      ]
+    },
+    {
+      "id": "15d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1013.565,
+          "output": "c1ec0ad4e84612335e285173527743467a732456bb2fa2de2ce44549cb9b5854"
+        }
+      ]
+    },
+    {
+      "id": "20b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2604.825,
+          "output": "baee3f2d0acecba0ae5cd5d12194813d2a2ecf93c643aa3eccbe072ed9816dbc"
+        }
+      ]
+    },
+    {
+      "id": "24a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3524.725,
+          "output": "c621f839af6500584f7501bf446201baaec3cdbe8d28d40c0bc23be5e7e70c0f"
+        }
+      ]
+    },
+    {
+      "id": "5a",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1247.231,
+          "output": "cedc8ebf5bc060d7af7a10c74c7ab452348854e3eec247252bd89e0a375b1119"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 160.565,
+          "output": "cedc8ebf5bc060d7af7a10c74c7ab452348854e3eec247252bd89e0a375b1119"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 174.543,
+          "output": "cedc8ebf5bc060d7af7a10c74c7ab452348854e3eec247252bd89e0a375b1119"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1207.455,
+          "output": "cedc8ebf5bc060d7af7a10c74c7ab452348854e3eec247252bd89e0a375b1119"
+        }
+      ]
+    },
+    {
+      "id": "6b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1456.555,
+          "output": "d0aeadff8848619b92c2438279578f06f0bca871aa2c3d2d0236bcc922cd821b"
+        }
+      ]
+    },
+    {
+      "id": "17c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 3186.472,
+          "output": "f7c7e223e921a42faf6ed1dde22dbc4b0675871f5907fa0774bd037da2ae6aeb"
+        }
+      ]
+    },
+    {
+      "id": "4c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 333.356,
+          "output": "20fe457ec7ba0b0a148779d1ad7158de462b012eaa819d66d7438fa113dd67f9"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 394.016,
+          "output": "20fe457ec7ba0b0a148779d1ad7158de462b012eaa819d66d7438fa113dd67f9"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 379.403,
+          "output": "20fe457ec7ba0b0a148779d1ad7158de462b012eaa819d66d7438fa113dd67f9"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 314.338,
+          "output": "20fe457ec7ba0b0a148779d1ad7158de462b012eaa819d66d7438fa113dd67f9"
+        }
+      ]
+    },
+    {
+      "id": "14b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1210.592,
+          "output": "5aa7a4c4f1d459b2db35c4b6d9981ee34119aa88c0062f7d938bc2481a70f5f6"
+        }
+      ]
+    },
+    {
+      "id": "27c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1163.985,
+          "output": "c89eee7ed6702e62f86076143c681336d600c66bceb7f382f10ae76786c04f69"
+        }
+      ]
+    },
+    {
+      "id": "12c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1213.559,
+          "output": "696cb33cb08c523a63cc0567159a019476dbae2d10aecc83f7d93122e97b500a"
+        }
+      ]
+    },
+    {
+      "id": "6d",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2899.727,
+          "output": "a3b1a299edd714cda39cc370532c7dbfb291a0e3596fd84e3e6408605e94b636"
+        }
+      ]
+    },
+    {
+      "id": "2d",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 777.176,
+          "output": "99b4832c2c9b8071922b790aecee75be9af60a9fb00a1b58bba67c514ff45bfc"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 517.635,
+          "output": "99b4832c2c9b8071922b790aecee75be9af60a9fb00a1b58bba67c514ff45bfc"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 551.569,
+          "output": "99b4832c2c9b8071922b790aecee75be9af60a9fb00a1b58bba67c514ff45bfc"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 711.06,
+          "output": "99b4832c2c9b8071922b790aecee75be9af60a9fb00a1b58bba67c514ff45bfc"
+        }
+      ]
+    },
+    {
+      "id": "30b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2716.54,
+          "output": "2bad4d73c8fe82236f8175f405231bc392bb35752f88e197e480cde1ab0fa2a7"
+        }
+      ]
+    },
+    {
+      "id": "32a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 152.887,
+          "output": "9caa741e973085e947f20908b25703025b36f4b51b43888abdc630bbc0199122"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 153.528,
+          "output": "9caa741e973085e947f20908b25703025b36f4b51b43888abdc630bbc0199122"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 154.881,
+          "output": "9caa741e973085e947f20908b25703025b36f4b51b43888abdc630bbc0199122"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 161.446,
+          "output": "9caa741e973085e947f20908b25703025b36f4b51b43888abdc630bbc0199122"
+        }
+      ]
+    },
+    {
+      "id": "19b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2191.884,
+          "output": "631c11cc431a68f7836b7cf9d70a7fe05923574c4af79029101597d98fdbf842"
+        }
+      ]
+    },
+    {
+      "id": "23c",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1604.028,
+          "output": "547c6f1e37424630caae2dcdc6a111f7b9024a1ab761e1dbe8bc76f97e857192"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 831.921,
+          "output": "547c6f1e37424630caae2dcdc6a111f7b9024a1ab761e1dbe8bc76f97e857192"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 823.701,
+          "output": "547c6f1e37424630caae2dcdc6a111f7b9024a1ab761e1dbe8bc76f97e857192"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1363.349,
+          "output": "547c6f1e37424630caae2dcdc6a111f7b9024a1ab761e1dbe8bc76f97e857192"
+        }
+      ]
+    },
+    {
+      "id": "8a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1183.046,
+          "output": "17b7ef55dc69352e74bdd81cb1aa6867be2e0387f6b994a8814418cfad7b3dd2"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1352.262,
+          "output": "17b7ef55dc69352e74bdd81cb1aa6867be2e0387f6b994a8814418cfad7b3dd2"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1291.49,
+          "output": "17b7ef55dc69352e74bdd81cb1aa6867be2e0387f6b994a8814418cfad7b3dd2"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1144.931,
+          "output": "17b7ef55dc69352e74bdd81cb1aa6867be2e0387f6b994a8814418cfad7b3dd2"
+        }
+      ]
+    },
+    {
+      "id": "29a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4329.433,
+          "output": "b20959c6505373066ac602b352c3a46574ffb6338707f76fae619cb7e58efe92"
+        }
+      ]
+    },
+    {
+      "id": "9b",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1630.574,
+          "output": "3d7a5aebe30deeb0a246257dbdd880d459b69bc118ea02f22c7df194dcd95ff7"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1412.219,
+          "output": "3d7a5aebe30deeb0a246257dbdd880d459b69bc118ea02f22c7df194dcd95ff7"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1429.425,
+          "output": "3d7a5aebe30deeb0a246257dbdd880d459b69bc118ea02f22c7df194dcd95ff7"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 1601.361,
+          "output": "3d7a5aebe30deeb0a246257dbdd880d459b69bc118ea02f22c7df194dcd95ff7"
+        }
+      ]
+    },
+    {
+      "id": "21a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2535.132,
+          "output": "d6ac1e0a4aca45ed3ee450e307cf8e29cba6da27a907430792c8f42754003dbe"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2694.848,
+          "output": "d6ac1e0a4aca45ed3ee450e307cf8e29cba6da27a907430792c8f42754003dbe"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 2699.148,
+          "output": "d6ac1e0a4aca45ed3ee450e307cf8e29cba6da27a907430792c8f42754003dbe"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2529.901,
+          "output": "d6ac1e0a4aca45ed3ee450e307cf8e29cba6da27a907430792c8f42754003dbe"
+        }
+      ]
+    },
+    {
+      "id": "30a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 2702.706,
+          "output": "53790567ccaf32d840e1bab61ccbfaef2bca085ddd0b6615c06b50594d06d331"
+        }
+      ]
+    },
+    {
+      "id": "17e",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 4285.783,
+          "output": "6d816de20f1fbe4ce9d2fe406a9c3f5f4bd1e42b54a2200561a9445d1b9b9953"
+        }
+      ]
+    },
+    {
+      "id": "22a",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1717.534,
+          "output": "4a30d3de87023966a15b459bf5377755a2eeb0a478129624b1e1c024caeaf91a"
+        }
+      ]
+    },
+    {
+      "id": "7c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 5088.085,
+          "output": "ba6a23cbe57f6b459f8b8573c959418358695df45846258b55edf42a73f8cc53"
+        }
+      ]
+    },
+    {
+      "id": "26c",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 26067.283,
+          "output": "f94af1e180a3ea2ddb9eda883f23f443bce280476d21a40ac1694a495315a323"
+        }
+      ]
+    },
+    {
+      "id": "28b",
+      "runs": [
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 1372.929,
+          "output": "b4f564178af3a22c7f04ba2bf1c2c33a691e22a946f62156ef4ed7848e85a4e4"
+        }
+      ]
+    },
+    {
+      "id": "2b",
+      "runs": [
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 634.597,
+          "output": "b3e92761640a0693a3be3b639250def3a128c2c78f0a6f4b7c75ba19b8bab440"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 415.173,
+          "output": "b3e92761640a0693a3be3b639250def3a128c2c78f0a6f4b7c75ba19b8bab440"
+        },
+        {
+          "arm": "postgres",
+          "status": "ok",
+          "ms": 452.378,
+          "output": "b3e92761640a0693a3be3b639250def3a128c2c78f0a6f4b7c75ba19b8bab440"
+        },
+        {
+          "arm": "ppo",
+          "status": "ok",
+          "ms": 617.19,
+          "output": "b3e92761640a0693a3be3b639250def3a128c2c78f0a6f4b7c75ba19b8bab440"
+        }
+      ]
+    }
+  ],
+  "finished": "2026-12-23T05:49:51.010994+00:00",
+  "initial_orders": {
+    "10a": [
+      "ci",
+      "mc",
+      "cn",
+      "chn",
+      "t",
+      "rt",
+      "ct"
+    ],
+    "10b": [
+      "ci",
+      "mc",
+      "cn",
+      "t",
+      "chn",
+      "rt",
+      "ct"
+    ],
+    "10c": [
+      "ci",
+      "mc",
+      "chn",
+      "cn",
+      "t",
+      "rt",
+      "ct"
+    ],
+    "12a": [
+      "mi",
+      "mi_idx",
+      "mc",
+      "t",
+      "it1",
+      "it2",
+      "cn",
+      "ct"
+    ],
+    "12b": [
+      "mi",
+      "mi_idx",
+      "mc",
+      "t",
+      "it1",
+      "it2",
+      "cn",
+      "ct"
+    ],
+    "12c": [
+      "mi",
+      "mi_idx",
+      "mc",
+      "t",
+      "it1",
+      "it2",
+      "cn",
+      "ct"
+    ],
+    "17a": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "mc",
+      "cn",
+      "t"
+    ],
+    "17b": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cn"
+    ],
+    "17c": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cn"
+    ],
+    "17d": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cn"
+    ],
+    "17e": [
+      "mk",
+      "ci",
+      "k",
+      "mc",
+      "n",
+      "cn",
+      "t"
+    ],
+    "17f": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cn"
+    ],
+    "25a": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "n",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "25b": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "t",
+      "n",
+      "it1",
+      "it2"
+    ],
+    "25c": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "n",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "26a": [
+      "mk",
+      "ci",
+      "mi_idx",
+      "k",
+      "chn",
+      "cc",
+      "n",
+      "it2",
+      "t",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "26b": [
+      "mk",
+      "mi_idx",
+      "ci",
+      "k",
+      "chn",
+      "cc",
+      "n",
+      "t",
+      "it2",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "26c": [
+      "mk",
+      "ci",
+      "k",
+      "chn",
+      "mi_idx",
+      "cc",
+      "n",
+      "it2",
+      "t",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "9a": [
+      "ci",
+      "mc",
+      "n",
+      "chn",
+      "cn",
+      "t",
+      "an",
+      "rt"
+    ],
+    "9b": [
+      "ci",
+      "mc",
+      "n",
+      "t",
+      "chn",
+      "cn",
+      "an",
+      "rt"
+    ],
+    "9c": [
+      "ci",
+      "n",
+      "mc",
+      "chn",
+      "cn",
+      "an",
+      "t",
+      "rt"
+    ],
+    "9d": [
+      "ci",
+      "mc",
+      "n",
+      "chn",
+      "cn",
+      "an",
+      "t",
+      "rt"
+    ],
+    "20a": [
+      "mk",
+      "ci",
+      "chn",
+      "k",
+      "cc",
+      "n",
+      "t",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "20b": [
+      "mk",
+      "ci",
+      "chn",
+      "k",
+      "n",
+      "cc",
+      "t",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "20c": [
+      "mk",
+      "ci",
+      "k",
+      "chn",
+      "cc",
+      "n",
+      "t",
+      "kt",
+      "cct1",
+      "cct2"
+    ],
+    "21a": [
+      "mi",
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t",
+      "ml",
+      "lt",
+      "ct"
+    ],
+    "21b": [
+      "mi",
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "ml",
+      "t",
+      "lt",
+      "ct"
+    ],
+    "21c": [
+      "mk",
+      "mi",
+      "k",
+      "mc",
+      "cn",
+      "ml",
+      "t",
+      "lt",
+      "ct"
+    ],
+    "2a": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t"
+    ],
+    "2b": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t"
+    ],
+    "2c": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t"
+    ],
+    "2d": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t"
+    ],
+    "30a": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "cc",
+      "n",
+      "it1",
+      "it2",
+      "t",
+      "cct2",
+      "cct1"
+    ],
+    "30b": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "t",
+      "cc",
+      "n",
+      "it1",
+      "it2",
+      "cct2",
+      "cct1"
+    ],
+    "30c": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "cc",
+      "n",
+      "it1",
+      "it2",
+      "t",
+      "cct1",
+      "cct2"
+    ],
+    "3a": [
+      "mi",
+      "mk",
+      "k",
+      "t"
+    ],
+    "3b": [
+      "mi",
+      "mk",
+      "k",
+      "t"
+    ],
+    "3c": [
+      "mk",
+      "mi",
+      "k",
+      "t"
+    ],
+    "6a": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "6b": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "6c": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "6d": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "6e": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "6f": [
+      "mk",
+      "ci",
+      "k",
+      "n",
+      "t"
+    ],
+    "11a": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "t",
+      "ml",
+      "lt",
+      "ct"
+    ],
+    "11b": [
+      "mk",
+      "k",
+      "t",
+      "mc",
+      "cn",
+      "ml",
+      "lt",
+      "ct"
+    ],
+    "11c": [
+      "mk",
+      "k",
+      "mc",
+      "cn",
+      "ml",
+      "t",
+      "lt",
+      "ct"
+    ],
+    "11d": [
+      "mk",
+      "k",
+      "mc",
+      "ml",
+      "t",
+      "cn",
+      "lt",
+      "ct"
+    ],
+    "15a": [
+      "mi",
+      "mk",
+      "mc",
+      "k",
+      "it1",
+      "cn",
+      "t",
+      "AT",
+      "ct"
+    ],
+    "15b": [
+      "mi",
+      "mk",
+      "mc",
+      "cn",
+      "k",
+      "t",
+      "it1",
+      "AT",
+      "ct"
+    ],
+    "15c": [
+      "mi",
+      "mk",
+      "mc",
+      "k",
+      "it1",
+      "cn",
+      "t",
+      "AT",
+      "ct"
+    ],
+    "15d": [
+      "mi",
+      "mk",
+      "mc",
+      "k",
+      "it1",
+      "cn",
+      "t",
+      "AT",
+      "ct"
+    ],
+    "23a": [
+      "mi",
+      "mk",
+      "mc",
+      "cc",
+      "k",
+      "it1",
+      "cn",
+      "t",
+      "kt",
+      "cct1",
+      "ct"
+    ],
+    "23b": [
+      "mi",
+      "mk",
+      "k",
+      "mc",
+      "cc",
+      "it1",
+      "cn",
+      "t",
+      "kt",
+      "cct1",
+      "ct"
+    ],
+    "23c": [
+      "mi",
+      "mk",
+      "mc",
+      "cc",
+      "k",
+      "it1",
+      "cn",
+      "t",
+      "cct1",
+      "kt",
+      "ct"
+    ],
+    "24a": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "chn",
+      "it",
+      "cn",
+      "an",
+      "rt"
+    ],
+    "24b": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cn",
+      "chn",
+      "it",
+      "an",
+      "rt"
+    ],
+    "31a": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "mc",
+      "cn",
+      "n",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "31b": [
+      "ci",
+      "mi",
+      "mk",
+      "mc",
+      "k",
+      "mi_idx",
+      "t",
+      "cn",
+      "n",
+      "it1",
+      "it2"
+    ],
+    "31c": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "mi_idx",
+      "mc",
+      "cn",
+      "n",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "7a": [
+      "ci",
+      "pi",
+      "n",
+      "t",
+      "ml",
+      "it",
+      "an",
+      "lt"
+    ],
+    "7b": [
+      "ci",
+      "pi",
+      "n",
+      "t",
+      "ml",
+      "it",
+      "an",
+      "lt"
+    ],
+    "7c": [
+      "ci",
+      "pi",
+      "n",
+      "ml",
+      "it",
+      "t",
+      "an",
+      "lt"
+    ],
+    "8a": [
+      "ci",
+      "mc",
+      "n1",
+      "cn",
+      "an1",
+      "t",
+      "rt"
+    ],
+    "8b": [
+      "ci",
+      "mc",
+      "n",
+      "t",
+      "cn",
+      "an",
+      "rt"
+    ],
+    "8c": [
+      "ci",
+      "mc",
+      "n1",
+      "cn",
+      "a1",
+      "t",
+      "rt"
+    ],
+    "8d": [
+      "ci",
+      "mc",
+      "n1",
+      "cn",
+      "an1",
+      "t",
+      "rt"
+    ],
+    "13a": [
+      "mi",
+      "miidx",
+      "mc",
+      "cn",
+      "it",
+      "it2",
+      "t",
+      "kt",
+      "ct"
+    ],
+    "13b": [
+      "mi",
+      "miidx",
+      "mc",
+      "t",
+      "it",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "13c": [
+      "mi",
+      "miidx",
+      "mc",
+      "t",
+      "it",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "13d": [
+      "mi",
+      "miidx",
+      "mc",
+      "it",
+      "it2",
+      "cn",
+      "t",
+      "kt",
+      "ct"
+    ],
+    "14a": [
+      "mk",
+      "mi",
+      "k",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "kt"
+    ],
+    "14b": [
+      "mk",
+      "mi",
+      "k",
+      "mi_idx",
+      "t",
+      "it1",
+      "it2",
+      "kt"
+    ],
+    "14c": [
+      "mk",
+      "mi",
+      "k",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "kt"
+    ],
+    "19a": [
+      "ci",
+      "mi",
+      "mc",
+      "n",
+      "t",
+      "chn",
+      "it",
+      "cn",
+      "an",
+      "rt"
+    ],
+    "19b": [
+      "ci",
+      "mi",
+      "mc",
+      "n",
+      "t",
+      "chn",
+      "it",
+      "cn",
+      "an",
+      "rt"
+    ],
+    "19c": [
+      "ci",
+      "mi",
+      "n",
+      "mc",
+      "chn",
+      "it",
+      "cn",
+      "an",
+      "t",
+      "rt"
+    ],
+    "19d": [
+      "ci",
+      "mi",
+      "mc",
+      "n",
+      "chn",
+      "it",
+      "cn",
+      "an",
+      "t",
+      "rt"
+    ],
+    "1a": [
+      "mc",
+      "mi_idx",
+      "it",
+      "t",
+      "ct"
+    ],
+    "1b": [
+      "mi_idx",
+      "mc",
+      "t",
+      "it",
+      "ct"
+    ],
+    "1c": [
+      "mc",
+      "mi_idx",
+      "t",
+      "it",
+      "ct"
+    ],
+    "1d": [
+      "mi_idx",
+      "mc",
+      "it",
+      "t",
+      "ct"
+    ],
+    "27a": [
+      "mi",
+      "mk",
+      "k",
+      "mc",
+      "cc",
+      "cn",
+      "t",
+      "ml",
+      "lt",
+      "cct2",
+      "ct",
+      "cct1"
+    ],
+    "27b": [
+      "mi",
+      "mk",
+      "k",
+      "t",
+      "mc",
+      "cc",
+      "cn",
+      "ml",
+      "lt",
+      "cct2",
+      "ct",
+      "cct1"
+    ],
+    "27c": [
+      "mk",
+      "mi",
+      "k",
+      "mc",
+      "cc",
+      "cn",
+      "ml",
+      "t",
+      "lt",
+      "cct1",
+      "cct2",
+      "ct"
+    ],
+    "28a": [
+      "mk",
+      "mi",
+      "mc",
+      "k",
+      "cc",
+      "it1",
+      "mi_idx",
+      "it2",
+      "t",
+      "cn",
+      "kt",
+      "cct1",
+      "ct",
+      "cct2"
+    ],
+    "28b": [
+      "mi",
+      "mk",
+      "mc",
+      "k",
+      "mi_idx",
+      "cc",
+      "t",
+      "it1",
+      "it2",
+      "cn",
+      "kt",
+      "cct1",
+      "ct",
+      "cct2"
+    ],
+    "28c": [
+      "mk",
+      "mi",
+      "mc",
+      "k",
+      "cc",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "cn",
+      "kt",
+      "cct1",
+      "cct2",
+      "ct"
+    ],
+    "32a": [
+      "mk",
+      "k",
+      "t1",
+      "ml",
+      "t2",
+      "lt"
+    ],
+    "32b": [
+      "mk",
+      "k",
+      "t1",
+      "ml",
+      "t2",
+      "lt"
+    ],
+    "16a": [
+      "mk",
+      "ci",
+      "k",
+      "mc",
+      "t",
+      "n",
+      "cn",
+      "an"
+    ],
+    "16b": [
+      "mk",
+      "ci",
+      "k",
+      "mc",
+      "n",
+      "cn",
+      "an",
+      "t"
+    ],
+    "16c": [
+      "mk",
+      "ci",
+      "k",
+      "mc",
+      "n",
+      "t",
+      "cn",
+      "an"
+    ],
+    "16d": [
+      "mk",
+      "ci",
+      "k",
+      "mc",
+      "t",
+      "n",
+      "cn",
+      "an"
+    ],
+    "18a": [
+      "ci",
+      "n",
+      "mi",
+      "mi_idx",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "18b": [
+      "ci",
+      "mi",
+      "mi_idx",
+      "n",
+      "t",
+      "it1",
+      "it2"
+    ],
+    "18c": [
+      "ci",
+      "mi",
+      "mi_idx",
+      "n",
+      "it1",
+      "it2",
+      "t"
+    ],
+    "22a": [
+      "mk",
+      "mi",
+      "mc",
+      "k",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "22b": [
+      "mk",
+      "mi",
+      "mc",
+      "k",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "22c": [
+      "mk",
+      "mi",
+      "mc",
+      "k",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "22d": [
+      "mk",
+      "mi",
+      "k",
+      "mc",
+      "t",
+      "it1",
+      "mi_idx",
+      "it2",
+      "cn",
+      "kt",
+      "ct"
+    ],
+    "29a": [
+      "ci",
+      "mi",
+      "mk",
+      "chn",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cc",
+      "pi",
+      "it",
+      "it3",
+      "cn",
+      "an",
+      "rt",
+      "cct1",
+      "cct2"
+    ],
+    "29b": [
+      "ci",
+      "mi",
+      "mk",
+      "chn",
+      "k",
+      "n",
+      "mc",
+      "t",
+      "cc",
+      "pi",
+      "it",
+      "it3",
+      "cn",
+      "an",
+      "rt",
+      "cct1",
+      "cct2"
+    ],
+    "29c": [
+      "ci",
+      "mi",
+      "mk",
+      "k",
+      "n",
+      "mc",
+      "cc",
+      "pi",
+      "chn",
+      "t",
+      "it",
+      "it3",
+      "cn",
+      "an",
+      "rt",
+      "cct1",
+      "cct2"
+    ],
+    "33a": [
+      "mi_idx1",
+      "mc1",
+      "ml",
+      "mc2",
+      "mi_idx2",
+      "t2",
+      "it1",
+      "it2",
+      "cn1",
+      "t1",
+      "cn2",
+      "lt",
+      "kt1",
+      "kt2"
+    ],
+    "33b": [
+      "mi_idx1",
+      "mc1",
+      "cn1",
+      "ml",
+      "mc2",
+      "t2",
+      "mi_idx2",
+      "it1",
+      "it2",
+      "t1",
+      "cn2",
+      "lt",
+      "kt1",
+      "kt2"
+    ],
+    "33c": [
+      "mi_idx1",
+      "mc1",
+      "ml",
+      "mc2",
+      "mi_idx2",
+      "t2",
+      "it1",
+      "it2",
+      "t1",
+      "cn1",
+      "cn2",
+      "lt",
+      "kt1",
+      "kt2"
+    ],
+    "4a": [
+      "mk",
+      "k",
+      "mi_idx",
+      "t",
+      "it"
+    ],
+    "4b": [
+      "mk",
+      "mi_idx",
+      "k",
+      "t",
+      "it"
+    ],
+    "4c": [
+      "mk",
+      "k",
+      "mi_idx",
+      "it",
+      "t"
+    ],
+    "5a": [
+      "mi",
+      "mc",
+      "t",
+      "it",
+      "ct"
+    ],
+    "5b": [
+      "mi",
+      "mc",
+      "t",
+      "it",
+      "ct"
+    ],
+    "5c": [
+      "mi",
+      "mc",
+      "t",
+      "it",
+      "ct"
+    ]
+  }
+}
