@@ -4,6 +4,7 @@ import com.aioptimizer.middleware.config.GuardProperties;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -70,6 +71,30 @@ class MeasuredPlanGuardTest {
         assertEquals("unprofiled", guard().evaluate(SQL.replace("1998", "1999"),
                 HINT.replace("1998", "1999")).reason());
         assertEquals("unprofiled", guard().evaluate(SQL, HINT.replace("(m t)", "(t m)")).reason());
+    }
+
+    @Test
+    void everyHeldOutProposalKeepsPostgresWithoutAnExactProfile() throws Exception {
+        var root = Path.of("../ai_engine");
+        if (!Files.isDirectory(root)) root = Path.of("ai_engine");
+        var plans = PlanProfile.JSON.readTree(Files.readString(root.resolve("eval/results/job_unseen.json")))
+                .get("plans");
+        assertEquals(113, plans.size());
+        var extractor = new QueryFeatureExtractor();
+        var guard = guard();
+        try (var paths = Files.list(root.resolve("benchmarks/job/queries"))) {
+            var files = paths.filter(p -> p.toString().endsWith(".sql")).toList();
+            assertEquals(113, files.size());
+            for (Path path : files) {
+                String id = path.getFileName().toString().replace(".sql", "");
+                String sql = Files.readString(path).strip();
+                var order = List.of(PlanProfile.JSON.treeToValue(plans.get(id).get("order"), String[].class));
+                var selection = guard.select(sql, extractor.extract(sql), order, true);
+                assertEquals("unprofiled", selection.decision().reason(), id);
+                assertFalse(selection.applied(), id);
+                assertEquals(sql, selection.sql(), id);
+            }
+        }
     }
 
     @Test

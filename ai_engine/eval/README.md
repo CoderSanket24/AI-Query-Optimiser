@@ -1,5 +1,90 @@
 # Evaluation
 
+## Experiment 1 held-out JOB templates
+
+Can the PPO policy propose useful join orders for SQL structures that were
+absent from its JOB training? The [transfer report](results/job_unseen_report.md)
+and [raw evidence](results/job_unseen.json) address this question separately
+from the calibrated live workload below.
+
+### Two different decisions
+
+1. The deployed **measured guard** requires timing evidence for the exact
+   statement and proposal. The Java test
+   `MeasuredPlanGuardTest.everyHeldOutProposalKeepsPostgresWithoutAnExactProfile`
+   feeds the recorded PPO orders through the real selector with an empty
+   profile directory. This checks fallback behavior without timing a service.
+2. The **offline diagnostic** evaluates what the PPO orders would do under
+   the earlier [B2 cost cutoff](../retrain/seed_sweep_report.md). A changed
+   PostgreSQL plan with estimated cost at most 1.24 times the default is
+   eligible. An identical plan or a cost veto keeps the original SQL. The
+   experiment never writes service profiles or replaces a released model.
+
+### Reproduce the split and the evidence
+
+Run from the project root with the project's Conda environment. These checks
+rebuild the report and compare the five training runs to the saved weight
+digests without starting PostgreSQL.
+
+```powershell
+conda activate venv
+$out = Join-Path $env:TEMP ("job-unseen-" + [guid]::NewGuid().ToString("N"))
+python ai_engine/eval/job_unseen_report.py ai_engine/eval/results/job_unseen.json $out --refit
+python -m unittest discover -s ai_engine/eval -p test_job_unseen.py
+```
+
+For a fresh timing run use an idle, isolated IMDb database with
+`pg_hint_plan` enabled. Supply the existing `DB_HOST`, `DB_PORT`, `DB_NAME`,
+`DB_USERNAME` and `DB_PASSWORD` environment settings. The runner opens one
+read-only connection and executes the bundled SQL. Use a new output folder.
+
+```powershell
+$run = Join-Path $env:TEMP ("job-unseen-" + [guid]::NewGuid().ToString("N"))
+python ai_engine/eval/job_unseen.py $run
+if ($LASTEXITCODE) { throw "Inspect the incomplete run before continuing." }
+python ai_engine/eval/job_unseen.py $run --audit
+if ($LASTEXITCODE) { throw "The audit could not verify the original decisions." }
+python ai_engine/eval/job_unseen_report.py "$run/audited.json" "$run/report"
+```
+
+### Protocol
+
+- GroupKFold assigns each of the 33 numeric prefixes to one of five folds.
+  All variants of a template stay together. The script checks that no
+  underlying table combination spans prefixes or overlaps the original
+  56-query B2 workload. The same IMDb tables and column statistics can
+  appear in several folds.
+- Each fit resets the model, optimizer and reward baseline. It starts with
+  the 12-input projection of the original B2 model. Only training IDs from
+  `job_initial.csv` enter the reward calculation. The runner checks input
+  hashes, SQL, sampled orders and their log probabilities. The standard
+  three-pass PPO update uses one experience per usable variant. Baseline
+  timeouts provide no training reward. Vetoed actions earn zero.
+- Test features use catalog statistics and fresh PostgreSQL filter estimates.
+  No test labels, measured plans, beam search, cardinality corrections or
+  feedback checkpoints enter the decisions. The script freezes all proposals
+  in `decisions.json` before collecting any test latency.
+- After the run, `--audit` checks the original decisions and incremental log,
+  refits all five policies and repeats planning on the same database. It
+  requires identical weights, orders, cost ratios and decisions. For each
+  query it also records what the pre-JOB model would propose with the same
+  features. No additional execution times enter the report.
+- A seeded shuffle (1331) sets query order. For each changed plan, the two
+  rounds reverse the order of PostgreSQL and PPO. Which side starts the first
+  round alternates across changed queries. Unchanged SQL runs once. The test
+  saves one record per completed query in `trials.jsonl`. A partial run
+  cannot produce a complete report.
+- Local driver time includes planning, execution, transfer and decoding
+  through `fetchall()`. Each result contains one aggregate row. Ordered column
+  names, type IDs and values are compared by digest. The saved report
+  contains no returned rows. Results with any timeout or output disagreement
+  stay visible and are excluded from paired statistics.
+- The recorded run used an isolated PostgreSQL 18.4 database copy,
+  pg_hint_plan 1.8.0, JIT enabled, two parallel workers per gather, GEQO
+  threshold 12 and a 50-second statement deadline. Training used CPU
+  PyTorch 2.14.0 with one thread and scikit-learn 1.8.0. Library versions
+  and hardware can affect fold tie-breaking or bitwise model reproduction.
+
 ## Final JOB benchmark
 
 The [final report](results/job_final_report.md) covers all 113 SQL variants
