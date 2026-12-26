@@ -22,14 +22,17 @@ def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def workload():
+def workload(round_number=None):
+    if round_number is not None and round_number not in (1, 2, 3, 4):
+        raise ValueError("Expected round 1 through 4")
     queries = {p.stem: p.read_text(encoding="utf8").strip() for p in QUERIES.glob("*.sql")}
     if len(queries) != 113:
         raise ValueError("Expected all 113 JOB statements")
     ids = sorted(queries)
     random.Random(SEED).shuffle(ids)
     for index, name in enumerate(ids):
-        yield name, queries[name], "optimized" if index % 2 else "postgres"
+        optimizer_first = index % 2 if round_number is None else round_number in (2, 4)
+        yield name, queries[name], "optimized" if optimizer_first else "postgres"
 
 
 def request(url, sql, mode):
@@ -77,16 +80,19 @@ def comparison(a, b):
     return "matched" if a["output"] == b["output"] else "different"
 
 
-def run(path, port):
+def run(path, port, *, round_number=None):
     url = f"http://127.0.0.1:{port}/api/query/execute"
     if path.exists():
         raise FileExistsError(f"Use a new output path to preserve prior measurements: {path}")
-    workload_list = list(workload())
+    workload_list = list(workload(round_number))
     warmup = [request(url, WARMUP, mode) for mode in ("postgres", "optimized")]
     if comparison(*warmup) != "matched":
         raise RuntimeError(f"Warm-up failed: {[r['status'] for r in warmup]}")
     report = {"started_utc": datetime.now(timezone.utc).isoformat(), "seed": SEED,
               "profiles_sha256": hashlib.sha256(PROFILES.read_bytes()).hexdigest(), "pairs": []}
+    if round_number is not None:
+        report.update(round=round_number, checkpoint=json.loads(PROFILES.read_text(encoding="utf8"))["checkpoint"],
+                      warmup_output=warmup[0]["output"])
     for i, (name, sql, first) in enumerate(workload_list, 1):
         pair = {"id": name, "first": first, "sql_sha256": digest(sql)}
         second = "postgres" if first == "optimized" else "optimized"
@@ -108,5 +114,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="New JSON file outside the source tree")
     parser.add_argument("--port", type=int, default=5173)
+    parser.add_argument("--round", type=int, choices=range(1, 5), help="Experiment 2 round number")
     args = parser.parse_args()
-    raise SystemExit(0 if run(args.output, args.port) else 1)
+    raise SystemExit(0 if run(args.output, args.port, round_number=args.round) else 1)

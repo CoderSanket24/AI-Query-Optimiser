@@ -85,6 +85,59 @@ python ai_engine/eval/job_unseen_report.py "$run/audited.json" "$run/report"
   PyTorch 2.14.0 with one thread and scikit-learn 1.8.0. Library versions
   and hardware can affect fold tie-breaking or bitwise model reproduction.
 
+## Experiment 2 repeated JOB benchmark
+
+The [four-round report](results/job_repeat_report.md) checks whether the
+[single-pass result](results/job_final_report.md) holds when every query
+runs twice in each order. The [raw pairs](results/job_repeat.json)
+preserve request order, timing, status, method and digests. The original
+dashboard measurements remain separate.
+
+To rebuild the report offline from the project root, run
+
+```powershell
+conda activate venv
+python ai_engine/eval/job_repeat_report.py ai_engine/eval/results/job_repeat.json "$env:TEMP/job-repeat-recheck"
+python -m unittest discover -s ai_engine/eval -p test_job_repeat.py
+```
+
+For a fresh measurement, follow the [Windows setup](../../README.md#windows-demo-with-the-measured-job-plans)
+and start Docker Desktop with a dedicated, static JOB database. Stop other
+demo services first. Use a new private location outside the repository.
+
+```powershell
+conda activate venv
+$run = Join-Path $env:TEMP ("job-repeat-" + [guid]::NewGuid().ToString("N"))
+.\tools\Measure-JobRepeat.ps1 -OutputDirectory $run -MiddlewarePort 18080
+python ai_engine/eval/job_repeat_report.py $run "$run/report"
+```
+
+The default database is `ai_optimizer_db` on port 5432. The archived run used
+a temporary copy of the stopped database on loopback port 55437 with
+PostgreSQL 18.4 and pg_hint_plan 1.8.0. Use `-DatabaseContainer` and
+`-DatabasePort` to select a different instance. The script leaves the
+database running. Session folders contain private demo keys and tokens.
+Share only the validated report and its JSON file.
+
+1. Each round starts fresh services, checks the policy, anomaly model,
+   profile bundle and middleware JAR, and installs 38 initial profiles.
+   A suspension can affect later requests within a round. Online training
+   stays off. The database cache persists throughout the experiment.
+2. One excluded warm-up per path precedes the same seeded schedule of 113
+   queries. PostgreSQL runs first in rounds 1 and 3, the optimizer in 2
+   and 4. The 904 timed requests use the [same proxy and timing boundaries](#measurement-protocol)
+   as the single pass. No retry replaces a timeout.
+3. The primary metric is the percentage change in summed client time for
+   IDs with eight complete, identical outputs. The report lists timeouts
+   across all 452 requests per mode. It also compares the earlier pass
+   on the common IDs whose output digests agree. The script reads the
+   original `results/job_final.json` for this secondary comparison only.
+4. Both 95% intervals use the 2.5th and 97.5th nearest-rank percentiles
+   of 10,000 resamples of whole numeric JOB templates with replacement.
+   Resampling keeps all variants and repeated observations together.
+   Request order alternates by round, so its effect can include time
+   trends. Default-plan cases help assess that sensitivity.
+
 ## Final JOB benchmark
 
 The [final report](results/job_final_report.md) covers all 113 SQL variants
