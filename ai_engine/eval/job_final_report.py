@@ -21,14 +21,19 @@ def method(pair):
     return METHODS.get((run.get("source"), run.get("method")), "Unavailable")
 
 
-def validate(raw):
+def validate(raw, *, round_number=None):
+    if raw.get("round") != round_number:
+        raise ValueError("Unexpected benchmark round")
     pairs = raw["pairs"]
-    schedule = list(job.workload())
+    schedule = list(job.workload(round_number))
     if len(pairs) != len(schedule) or raw["seed"] != job.SEED or not raw.get("finished_utc"):
         raise ValueError("Expected a complete scheduled run")
     if datetime.fromisoformat(raw["finished_utc"]) < datetime.fromisoformat(raw["started_utc"]):
         raise ValueError("Invalid capture period")
     profiles = job.PROFILES.read_text(encoding="utf8")
+    if round_number is not None and (raw.get("checkpoint") != json.loads(profiles)["checkpoint"]
+                                     or not re.fullmatch("[0-9a-f]{64}", raw.get("warmup_output", ""))):
+        raise ValueError("Unexpected optimizer or warm-up evidence")
     accepted_hashes = {job.digest(profiles), job.digest(profiles.replace("\n", "\r\n"))}
     if raw["profiles_sha256"] not in accepted_hashes:
         raise ValueError("Measured profile bundle changed")
