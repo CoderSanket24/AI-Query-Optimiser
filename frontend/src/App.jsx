@@ -16,7 +16,7 @@ const PILL_CLASSES = ['pill-1', 'pill-2', 'pill-3', 'pill-4']
 const GUARD_REASONS = {
   measured_faster: 'The proposed plan was faster in all four paired measurements. Both plans and the database statistics still match.',
   unprofiled: 'This query and join order have no saved measurements. PostgreSQL chose the plan.',
-  unproven: 'The proposed plan did not qualify in calibration. PostgreSQL chose the plan.',
+  unproven: 'The proposed plan did not pass the performance checks. PostgreSQL chose the plan.',
   profile_stale: 'The database settings, statistics or plans have changed. PostgreSQL chose the plan until it can be measured again.',
   profile_suspended: 'A previous execution failed or slowed down. PostgreSQL chose the plan.',
   cost_ratio_exceeded: 'The estimated cost exceeded the configured limit. PostgreSQL chose the plan.',

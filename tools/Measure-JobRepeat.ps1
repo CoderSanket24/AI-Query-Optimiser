@@ -22,7 +22,8 @@ try {
         $base = Join-Path $env:LOCALAPPDATA 'JoinSenseGuideDemo'
         $file = Join-Path $run "round-$round.json"
         Write-Host "Starting round $round at $([DateTime]::UtcNow.ToString('o'))"
-        & $launch -DatabaseContainer $DatabaseContainer -DatabasePort $DatabasePort -MiddlewarePort $MiddlewarePort
+        # Reproduce Experiment 2 without using its own outcomes to screen the candidates.
+        & $launch -DatabaseContainer $DatabaseContainer -DatabasePort $DatabasePort -MiddlewarePort $MiddlewarePort -OriginalJobProfiles
         try {
             $session = Get-Content -LiteralPath (Join-Path $base 'session.json') -Raw | ConvertFrom-Json
             $profiles = Join-Path $base 'job-profiles-v1'
