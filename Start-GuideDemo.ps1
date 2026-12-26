@@ -2,7 +2,8 @@ param(
     [ValidateSet('Start','Status','Token','Merkle','Stop')][string]$Action = 'Start',
     [ValidateSet('8080','18080')][int]$MiddlewarePort = 8080,
     [ValidateRange(1,65535)][int]$DatabasePort = 5432,
-    [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_.-]*$')][string]$DatabaseContainer = 'ai_optimizer_db'
+    [ValidatePattern('^[a-zA-Z0-9][a-zA-Z0-9_.-]*$')][string]$DatabaseContainer = 'ai_optimizer_db',
+    [switch]$OriginalJobProfiles
 )
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $env:LOCALAPPDATA 'JoinSenseGuideDemo'
@@ -108,7 +109,12 @@ try {
     }
 } finally { $archive.Dispose() }
 $profileDir = Join-Path $base 'job-profiles-v1'
-Invoke-Python (Join-Path $engine 'eval\job_profiles.py') --install $profileDir
+$installer = Join-Path $engine 'eval\job_profiles.py'
+if ($OriginalJobProfiles) {
+    Invoke-Python $installer --install $profileDir --original-calibration
+} else {
+    Invoke-Python $installer --install $profileDir
+}
 $dir = Join-Path $base ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $dir | Out-Null
 $services = New-Object 'System.Collections.Generic.List[object]'

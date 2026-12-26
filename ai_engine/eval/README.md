@@ -163,7 +163,7 @@ New-Item -ItemType Directory -Path $run | Out-Null
 $original = $env:LOCALAPPDATA
 try {
     $env:LOCALAPPDATA = $run
-    .\Start-GuideDemo.ps1 -MiddlewarePort 18080
+    .\Start-GuideDemo.ps1 -MiddlewarePort 18080 -OriginalJobProfiles
     try {
         python ai_engine/eval/job_final.py "$run/raw.json"
         $captureExit = $LASTEXITCODE
@@ -241,13 +241,63 @@ The earlier workload parameter values were chosen by calibrating the default pla
 
 ## Serving the measured JOB plans
 
-The demo installs `results/job_live_profiles.json` once with `job_profiles.py`.
+The demo installs `results/job_live_profiles.json` with `job_profiles.py`.
 The installer checks the feedback checkpoint digest and all 152 candidate/default
-pairs against the archived CSVs. Only the 28 Phase 4B selections and the ten
-Phase 5 improvements are included. The other 75 JOB inputs have no measured
-alternative in this release. The live guard independently validates each plan.
+pairs against the archived CSVs. The bundle contains 28 join orders and ten
+cardinality corrections. The other 75 JOB inputs have no measured alternative.
+The live guard independently validates each eligible plan.
 The bundle is for the measured IMDb database. Recreating a schema or reloading
 data may change its fingerprint and invalidate the evidence.
+
+The default installer also validates the [Experiment 2 records](results/job_repeat.json)
+against this checkpoint, bundle, SQL and schedule. A plan loses a round if
+PostgreSQL completes and the applied plan times out or takes over 5% longer
+to return identical output. Four losses in four rounds, two in each order,
+select PostgreSQL from the first request. A baseline timeout, a fallback
+or a result inside the 5% band cannot count as a loss.
+
+This rule retires the corrections for 14b and 17a (four slowdowns each)
+and 19d (three timeouts and one slowdown). That leaves 28 join orders and
+seven corrections eligible. The existing `postgres` choice marker skips
+the candidate before database plan inspection. On restart the installer
+only replaces matching original choices, leaving prior suspension records
+and other choices in place. For manual deployments, stop the middleware,
+rerun the same installation command and restart it.
+
+The [single pass](results/job_final_report.md) and
+[four-round benchmark](results/job_repeat_report.md) measured the original
+38 candidates. Their numbers predate this change. Use `-OriginalJobProfiles`
+only for reproduction in a fresh isolated directory. `Measure-JobRepeat.ps1`
+does this automatically to avoid using its own measurements for selection.
+
+### Post-review checks
+
+A targeted check on a temporary copy of the same IMDb database ran the
+optimizer path first for each pair. After a restart, PostgreSQL ran first.
+All six optimized requests used the
+original SQL, finished before the deadline and returned the same row as
+their paired baseline. The controls 11a, 11c and 2c still used PPO,
+join-order search and cardinality feedback respectively.
+
+| JOB | First pass PG / fallback (s) | After restart PG / fallback (s) |
+|---|---:|---:|
+| 14b | 2.55 / 10.08 | 2.62 / 2.58 |
+| 17a | 8.49 / 14.43 | 7.86 / 8.32 |
+| 19d | 28.88 / 31.05 | 29.85 / 28.80 |
+
+These client times illustrate the remaining variation even with identical
+SQL. The check verifies routing and output. It provides no new speedup
+estimate for the full benchmark.
+
+The 14b decision is sensitive to the workload. In four additional isolated
+pairs with alternating order, the original correction took 8.06 s in total
+versus 10.05 s for PostgreSQL. It also won two short trials after 17c and
+4c. It lost every full-workload round. The default prioritizes the full
+JOB evidence. Recalibrate for a workload dominated by repeated 14b reads.
+The installer respects a new local measurement even if it selects the
+same hint again.
+
+### Profile files and calibration
 
 Each `.choice` file is named by the exact statement and the greedy 12-feature
 policy's proposed hint. A `.beam` file stores positions in the parsed SQL.

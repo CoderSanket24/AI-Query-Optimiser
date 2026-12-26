@@ -109,8 +109,11 @@ templates enabled for normal deployments.
 
 The launcher signs the 12-input JOB feedback checkpoint, disables online
 training and installs the [38 measured profiles](ai_engine/eval/results/job_live_profiles.json)
-under `%LOCALAPPDATA%\JoinSenseGuideDemo\job-profiles-v1`. On restart the
-installer preserves any suspended profiles. Audit and monitor state are still
+under `%LOCALAPPDATA%\JoinSenseGuideDemo\job-profiles-v1`. The
+[four-round review](ai_engine/eval/README.md#serving-the-measured-job-plans)
+routes JOB 14b, 17a and 19d to PostgreSQL, leaving 35 eligible alternatives.
+Starting the demo updates earlier installations and preserves local suspensions.
+Audit and monitor state are still
 per session. The health endpoint on port 8000 should report
 `releases.optimizer.verified=true` and `releases.optimizer.input_dim=12`.
 
