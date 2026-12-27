@@ -138,6 +138,81 @@ Share only the validated report and its JSON file.
    Request order alternates by round, so its effect can include time
    trends. Default-plan cases help assess that sensitivity.
 
+## Experiment 3 component ablation
+
+The [five-way comparison](results/job_ablation_report.md) measures which
+saved plans contribute to the reviewed release. It uses
+[565 request records](results/job_ablation.json) from five fresh application
+sessions on a single, static JOB database. The experiment changes which
+plans are eligible in private directories. It leaves the serving bundle,
+the live demo directory and the two older reports unchanged.
+
+| Configuration | Eligible choices | Number |
+|---|---|---:|
+| PostgreSQL | Original SQL through the middleware baseline mode | 0 |
+| PPO choices only | Confirmed PPO order with the same key as the policy proposal | 4 |
+| Search choices only | Confirmed alternative join orders | 24 |
+| PPO + search | Either confirmed join-order source | 28 |
+| Full hybrid | Both sources plus reviewed row-estimate corrections | 35 |
+
+All four optimizer paths run the same signed 12-feature PPO model, guard
+and feedback path. An excluded choice uses the existing `postgres` marker.
+The search-only arm still uses the proposal for lookup. It measures access
+to saved search orders, without running an online search or removing
+inference costs. The guard never forces an unmeasured hint. The three
+retired choices from the [profile review](#serving-the-measured-job-plans)
+stay inactive in every arm.
+
+### Design and interpretation
+
+1. Each pass uses the same seeded SQL order as the final benchmark.
+   Assign configurations to each query using rotations of 0, 1, 4, 2, 3
+   and their reverses, grouping the assignment by plan family. Each
+   statement visits all five configurations once. Each pass contains
+   22 or 23 requests per configuration. Warm one external query per mode
+   before timing. Keep the database running between passes.
+2. Each timed request executes real SQL through the local proxy. The
+   capture checks the executed statement against the exact plan key, the
+   returned method and the guard decision. A decision mismatch stops
+   the run. A database timeout stays in the record without a retry.
+3. Compare summed client time only on IDs with five identical complete
+   outputs. Also report median, p95, geometric mean, per-query outcomes,
+   JDBC and client time, plus timeouts across all attempts. Use the same
+   template bootstrap and 5% descriptive band as Experiment 2.
+4. To isolate direct PPO choices, compare search alone with PPO + search.
+   To isolate search choices, compare PPO alone with PPO + search. For
+   cardinality compare PPO + search with the full hybrid. In each contrast
+   keep only common IDs whose executed plan key changed. Measure the
+   unchanged SQL separately to expose timing noise and overhead.
+
+### Reproduce the ablation
+
+From the project root, rebuild the report without live services using
+
+```powershell
+conda activate venv
+python ai_engine/eval/job_ablation_report.py ai_engine/eval/results/job_ablation.json "$env:TEMP/job-ablation-recheck"
+python -m unittest discover -s ai_engine/eval -p test_job_ablation.py
+```
+
+For a live run use the same [Windows setup](../../README.md#windows-demo-with-the-measured-job-plans)
+and [database settings](#measurement-protocol) as the previous benchmark.
+Stop demo services before starting and use a fresh private folder.
+
+```powershell
+conda activate venv
+$run = Join-Path $env:TEMP ("job-ablation-" + [guid]::NewGuid().ToString("N"))
+.\tools\Measure-JobAblation.ps1 -OutputDirectory $run -MiddlewarePort 18080
+python ai_engine/eval/job_ablation_report.py $run "$run/report"
+```
+
+The default database is `ai_optimizer_db` on 5432. The archived run used
+a temporary PostgreSQL 18.4 copy with pg_hint_plan 1.8.0 on 55439.
+Supply `-DatabaseContainer` and `-DatabasePort` together to select another
+instance. The launcher stops the demo services after each pass and leaves
+the database running. Session subdirectories contain local keys. Share
+only the validated report and its JSON file.
+
 ## Final JOB benchmark
 
 The [final report](results/job_final_report.md) covers all 113 SQL variants

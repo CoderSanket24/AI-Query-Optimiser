@@ -35,7 +35,7 @@ def workload(round_number=None):
         yield name, queries[name], "optimized" if optimizer_first else "postgres"
 
 
-def request(url, sql, mode):
+def request(url, sql, mode, *, trace_plan=False):
     start = time.perf_counter()
     req = urllib.request.Request(url, json.dumps({"query": sql, "mode": mode}).encode(),
                                  {"Content-Type": "application/json"})
@@ -48,6 +48,9 @@ def request(url, sql, mode):
         return {"status": type(err).__name__}
     elapsed = (time.perf_counter() - start) * 1000
     record = {"status": obj["query_status"], "client_ms": round(elapsed, 3)}
+    if trace_plan:
+        # Same identity as PlanProfile.key, without persisting SQL or returned rows.
+        record["plan_key"] = digest(sql.strip() + "\0" + obj["executed_sql"].strip())
     if obj["request_mode"] != mode:
         raise ValueError("Unexpected response mode")
     if mode == "postgres":
